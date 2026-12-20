@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 2 Lab 1: Engineering Materials, Composites &amp; Smart Materials (UE25ME141A/B — PES University)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET (Zero External JS Dependencies)
+       ========================================================================== */
+    :root {
+      --bg-deep: #0B1324;
+      --bg-card: #13203B;
+      --bg-glass: rgba(19, 32, 59, 0.84);
+      --bg-panel: rgba(10, 18, 34, 0.78);
+      --green: #4ADE80;
+      --green-deep: #2E7D32;
+      --gold: #D97724;
+      --gold-lt: #FDBA74;
+      --cyan: #38BDF8;
+      --red: #F87171;
+      --white: #F8FAFC;
+      --text: #E2E8F0;
+      --muted: #94A3B8;
+      --border: rgba(255, 255, 255, 0.11);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.65);
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: var(--font-sans);
+      background: var(--bg-deep);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. APP SHELL & BLUEPRINT GRID
+       ========================================================================== */
+    .lab-app {
+      position: relative;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(46, 125, 50, 0.22) 0%, transparent 44%),
+        radial-gradient(circle at 88% 82%, rgba(217, 119, 36, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.08) 0%, transparent 50%),
+        linear-gradient(180deg, #0B1324 0%, #070D19 100%);
+      padding-bottom: 56px;
+    }
+
+    .lab-grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* ==========================================================================
+       3. STICKY HEADER & 6-TAB NAVIGATION
+       ========================================================================== */
+    .lab-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 19, 36, 0.93);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .lab-header-inner { max-width: 1280px; margin: 0 auto; }
+
+    .lab-brand { display: flex; align-items: center; gap: 12px; }
+
+    .lab-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--green-deep), #1B5E20);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(46, 125, 50, 0.45);
+      flex-shrink: 0;
+    }
+
+    .lab-pills-top { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 3px; }
+    .lab-course-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--green);
+      background: rgba(74, 222, 128, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.32);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .lab-page-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--gold-lt);
+      background: rgba(217, 119, 36, 0.18);
+      border: 1px solid rgba(253, 186, 116, 0.35);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .lab-title {
+      font-family: var(--font-display);
+      font-size: clamp(0.98rem, 1.8vw, 1.24rem);
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.2;
+    }
+
+    .lab-faculty { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+
+    .lab-tabs-wrap {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .lab-tabs-wrap::-webkit-scrollbar { display: none; }
+
+    .lab-tabs { display: flex; gap: 8px; min-width: max-content; }
+
+    .lab-tab {
+      background: rgba(255, 255, 255, 0.06);
+      color: #CBD5E1;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+      white-space: nowrap;
+    }
+    .lab-tab:hover { background: rgba(255, 255, 255, 0.14); color: var(--white); }
+    .lab-tab.active {
+      background: linear-gradient(135deg, var(--green-deep), var(--gold));
+      color: var(--white);
+      border-color: rgba(253, 186, 116, 0.45);
+      box-shadow: 0 6px 16px -4px rgba(217, 119, 36, 0.5);
+    }
+
+    /* ==========================================================================
+       4. WORKSPACE, CARDS, BADGES & CONTROLS
+       ========================================================================== */
+    .lab-main {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 22px auto 0;
+      padding: 0 20px;
+    }
+
+    .lab-panel { display: none; animation: fadeSlide 0.32s var(--ease); }
+    .lab-panel.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .card-dark {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-green { background: rgba(74, 222, 128, 0.16); color: var(--green); border: 1px solid rgba(74, 222, 128, 0.35); }
+    .badge-gold { background: rgba(217, 119, 36, 0.18); color: var(--gold-lt); border: 1px solid rgba(253, 186, 116, 0.35); }
+    .badge-cyan { background: rgba(56, 189, 248, 0.16); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-red { background: rgba(248, 113, 113, 0.18); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.38); }
+
+    h2.sec-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.28rem, 2.2vw, 1.72rem);
+      color: var(--white);
+      margin: 8px 0 8px;
+      line-height: 1.2;
+    }
+
+    .muted { color: var(--muted); font-size: 0.91rem; }
+
+    .split-2 { display: grid; grid-template-columns: 1.22fr 0.78fr; gap: 20px; align-items: start; }
+    .split-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+
+    .stage {
+      background: linear-gradient(180deg, #070E1C 0%, #0D182E 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      overflow: hidden;
+    }
+    .stage svg { width: 100%; height: auto; display: block; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+    .btn-green { background: linear-gradient(135deg, var(--green-deep), #1B5E20); border-color: rgba(74, 222, 128, 0.45); }
+    .btn-gold { background: linear-gradient(135deg, var(--gold), #B45309); border-color: rgba(253, 186, 116, 0.45); }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 16px; }
+    .pill-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .pill-btn:hover { border-color: var(--gold-lt); }
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(46, 125, 50, 0.3), rgba(217, 119, 36, 0.28));
+      border-color: var(--gold-lt);
+      color: var(--white);
+      box-shadow: 0 0 0 2px rgba(253, 186, 116, 0.2);
+    }
+
+    .slider-group { margin-bottom: 13px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 700; margin-bottom: 4px; }
+    .slider-val { font-family: var(--font-mono); color: var(--gold-lt); }
+    input[type="range"].range { width: 100%; accent-color: var(--gold); cursor: pointer; height: 6px; }
+
+    .readout-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
+    .readout-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+    .readout {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 10px;
+      text-align: center;
+    }
+    .readout-lbl { font-size: 0.69rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .readout-num { font-family: var(--font-mono); font-size: 1.15rem; font-weight: 800; color: var(--white); margin-top: 2px; }
+
+    /* ==========================================================================
+       5. TAB 1: MATERIAL FAMILIES, GAUGES & SPECIAL ALLOYS
+       ========================================================================== */
+    .fam-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .fam-card {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+      text-align: left;
+      color: var(--text);
+    }
+    .fam-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
+    .fam-card.active {
+      border-color: var(--green);
+      background: rgba(46, 125, 50, 0.18);
+      box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.2);
+    }
+    .fam-card h4 { color: var(--white); font-size: 0.94rem; margin: 6px 0 4px; }
+    .fam-card p { font-size: 0.78rem; color: var(--muted); }
+
+    .gauge-row { margin-bottom: 11px; }
+    .gauge-lbl { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; }
+    .gauge-track { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+    .gauge-fill { height: 100%; border-radius: 999px; transition: width 0.35s var(--ease), background 0.35s; }
+
+    .alloy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .alloy-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      transition: transform 0.22s var(--ease), border-color 0.22s;
+    }
+    .alloy-card:hover { transform: translateY(-3px); border-color: var(--gold-lt); }
+    .alloy-card h4 { color: var(--white); font-size: 0.96rem; margin: 8px 0 6px; }
+    .alloy-card p { font-size: 0.82rem; color: var(--muted); }
+
+    /* ==========================================================================
+       6. TAB 5: ER/MR CANVAS CONTAINER
+       ========================================================================== */
+    .canvas-wrap {
+      width: 100%;
+      height: 290px;
+      background: #070E1C;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: var(--radius-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ==========================================================================
+       7. TAB 6: MASTERY QUIZ (8 QS)
+       ========================================================================== */
+    .quiz-prog-bg { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.09); border-radius: 999px; overflow: hidden; margin: 12px 0 18px; }
+    .quiz-prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--green)); transition: width 0.35s var(--ease); }
+    .quiz-q { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 14px; }
+    .quiz-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+    .q-opt {
+      text-align: left; background: rgba(255, 255, 255, 0.06); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 10px 13px; color: var(--text); font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .q-opt:hover:not(:disabled) { border-color: var(--gold-lt); background: rgba(217, 119, 36, 0.14); }
+    .q-opt.ok { background: rgba(74, 222, 128, 0.22); border-color: var(--green); color: #FFF; }
+    .q-opt.no { background: rgba(248, 113, 113, 0.22); border-color: var(--red); color: #FFF; }
+    .q-fb { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 0.84rem; }
+    .q-fb.show { display: block; }
+    .q-fb.ok { background: rgba(74, 222, 128, 0.14); border-left: 3px solid var(--green); color: #DCFCE7; }
+    .q-fb.no { background: rgba(248, 113, 113, 0.14); border-left: 3px solid var(--red); color: #FEE2E2; }
+
+    @media (max-width: 900px) {
+      .split-2, .split-eq { grid-template-columns: 1fr; }
+      .readout-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .lab-header { padding: 10px 12px; }
+      .lab-main { padding: 0 12px; }
+      .card { padding: 15px; }
+      .readout-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="lab-app">
+    <div class="lab-grid-bg" aria-hidden="true"></div>
+
+    <!-- ====================================================================
+         STICKY HEADER & 6-TAB NAVIGATION
+         ==================================================================== -->
+    <header class="lab-header">
+      <div class="lab-header-inner">
+        <div class="lab-brand">
+          <div class="lab-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+          </div>
+          <div>
+            <div class="lab-pills-top">
+              <span class="lab-course-pill">PES University • UE25ME141A/B</span>
+              <span class="lab-page-pill">Unit 2 • Slides 1–31</span>
+            </div>
+            <div class="lab-title">Unit 2 Lab 1: Engineering Materials, Composites &amp; Smart Materials</div>
+            <div class="lab-faculty">Prof. Ravishankar M K • Department of Mechanical Engineering</div>
+          </div>
+        </div>
+
+        <nav class="lab-tabs-wrap" aria-label="Lab Modules">
+          <div class="lab-tabs" id="mainTabs">
+            <button class="lab-tab active" data-tab="0">1. Material Classifier &amp; Carbon Slider</button>
+            <button class="lab-tab" data-tab="1">2. Composites &amp; Fuel Savings</button>
+            <button class="lab-tab" data-tab="2">3. Piezoelectric Simulator</button>
+            <button class="lab-tab" data-tab="3">4. Shape Memory Alloy (SMA)</button>
+            <button class="lab-tab" data-tab="4">5. ER &amp; MR Fluid Lab</button>
+            <button class="lab-tab" data-tab="5">6. Mastery Quiz (8 Qs)</button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="lab-main">
+
+      <!-- ==================================================================
+           TAB 1: MATERIAL CLASSIFIER & CARBON SLIDER
+           ================================================================== -->
+      <section class="lab-panel active" id="tab-0">
+        <!-- Material Family Explorer -->
+        <div class="card">
+          <span class="badge badge-cyan">Slides 3–4 • Classification of Solid Materials</span>
+          <h2 class="sec-title">Engineering Material Family Explorer</h2>
+          <p class="muted">Click any of the 5 major engineering material classes to inspect their atomic bonding, properties, and high-tech roles:</p>
+          <div class="fam-grid" id="famGrid"></div>
+          <div class="card-dark" id="famDetail" style="margin-top:14px; border-left:4px solid var(--green);"></div>
+        </div>
+
+        <!-- Interactive Iron-Carbon Alloy Slider -->
+        <div class="card">
+          <span class="badge badge-gold">Slides 5–8 • Ferrous Alloys (Steels vs. Cast Irons)</span>
+          <h2 class="sec-title">Interactive Iron–Carbon Alloy Slider (0.15% to 4.0% C)</h2>
+          <p class="muted">Drag the carbon percentage slider to transition across Mild Steel, Medium Carbon Steel, High Carbon Steel, and Cast Iron.</p>
+
+          <div class="split-eq" style="margin-top:16px;">
+            <div class="card-dark">
+              <div class="slider-group">
+                <div class="slider-head">
+                  <span>Carbon Content (% C in Iron)</span>
+                  <span class="slider-val" id="oCarbon" style="font-size:1.1rem;">0.20% C</span>
+                </div>
+                <input type="range" class="range" id="iCarbon" min="0.15" max="4.00" step="0.05" value="0.20" />
+                <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--muted); margin-top:4px; font-family:var(--font-mono);">
+                  <span>0.15% Mild</span><span>0.45% Med</span><span>1.0% High</span><span>2.0–4.0% Cast Iron</span>
+                </div>
+              </div>
+
+              <div style="margin:14px 0 10px;">
+                <span class="badge badge-green" id="cClassBadge">Steel (&lt; 1.5% Carbon)</span>
+                <h3 id="cName" style="color:#FFF; font-size:1.3rem; margin:8px 0 4px;">Mild Steel (Low-Carbon Steel)</h3>
+                <p id="cDesc" class="muted" style="font-size:0.86rem;"></p>
+              </div>
+
+              <div style="padding:11px 13px; border-radius:10px; background:rgba(217,119,36,0.12); border-left:3px solid var(--gold); font-size:0.84rem;">
+                <strong style="color:var(--gold-lt);">Typical Applications:</strong> <span id="cApps"></span>
+              </div>
+            </div>
+
+            <div class="card-dark">
+              <div class="gauge-row">
+                <div class="gauge-lbl"><span>Tensile Strength</span><span id="gStrTxt" style="color:var(--green);">55%</span></div>
+                <div class="gauge-track"><div class="gauge-fill" id="gStr" style="width:55%; background:var(--green);"></div></div>
+              </div>
+              <div class="gauge-row">
+                <div class="gauge-lbl"><span>Hardness &amp; Wear Resistance</span><span id="gHardTxt" style="color:var(--gold-lt);">35%</span></div>
+                <div class="gauge-track"><div class="gauge-fill" id="gHard" style="width:35%; background:var(--gold-lt);"></div></div>
+              </div>
+              <div class="gauge-row">
+                <div class="gauge-lbl"><span>Weldability &amp; Ductility</span><span id="gWeldTxt" style="color:var(--cyan);">92%</span></div>
+                <div class="gauge-track"><div class="gauge-fill" id="gWeld" style="width:92%; background:var(--cyan);"></div></div>
+              </div>
+              <div class="gauge-row" style="margin-bottom:0;">
+                <div class="gauge-lbl"><span>Vibration Damping Capacity</span><span id="gDampTxt" style="color:var(--green);">25%</span></div>
+                <div class="gauge-track"><div class="gauge-fill" id="gDamp" style="width:25%; background:var(--green);"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Special Alloys & Ceramics -->
+        <div class="card">
+          <span class="badge badge-green">Slides 9–14 • Special Steels, Non-Ferrous &amp; Ceramics</span>
+          <h2 class="sec-title">Special Alloys &amp; Engineering Ceramics</h2>
+          <div class="alloy-grid">
+            <div class="alloy-card">
+              <span class="badge badge-gold">Cutting Tools &amp; Dies</span>
+              <h4>Tool Steels</h4>
+              <p>Special alloy steels engineered for high hardness, wear resistance, and heat resistance. Key alloying elements: <strong>Carbon</strong> (hardness) + <strong>Cr, V, Mo, W</strong> (wear &amp; hot hardness).</p>
+            </div>
+            <div class="alloy-card">
+              <span class="badge badge-cyan">&ge; 10.5% Chromium</span>
+              <h4>Stainless Steels</h4>
+              <p>Chromium forms a self-healing <strong>passive oxide layer</strong> preventing rust. Four major families: <strong>Austenitic, Ferritic, Martensitic, and Duplex</strong>. Used in medical, food, nuclear &amp; exhausts.</p>
+            </div>
+            <div class="alloy-card">
+              <span class="badge badge-green">Non-Ferrous • Lightweight</span>
+              <h4>Aluminium Alloys</h4>
+              <p>High thermal/electrical conductivity &amp; corrosion resistance, alloyed with Cu, Si, Mn, Mg, Zn, Li. Major limit: <strong>low melting point (660&deg;C)</strong>. Crucial in <strong>Airbus A380</strong> fuselage &amp; wings.</p>
+            </div>
+            <div class="alloy-card">
+              <span class="badge badge-red">Ionic Bonding</span>
+              <h4>Engineering Ceramics</h4>
+              <p>Compounds of metallic &amp; non-metallic elements (<strong>MgO, Al<sub>2</sub>O<sub>3</sub>, ZrO<sub>2</sub>, SiC, TiC</strong>). Used in furnace linings, cutting inserts, turbocharger rotors, turbine blades &amp; armor.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 2: COMPOSITES & FUEL SAVINGS LAB
+           ================================================================== -->
+      <section class="lab-panel" id="tab-1">
+        <!-- Composite Architecture Switcher -->
+        <div class="card">
+          <span class="badge badge-green">Slides 15–21 • Reinforcement &amp; Matrix</span>
+          <h2 class="sec-title">Composite Architecture &amp; Microstructure Lab</h2>
+          <p class="muted">A composite combines two or more insoluble constituents at the macroscopic level: a <strong>Reinforcing Phase</strong> embedded inside a continuous <strong>Matrix Phase</strong>.</p>
+
+          <div class="split-2" style="margin-top:14px;">
+            <div>
+              <div class="pill-row" id="reinfBtns" style="margin-top:0;">
+                <button class="pill-btn active" data-rf="particulate">Particulate</button>
+                <button class="pill-btn" data-rf="flake">Flake</button>
+                <button class="pill-btn" data-rf="fiber_uni">Fiber (Unidirectional)</button>
+                <button class="pill-btn" data-rf="fiber_woven">Fiber (Woven)</button>
+              </div>
+              <div class="pill-row" id="matBtns" style="margin-top:0;">
+                <button class="pill-btn active" data-mx="PMC">PMC (Polymer Matrix)</button>
+                <button class="pill-btn" data-mx="MMC">MMC (Metal Matrix)</button>
+                <button class="pill-btn" data-mx="CMC">CMC (Ceramic Matrix)</button>
+              </div>
+
+              <div class="stage">
+                <svg id="compSvg" viewBox="0 0 480 220" role="img" aria-label="Composite Microstructure Visualization"></svg>
+              </div>
+            </div>
+
+            <div class="card-dark">
+              <span class="badge badge-cyan" id="compBadge">PMC • Particulate</span>
+              <h3 id="compTitle" style="color:#FFF; margin:10px 0 6px; font-size:1.12rem;">Polymer Matrix Composite</h3>
+              <p id="compDesc" class="muted" style="font-size:0.85rem;"></p>
+
+              <div style="margin-top:14px; padding:12px; border-radius:10px; background:rgba(74,222,128,0.1); border-left:3px solid var(--green); font-size:0.82rem; color:#DCFCE7;">
+                <strong>Natural Composites:</strong><br>
+                &bull; <strong>Wood:</strong> Lignin matrix reinforced with cellulose fibers.<br>
+                &bull; <strong>Bone:</strong> Soft collagen reinforced with calcium-phosphate plates.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aircraft Weight-to-Fuel Savings Calculator -->
+        <div class="card">
+          <span class="badge badge-gold">Slides 16–17 • Aerospace Composites Impact</span>
+          <h2 class="sec-title">Aircraft Weight-to-Fuel Savings Calculator</h2>
+          <p class="muted">Replacing conventional metals with graphite/epoxy composites reduces aircraft mass without sacrificing stiffness. Every <strong>0.453 kg (1 lbm)</strong> saved saves up to <strong>1,360 L (360 gal)</strong> of fuel per year.</p>
+
+          <div class="split-eq" style="margin-top:16px;">
+            <div class="card-dark">
+              <div class="slider-group">
+                <div class="slider-head"><span>Aircraft Weight Reduction</span><span class="slider-val" id="oWtSave">1000 kg</span></div>
+                <input type="range" class="range" id="iWtSave" min="0" max="5000" step="50" value="1000" />
+              </div>
+
+              <div style="margin-top:14px; padding:13px; border-radius:10px; background:rgba(56,189,248,0.1); border-left:3.5px solid var(--cyan); font-size:0.83rem; color:#E0F2FE;">
+                <strong>Satellite Thermal Stability (Space Trusses):</strong><br>
+                Graphite/epoxy maintains near-zero thermal expansion (CTE &approx; <strong>&plusmn;1.8 &times; 10<sup>&minus;7</sup> m/m/&deg;C</strong>) across extreme space temperatures from <strong>&minus;160&deg;C to +93.3&deg;C</strong>—impossible for monolithic metals.
+              </div>
+            </div>
+
+            <div class="card-dark">
+              <div class="readout-3" style="margin-top:0;">
+                <div class="readout"><div class="readout-lbl">Fuel Saved / Year</div><div class="readout-num" id="rFuelL" style="color:var(--green);">3.00M L</div></div>
+                <div class="readout"><div class="readout-lbl">Gallons / Year</div><div class="readout-num" id="rFuelGal" style="color:var(--gold-lt);">794.7k gal</div></div>
+                <div class="readout"><div class="readout-lbl">CO<sub>2</sub> Avoided / Yr</div><div class="readout-num" id="rCo2" style="color:var(--cyan);">7,625 t</div></div>
+              </div>
+              <p class="muted" style="font-size:0.8rem; text-align:center; margin-top:8px;">
+                Fuel expenses represent ~25% of commercial airline operating costs.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 3: PIEZOELECTRIC EFFECT SIMULATOR
+           ================================================================== -->
+      <section class="lab-panel" id="tab-2">
+        <div class="card">
+          <span class="badge badge-cyan">Slides 22–24 • Smart Materials: PZT &amp; PVDF</span>
+          <h2 class="sec-title">Piezoelectric Crystal Simulator (Direct vs. Converse Effect)</h2>
+
+          <div class="pill-row" id="piezoModeTabs">
+            <button class="pill-btn active" data-pm="direct">1. Direct Effect (Sensor / Energy Harvester)</button>
+            <button class="pill-btn" data-pm="converse">2. Converse Effect (Precision Actuator)</button>
+          </div>
+
+          <div class="split-2">
+            <div class="stage">
+              <svg id="piezoSvg" viewBox="0 0 540 280" role="img" aria-label="Piezoelectric Crystal Simulator">
+                <!-- Electrodes & Wires -->
+                <polyline points="190,62 190,26 390,26 390,95" fill="none" stroke="#94A3B8" stroke-width="2.5"/>
+                <polyline points="190,218 190,254 390,254 390,185" fill="none" stroke="#94A3B8" stroke-width="2.5"/>
+
+                <!-- Force Arrows (Direct Mode) -->
+                <g id="pForceArrows">
+                  <line x1="190" y1="10" x2="190" y2="50" stroke="#F97316" stroke-width="4"/>
+                  <polygon points="190,54 182,42 198,42" fill="#F97316"/>
+                  <line x1="190" y1="270" x2="190" y2="230" stroke="#F97316" stroke-width="4"/>
+                  <polygon points="190,226 182,238 198,238" fill="#F97316"/>
+                </g>
+
+                <!-- Top & Bottom Electrode Plates -->
+                <rect id="pTopPlate" x="125" y="62" width="130" height="10" rx="2" fill="#CBD5E1"/>
+                <rect id="pBotPlate" x="125" y="208" width="130" height="10" rx="2" fill="#CBD5E1"/>
+
+                <!-- Piezo Crystal Body -->
+                <rect id="pCrystal" x="130" y="72" width="120" height="136" rx="8" fill="rgba(56,189,248,0.22)" stroke="#38BDF8" stroke-width="3"/>
+                <!-- Dipole Arrow Inside Crystal -->
+                <g id="pDipole">
+                  <line x1="190" y1="175" x2="190" y2="105" stroke="#F87171" stroke-width="4"/>
+                  <polygon points="190,96 181,112 199,112" fill="#F87171"/>
+                  <text x="206" y="108" fill="#4ADE80" font-size="14" font-weight="800">+</text>
+                  <text x="206" y="180" fill="#F87171" font-size="16" font-weight="800">&minus;</text>
+                </g>
+
+                <!-- Analog Voltmeter / Power Supply Dial -->
+                <rect x="330" y="95" width="120" height="90" rx="12" fill="#0F172A" stroke="#FDBA74" stroke-width="2.5"/>
+                <path d="M 348 155 A 42 42 0 0 1 432 155" fill="none" stroke="#64748B" stroke-width="3"/>
+                <line id="pNeedle" x1="390" y1="158" x2="390" y2="116" stroke="#4ADE80" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="390" cy="158" r="5" fill="#FFF"/>
+                <text id="pMeterLbl" x="390" y="177" text-anchor="middle" fill="#FDBA74" font-size="11" font-weight="800">VOLTMETER</text>
+              </svg>
+            </div>
+
+            <div class="card-dark">
+              <div id="pDirectCtrl">
+                <span class="badge badge-gold">Direct Effect • Mechanical &rarr; Electrical</span>
+                <div class="slider-group" style="margin-top:14px;">
+                  <div class="slider-head"><span>Applied Mechanical Force</span><span class="slider-val" id="oPForce">0 N (Neutral)</span></div>
+                  <input type="range" class="range" id="iPForce" min="-100" max="100" step="5" value="0" />
+                </div>
+                <div class="readout"><div class="readout-lbl">Generated Voltage</div><div class="readout-num" id="rPVolt" style="color:var(--green);">0.0 V</div></div>
+              </div>
+
+              <div id="pConverseCtrl" style="display:none;">
+                <span class="badge badge-cyan">Converse Effect • Electrical &rarr; Mechanical</span>
+                <div class="slider-group" style="margin-top:14px;">
+                  <div class="slider-head"><span>Applied Voltage</span><span class="slider-val" id="oPVoltIn">0 V</span></div>
+                  <input type="range" class="range" id="iPVoltIn" min="-100" max="100" step="5" value="0" />
+                </div>
+                <div class="readout"><div class="readout-lbl">Crystal Displacement (&Delta;L)</div><div class="readout-num" id="rPDisp" style="color:var(--cyan);">0.0 &mu;m</div></div>
+              </div>
+
+              <p class="muted" style="font-size:0.82rem; margin-top:12px;">
+                <strong>Industrial Materials:</strong> Lead Zirconate Titanate (<strong>PZT</strong> piezoceramic) &amp; Polyvinylidene Fluoride (<strong>PVDF</strong> piezopolymer). Used in sensors, actuators, active vibration control &amp; ultrasonic surgery.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 4: SHAPE MEMORY ALLOY (SMA) LAB
+           ================================================================== -->
+      <section class="lab-panel" id="tab-3">
+        <div class="card">
+          <span class="badge badge-gold">Slides 25–28 • NiTiNOL (Nickel–Titanium Alloy)</span>
+          <h2 class="sec-title">Shape Memory Alloy (SMA) — One-Way vs. Two-Way SME</h2>
+
+          <div class="pill-row" id="smaModeTabs">
+            <button class="pill-btn active" data-smamode="one">One-Way Shape Memory Effect</button>
+            <button class="pill-btn" data-smamode="two">Two-Way Shape Memory Effect</button>
+          </div>
+
+          <div class="split-2">
+            <div class="stage">
+              <svg id="smaSvg" viewBox="0 0 540 240" role="img" aria-label="NiTiNOL Wire Shape Memory Simulator">
+                <!-- Background Temp Aura -->
+                <rect id="smaAura" x="10" y="10" width="520" height="220" rx="12" fill="rgba(56,189,248,0.1)"/>
+                <!-- Phase Badge -->
+                <text id="smaPhaseTxt" x="270" y="38" text-anchor="middle" fill="#38BDF8" font-size="14" font-weight="800">COLD MARTENSITE PHASE (20&deg;C)</text>
+
+                <!-- Animated NiTiNOL Wire/Beam -->
+                <path id="smaWire" d="M 90 145 Q 270 145 450 145" fill="none" stroke="#CBD5E1" stroke-width="14" stroke-linecap="round"/>
+                <path id="smaWireCore" d="M 90 145 Q 270 145 450 145" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/>
+
+                <text id="smaHint" x="270" y="210" text-anchor="middle" fill="#94A3B8" font-size="11.5" font-weight="700">Click "Deform Wire (Cold)" then slide Temperature to 80&deg;C to watch shape recovery!</text>
+              </svg>
+            </div>
+
+            <div class="card-dark">
+              <div class="slider-group">
+                <div class="slider-head"><span>Alloy Temperature</span><span class="slider-val" id="oSmaTemp">20 &deg;C (Martensite)</span></div>
+                <input type="range" class="range" id="iSmaTemp" min="20" max="80" step="1" value="20" />
+              </div>
+
+              <div style="display:flex; gap:10px; flex-wrap:wrap; margin:12px 0;">
+                <button class="btn btn-gold" id="deformSmaBtn">Deform Wire (Cold)</button>
+                <button class="btn" id="resetSmaBtn">Reset Straight</button>
+              </div>
+
+              <div id="smaExplain" style="padding:11px 13px; border-radius:10px; background:rgba(74,222,128,0.1); border-left:3px solid var(--green); font-size:0.83rem; color:#DCFCE7;">
+                <strong>One-Way SME:</strong> Bend the wire in the cold Martensite phase, then heat it to Austenite—it snaps back straight! Cooling it again keeps it straight until bent externally.
+              </div>
+            </div>
+          </div>
+
+          <div class="alloy-grid" style="margin-top:18px;">
+            <div class="alloy-card"><span class="badge badge-cyan">Medical • 98&deg;F</span><h4>Dental Braces</h4><p>Body heat (98&deg;F) activates NiTiNOL archwires to gently pull teeth into alignment.</p></div>
+            <div class="alloy-card"><span class="badge badge-green">Biomedical</span><h4>Arterial Stents</h4><p>Compressed cold for minimally invasive insertion; expands automatically at body temperature.</p></div>
+            <div class="alloy-card"><span class="badge badge-gold">Aerospace</span><h4>Boeing Jet Engine Chevrons</h4><p>SMA actuators morph exhaust nozzle chevrons during takeoff/cruise to cut noise &amp; drag.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 5: ER & MR RHEOLOGICAL FLUID LAB
+           ================================================================== -->
+      <section class="lab-panel" id="tab-4">
+        <div class="card">
+          <span class="badge badge-cyan">Slides 29–31 • Controllable Smart Fluids</span>
+          <h2 class="sec-title">ER &amp; MR Rheological Fluid Particle Chain Simulator</h2>
+
+          <div class="pill-row" id="fluidModeTabs">
+            <button class="pill-btn active" data-fm="ER">Electrorheological (ER) — Electric Field</button>
+            <button class="pill-btn" data-fm="MR">Magnetorheological (MR) — Magnetic Field</button>
+          </div>
+
+          <div class="split-2">
+            <div>
+              <div class="canvas-wrap" id="fluidWrap">
+                <canvas id="fluidCanvas"></canvas>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--muted); margin-top:6px;">
+                <span id="fluidTopLbl">Top Electrode (+)</span>
+                <span id="fluidPartLbl">Dielectric Particles in Non-Conducting Carrier Oil</span>
+                <span id="fluidBotLbl">Bottom Electrode (&minus;)</span>
+              </div>
+            </div>
+
+            <div class="card-dark">
+              <div class="slider-group">
+                <div class="slider-head"><span id="fieldLbl">Electric Field Strength</span><span class="slider-val" id="oField">0% (Off)</span></div>
+                <input type="range" class="range" id="iField" min="0" max="100" step="2" value="0" />
+              </div>
+
+              <div class="readout-grid">
+                <div class="readout"><div class="readout-lbl">Fluid Viscosity</div><div class="readout-num" id="rVisc" style="color:var(--cyan);">Low (0.1 Pa&middot;s)</div></div>
+                <div class="readout"><div class="readout-lbl">Damping Force</div><div class="readout-num" id="rDamp" style="color:var(--green);">120 N</div></div>
+              </div>
+
+              <div class="card-dark" style="background:rgba(255,255,255,0.03); font-size:0.82rem; color:#CBD5E1; margin-top:10px;" id="fluidInfo">
+                <strong>ER Fluid Composition:</strong> Micron-sized <strong>dielectric particles</strong> (corn starch or alumino-silicate) suspended in non-conducting carrier oil (mineral, silicone, or paraffin oil). Used in <strong>vibration dampers &amp; smart clutches</strong>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 6: MASTERY QUIZ (8 QUESTIONS)
+           ================================================================== -->
+      <section class="lab-panel" id="tab-5">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <span class="badge badge-gold">Unit 2 Lab 1 Assessment</span>
+              <h2 class="sec-title" style="margin-bottom:0;">Mastery Quiz (8 Exam-Ready Questions)</h2>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="badge badge-green" id="quizScore" style="font-size:0.86rem; padding:7px 14px;">Score: 0 / 8</span>
+              <button class="btn" id="quizResetBtn">Reset Quiz</button>
+            </div>
+          </div>
+          <div class="quiz-prog-bg"><div class="quiz-prog-fill" id="quizProg"></div></div>
+          <div id="quizBox"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. MAIN TAB NAVIGATION
+         ---------------------------------------------------------------------- */
+      let activeTab = 0;
+      document.getElementById("mainTabs").addEventListener("click", (e) => {
+        const b = e.target.closest(".lab-tab");
+        if (!b) return;
+        activeTab = Number(b.dataset.tab);
+        document.querySelectorAll(".lab-tab").forEach((el) => el.classList.toggle("active", Number(el.dataset.tab) === activeTab));
+        document.querySelectorAll(".lab-panel").forEach((el) => el.classList.toggle("active", el.id === "tab-" + activeTab));
+        if (activeTab === 4) resizeFluidCanvas();
+      });
+
+      /* ----------------------------------------------------------------------
+         2. TAB 1: MATERIAL FAMILIES & IRON-CARBON SLIDER
+         ---------------------------------------------------------------------- */
+      const FAMILIES = [
+        { tag: "Basic Class 1", name: "Metals", sub: "Ferrous & Non-Ferrous", desc: "Strong, ductile, high thermal/electrical conductivity. Grouped into Ferrous (Steels, Cast Irons) and Non-Ferrous (Al, Cu, Ti, Mg, Zn)." },
+        { tag: "Basic Class 2", name: "Ceramics", sub: "Ionic Bonding", desc: "Compounds of metallic and non-metallic elements (MgO, Al2O3, ZrO2, SiC, TiC). Extremely hard, high-temp resistant, brittle." },
+        { tag: "Basic Class 3", name: "Polymers", sub: "Plastics & Elastomers", desc: "Organic long-chain molecular materials (epoxy, nylon, rubber) offering low density, corrosion resistance, and flexibility." },
+        { tag: "Hybrid Class", name: "Composites", sub: "Matrix + Reinforcement", desc: "Macroscopic combination of two or more insoluble constituents (PMC, MMC, CMC) achieving superior strength-to-weight ratios." },
+        { tag: "High-Tech", name: "Advanced Materials", sub: "Smart, Bio & Nano", desc: "Used in high-technology applications: Semiconductors, Biomaterials, Smart Materials (Piezo, SMA, ER/MR), and Nano-engineered materials." }
+      ];
+
+      const famGrid = document.getElementById("famGrid");
+      famGrid.innerHTML = FAMILIES.map((f, i) =>
+        `<button class="fam-card${i === 0 ? " active" : ""}" data-f="${i}"><span class="badge badge-cyan">${f.tag}</span><h4>${f.name}</h4><p>${f.sub}</p></button>`
+      ).join("");
+
+      function showFam(i) {
+        document.querySelectorAll(".fam-card").forEach((c) => c.classList.toggle("active", Number(c.dataset.f) === i));
+        document.getElementById("famDetail").innerHTML = `<strong style="color:var(--green); font-size:0.98rem;">${FAMILIES[i].name}</strong><p style="font-size:0.86rem; color:#CBD5E1; margin-top:4px;">${FAMILIES[i].desc}</p>`;
+      }
+      famGrid.addEventListener("click", (e) => { const c = e.target.closest(".fam-card"); if (c) showFam(Number(c.dataset.f)); });
+      showFam(0);
+
+      // Iron-Carbon Alloy Slider
+      function updateCarbon() {
+        const c = Number(document.getElementById("iCarbon").value);
+        document.getElementById("oCarbon").textContent = c.toFixed(2) + "% C";
+
+        let badge = "", name = "", desc = "", apps = "", str = 50, hard = 40, weld = 90, damp = 25;
+        if (c <= 0.28) {
+          badge = "Steel (< 1.5% C)"; name = "Mild Steel (0.15% – 0.25% C)";
+          desc = "Moderately strong, low production cost, and excellent weldability & formability.";
+          apps = "Structural beams, car body panels, pipes, bolts, general fabrication.";
+          str = 52; hard = 32; weld = 94; damp = 22;
+        } else if (c <= 0.62) {
+          badge = "Steel (< 1.5% C)"; name = "Medium Carbon Steel (0.30% – 0.60% C)";
+          desc = "Higher strength and wear resistance than mild steel, but comparatively lower weldability.";
+          apps = "Axles, gears, crankshafts, railway tracks, connecting rods.";
+          str = 76; hard = 60; weld = 62; damp = 30;
+        } else if (c <= 1.55) {
+          badge = "Steel (< 1.5% C)"; name = "High Carbon Steel (0.65% – 1.50% C)";
+          desc = "Becomes very hard and tough after heat treatment; poor weldability.";
+          apps = "Cutting tools, springs, dies, high-strength wires, chisels.";
+          str = 92; hard = 88; weld = 24; damp = 35;
+        } else {
+          badge = "Cast Iron (2.0% – 4.0% C)"; name = "Cast Iron (2.0% – 4.0% C)";
+          desc = "Low production cost ferrous casting alloy with superior vibration damping and high wear resistance.";
+          apps = "Heavy machine tool beds, pump bodies, engine blocks, crankshafts, railroad & marine parts.";
+          str = 64; hard = 82; weld = 15; damp = 95;
+        }
+
+        document.getElementById("cClassBadge").textContent = badge;
+        document.getElementById("cName").textContent = name;
+        document.getElementById("cDesc").textContent = desc;
+        document.getElementById("cApps").textContent = apps;
+
+        document.getElementById("gStr").style.width = str + "%"; document.getElementById("gStrTxt").textContent = str + "%";
+        document.getElementById("gHard").style.width = hard + "%"; document.getElementById("gHardTxt").textContent = hard + "%";
+        document.getElementById("gWeld").style.width = weld + "%"; document.getElementById("gWeldTxt").textContent = weld + "%";
+        document.getElementById("gDamp").style.width = damp + "%"; document.getElementById("gDampTxt").textContent = damp + "%";
+      }
+      document.getElementById("iCarbon").addEventListener("input", updateCarbon);
+      updateCarbon();
+
+      /* ----------------------------------------------------------------------
+         3. TAB 2: COMPOSITES & FUEL SAVINGS
+         ---------------------------------------------------------------------- */
+      let curReinf = "particulate", curMat = "PMC";
+      const MAT_INFO = {
+        PMC: { col: "rgba(56,189,248,0.18)", stroke: "#38BDF8", title: "Polymer Matrix Composite (PMC)", desc: "Thermoset (epoxy) or thermoplastic matrix reinforced with glass, carbon, or aramid (Kevlar) fibers. Used in Boeing 767 rudders, Corvette leaf springs & sports gear." },
+        MMC: { col: "rgba(253,186,116,0.18)", stroke: "#FDBA74", title: "Metal Matrix Composite (MMC)", desc: "Al, Mg, Ti, Cu, or Ni metal matrix reinforced with SiC or Al2O3 particles/fibers. Used in DRA cylinder liners, brake rotors, and Corvette driveshafts." },
+        CMC: { col: "rgba(248,113,113,0.16)", stroke: "#F87171", title: "Ceramic Matrix Composite (CMC)", desc: "Ceramic matrix reinforced with ceramic/carbon fibers for extreme-temperature aerospace turbine blades and thermal barriers." }
+      };
+
+      function renderComposite() {
+        const m = MAT_INFO[curMat];
+        document.getElementById("compBadge").textContent = `${curMat} \u2022 ${curReinf.replace("_", " ")}`;
+        document.getElementById("compTitle").textContent = m.title;
+        document.getElementById("compDesc").textContent = m.desc;
+
+        let inner = `<rect x="20" y="20" width="440" height="180" rx="12" fill="${m.col}" stroke="${m.stroke}" stroke-width="2.5"/>`;
+        if (curReinf === "particulate") {
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 8; c++) {
+              inner += `<circle cx="${60 + c * 52 + (r % 2) * 16}" cy="${50 + r * 40}" r="11" fill="#4ADE80" opacity="0.85"/>`;
+            }
+          }
+        } else if (curReinf === "flake") {
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 5; c++) {
+              inner += `<ellipse cx="${75 + c * 82 + (r % 2) * 20}" cy="${50 + r * 40}" rx="26" ry="7" fill="#FDBA74" opacity="0.88"/>`;
+            }
+          }
+        } else if (curReinf === "fiber_uni") {
+          for (let r = 0; r < 7; r++) {
+            inner += `<line x1="35" y1="${42 + r * 22}" x2="445" y2="${42 + r * 22}" stroke="#4ADE80" stroke-width="8" stroke-linecap="round"/>`;
+          }
+        } else {
+          for (let r = 0; r < 6; r++) inner += `<line x1="35" y1="${45 + r * 26}" x2="445" y2="${45 + r * 26}" stroke="#4ADE80" stroke-width="7" opacity="0.85"/>`;
+          for (let c = 0; c < 11; c++) inner += `<line x1="${55 + c * 37}" y1="30" x2="${55 + c * 37}" y2="190" stroke="#FDBA74" stroke-width="7" opacity="0.8"/>`;
+        }
+        document.getElementById("compSvg").innerHTML = inner;
+      }
+
+      document.getElementById("reinfBtns").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (!b) return;
+        curReinf = b.dataset.rf;
+        document.querySelectorAll("#reinfBtns .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        renderComposite();
+      });
+      document.getElementById("matBtns").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (!b) return;
+        curMat = b.dataset.mx;
+        document.querySelectorAll("#matBtns .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        renderComposite();
+      });
+      renderComposite();
+
+      function updateFuelCalc() {
+        const kg = Number(document.getElementById("iWtSave").value);
+        document.getElementById("oWtSave").textContent = kg.toLocaleString() + " kg";
+        const lbm = kg / 0.453;
+        const litres = lbm * 1360;
+        const gals = lbm * 360;
+        const co2Tonnes = (litres * 2.54) / 1000;
+
+        document.getElementById("rFuelL").textContent = litres >= 1e6 ? (litres / 1e6).toFixed(2) + "M L" : Math.round(litres).toLocaleString() + " L";
+        document.getElementById("rFuelGal").textContent = gals >= 1e3 ? (gals / 1e3).toFixed(1) + "k gal" : Math.round(gals) + " gal";
+        document.getElementById("rCo2").textContent = Math.round(co2Tonnes).toLocaleString() + " t";
+      }
+      document.getElementById("iWtSave").addEventListener("input", updateFuelCalc);
+      updateFuelCalc();
+
+      /* ----------------------------------------------------------------------
+         4. TAB 3: PIEZOELECTRIC SIMULATOR
+         ---------------------------------------------------------------------- */
+      let piezoMode = "direct";
+
+      function updatePiezo() {
+        const val = piezoMode === "direct" ? Number(document.getElementById("iPForce").value) : Number(document.getElementById("iPVoltIn").value);
+        // Deformation: negative = compress, positive = stretch
+        const dy = (val / 100) * 18;
+        const topY = 72 - dy;
+        const h = 136 + dy * 2;
+
+        document.getElementById("pCrystal").setAttribute("y", topY.toFixed(1));
+        document.getElementById("pCrystal").setAttribute("height", h.toFixed(1));
+        document.getElementById("pTopPlate").setAttribute("y", (topY - 10).toFixed(1));
+        document.getElementById("pBotPlate").setAttribute("y", (topY + h).toFixed(1));
+
+        // Voltmeter needle angle (-65 to +65 deg)
+        const ang = (val / 100) * 65;
+        const rad = ((ang - 90) * Math.PI) / 180;
+        document.getElementById("pNeedle").setAttribute("x2", (390 + 40 * Math.cos(rad)).toFixed(1));
+        document.getElementById("pNeedle").setAttribute("y2", (158 + 40 * Math.sin(rad)).toFixed(1));
+
+        if (piezoMode === "direct") {
+          const lbl = val < 0 ? `${Math.abs(val)} N (Compression)` : (val > 0 ? `${val} N (Tension)` : "0 N (Neutral)");
+          document.getElementById("oPForce").textContent = lbl;
+          const vOut = (val * 0.45).toFixed(1);
+          document.getElementById("rPVolt").textContent = (val > 0 ? "+" : "") + vOut + " V";
+        } else {
+          document.getElementById("oPVoltIn").textContent = (val > 0 ? "+" : "") + val + " V";
+          const disp = (val * 0.18).toFixed(1);
+          document.getElementById("rPDisp").textContent = (val > 0 ? "+" : "") + disp + " \u03BCm";
+        }
+      }
+
+      document.getElementById("piezoModeTabs").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (!b) return;
+        piezoMode = b.dataset.pm;
+        document.querySelectorAll("#piezoModeTabs .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        document.getElementById("pDirectCtrl").style.display = piezoMode === "direct" ? "block" : "none";
+        document.getElementById("pConverseCtrl").style.display = piezoMode === "converse" ? "block" : "none";
+        document.getElementById("pForceArrows").setAttribute("opacity", piezoMode === "direct" ? "1" : "0");
+        document.getElementById("pMeterLbl").textContent = piezoMode === "direct" ? "VOLTMETER" : "DC SUPPLY";
+        updatePiezo();
+      });
+      document.getElementById("iPForce").addEventListener("input", updatePiezo);
+      document.getElementById("iPVoltIn").addEventListener("input", updatePiezo);
+      updatePiezo();
+
+      /* ----------------------------------------------------------------------
+         5. TAB 4: SHAPE MEMORY ALLOY (SMA) LAB
+         ---------------------------------------------------------------------- */
+      let smaMode = "one";
+      let isBentOneWay = false;
+
+      function updateSMA() {
+        const T = Number(document.getElementById("iSmaTemp").value);
+        const isHot = T >= 55;
+        document.getElementById("oSmaTemp").textContent = `${T} \u00B0C (${isHot ? "Hot Austenite" : "Cold Martensite"})`;
+
+        const phaseTxt = document.getElementById("smaPhaseTxt");
+        phaseTxt.textContent = isHot ? `HOT AUSTENITE PHASE (${T}\u00B0C)` : `COLD MARTENSITE PHASE (${T}\u00B0C)`;
+        phaseTxt.setAttribute("fill", isHot ? "#FDBA74" : "#38BDF8");
+        document.getElementById("smaAura").setAttribute("fill", isHot ? "rgba(217,119,36,0.16)" : "rgba(56,189,248,0.1)");
+
+        let bend = 0; // 0 = straight, 75 = curved
+        if (smaMode === "one") {
+          if (isHot) isBentOneWay = false; // Snaps back straight permanently when heated
+          bend = isBentOneWay ? 75 : 0;
+        } else {
+          // Two-way SME: smoothly interpolates between curved (cold) and straight (hot)
+          const ratio = Math.max(0, Math.min(1, (60 - T) / 30));
+          bend = ratio * 75;
+        }
+
+        const cy = 145 - bend;
+        const dStr = `M 90 145 Q 270 ${cy.toFixed(1)} 450 145`;
+        document.getElementById("smaWire").setAttribute("d", dStr);
+        document.getElementById("smaWireCore").setAttribute("d", dStr);
+        document.getElementById("smaWireCore").setAttribute("stroke", isHot ? "#F97316" : "#38BDF8");
+      }
+
+      document.getElementById("smaModeTabs").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (!b) return;
+        smaMode = b.dataset.smamode;
+        document.querySelectorAll("#smaModeTabs .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        document.getElementById("deformSmaBtn").style.display = smaMode === "one" ? "inline-flex" : "none";
+        document.getElementById("smaExplain").innerHTML = smaMode === "one"
+          ? "<strong>One-Way SME:</strong> Bend the wire in the cold Martensite phase, then heat it to Austenite—it snaps back straight! Cooling it again keeps it straight until bent externally."
+          : "<strong>Two-Way SME:</strong> Remembers BOTH a cold curved shape and a hot straight shape. Simply slide the temperature back and forth to cycle automatically with zero external stress!";
+        updateSMA();
+      });
+
+      document.getElementById("iSmaTemp").addEventListener("input", updateSMA);
+      document.getElementById("deformSmaBtn").addEventListener("click", () => {
+        document.getElementById("iSmaTemp").value = 20;
+        isBentOneWay = true;
+        updateSMA();
+      });
+      document.getElementById("resetSmaBtn").addEventListener("click", () => {
+        isBentOneWay = false;
+        updateSMA();
+      });
+      updateSMA();
+
+      /* ----------------------------------------------------------------------
+         6. TAB 5: ER & MR RHEOLOGICAL FLUID CANVAS SIMULATOR
+         ---------------------------------------------------------------------- */
+      let fluidMode = "ER";
+      const fCanvas = document.getElementById("fluidCanvas");
+      const fCtx = fCanvas.getContext("2d");
+      const NUM_PARTICLES = 64;
+      const COLS = 8;
+      const particles = [];
+
+      for (let i = 0; i < NUM_PARTICLES; i++) {
+        particles.push({
+          x: Math.random(),
+          y: 0.12 + Math.random() * 0.76,
+          vx: (Math.random() - 0.5) * 0.004,
+          vy: (Math.random() - 0.5) * 0.004,
+          col: i % COLS,
+          row: Math.floor(i / COLS)
+        });
+      }
+
+      function resizeFluidCanvas() {
+        const wrap = document.getElementById("fluidWrap");
+        if (!wrap || wrap.clientWidth === 0) return;
+        fCanvas.width = wrap.clientWidth;
+        fCanvas.height = wrap.clientHeight;
+      }
+      window.addEventListener("resize", resizeFluidCanvas);
+
+      function updateFluidUI() {
+        const f = Number(document.getElementById("iField").value);
+        document.getElementById("oField").textContent = f === 0 ? "0% (Off)" : `${f}% Active`;
+        const visc = (0.1 + (f / 100) * 4.9).toFixed(2);
+        const damp = Math.round(120 + (f / 100) * 2880);
+        document.getElementById("rVisc").textContent = `${f > 60 ? "High" : (f > 20 ? "Med" : "Low")} (${visc} Pa\u00B7s)`;
+        document.getElementById("rDamp").textContent = damp.toLocaleString() + " N";
+      }
+
+      document.getElementById("fluidModeTabs").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (!b) return;
+        fluidMode = b.dataset.fm;
+        document.querySelectorAll("#fluidModeTabs .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        const isER = fluidMode === "ER";
+        document.getElementById("fieldLbl").textContent = isER ? "Electric Field Strength" : "Magnetic Field Strength";
+        document.getElementById("fluidTopLbl").textContent = isER ? "Top Electrode (+)" : "North Pole (N)";
+        document.getElementById("fluidBotLbl").textContent = isER ? "Bottom Electrode (\u2212)" : "South Pole (S)";
+        document.getElementById("fluidPartLbl").textContent = isER ? "Dielectric Particles in Carrier Oil" : "Ferromagnetic Particles in Carrier Oil";
+        document.getElementById("fluidInfo").innerHTML = isER
+          ? "<strong>ER Fluid Composition:</strong> Micron-sized <strong>dielectric particles</strong> (corn starch or alumino-silicate) in non-conducting carrier oil. Electric field aligns chains to increase viscosity."
+          : "<strong>MR Fluid Composition:</strong> Micron-sized <strong>ferromagnetic particles</strong> suspended in non-conducting carrier oil. Magnetic field forms strong chains for smart dampers &amp; clutches.";
+      });
+      document.getElementById("iField").addEventListener("input", updateFluidUI);
+      updateFluidUI();
+
+      function tickFluid() {
+        if (fCanvas.width === 0) resizeFluidCanvas();
+        const w = fCanvas.width, h = fCanvas.height;
+        const field = Number(document.getElementById("iField").value) / 100;
+
+        fCtx.clearRect(0, 0, w, h);
+
+        // Draw Top & Bottom Electrodes / Poles
+        fCtx.fillStyle = fluidMode === "ER" ? "#D97724" : "#38BDF8";
+        fCtx.fillRect(0, 0, w, 14);
+        fCtx.fillRect(0, h - 14, w, 14);
+
+        // Draw Field Lines when active
+        if (field > 0.05) {
+          fCtx.strokeStyle = fluidMode === "ER" ? `rgba(253,186,116,${field * 0.35})` : `rgba(56,189,248,${field * 0.35})`;
+          fCtx.lineWidth = 1.5;
+          for (let c = 0; c < COLS; c++) {
+            const lx = ((c + 0.5) / COLS) * w;
+            fCtx.beginPath();
+            fCtx.moveTo(lx, 14);
+            fCtx.lineTo(lx, h - 14);
+            fCtx.stroke();
+          }
+        }
+
+        // Update & Draw Particles
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          const targetX = (p.col + 0.5) / COLS;
+          const targetY = 0.1 + (p.row / (NUM_PARTICLES / COLS - 1)) * 0.8;
+
+          if (field > 0.05) {
+            p.x += (targetX - p.x) * (0.04 + field * 0.12) + (Math.random() - 0.5) * 0.002 * (1 - field);
+            p.y += (targetY - p.y) * (0.04 + field * 0.12) + (Math.random() - 0.5) * 0.002 * (1 - field);
+          } else {
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 0.04 || p.x > 0.96) p.vx *= -1;
+            if (p.y < 0.10 || p.y > 0.90) p.vy *= -1;
+          }
+
+          fCtx.beginPath();
+          fCtx.arc(p.x * w, p.y * h, 6, 0, Math.PI * 2);
+          fCtx.fillStyle = fluidMode === "ER" ? "#FDBA74" : "#4ADE80";
+          fCtx.fill();
+          fCtx.strokeStyle = "#0B1324";
+          fCtx.lineWidth = 1.2;
+          fCtx.stroke();
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         7. TAB 6: MASTERY QUIZ (8 QUESTIONS)
+         ---------------------------------------------------------------------- */
+      const QUIZ = [
+        {
+          q: "1. What is the carbon content boundary that distinguishes Steels from Cast Irons?",
+          opts: ["0.25% Carbon", "1.5% Carbon (Steels < 1.5%, Cast Irons 2–4%)", "5.0% Carbon", "10.5% Carbon"],
+          ans: 1,
+          exp: "Ferrous alloys with less than 1.5% C are steels (Mild: 0.15–0.25%, Medium: 0.3–0.6%, High: 0.65–1.5%), while 2–4% C are cast irons."
+        },
+        {
+          q: "2. What minimum percentage of Chromium is required in Stainless Steel to form a passive rust-resistant oxide layer?",
+          opts: ["1.5%", "4.0%", "10.5%", "25.0%"],
+          ans: 2,
+          exp: "Stainless steels contain at least 10.5% Chromium, which forms a protective passive oxide layer on the surface."
+        },
+        {
+          q: "3. What is the major limitation of Aluminium alloys despite their low density and corrosion resistance?",
+          opts: ["High density", "Low melting point (660\u00B0C)", "Poor electrical conductivity", "Zero recyclability"],
+          ans: 1,
+          exp: "Aluminium's low melting point of 660\u00B0C restricts its use at elevated operating temperatures."
+        },
+        {
+          q: "4. Engineering ceramics (such as Al2O3, ZrO2, SiC) are compounds of metallic and non-metallic elements with predominantly:",
+          opts: ["Metallic bonding", "Ionic interatomic bonding", "Van der Waals bonding", "Hydrogen bonding"],
+          ans: 1,
+          exp: "Ceramics feature predominantly ionic interatomic bonding, giving them high hardness and thermal resistance."
+        },
+        {
+          q: "5. In the natural composite WOOD, which constituent acts as the matrix and which acts as the reinforcement?",
+          opts: ["Cellulose matrix + Lignin fibers", "Lignin matrix + Cellulose fibers", "Collagen matrix + Calcium plates", "Epoxy matrix + Glass fibers"],
+          ans: 1,
+          exp: "Wood is a natural composite where a lignin matrix is reinforced with cellulose fibers (whereas bone is collagen + calcium-phosphate plates)."
+        },
+        {
+          q: "6. Applying a mechanical force to a PZT crystal to generate an electrical voltage is known as the:",
+          opts: ["Converse Piezoelectric Effect", "Direct Piezoelectric Effect", "Shape Memory Effect", "Magnetorheological Effect"],
+          ans: 1,
+          exp: "Direct Effect: Mechanical deformation \u2192 Voltage (sensors/harvesters). Converse Effect: Voltage \u2192 Mechanical deformation (actuators)."
+        },
+        {
+          q: "7. How does the Two-Way Shape Memory Effect differ from the One-Way Shape Memory Effect?",
+          opts: ["It only works once", "It remembers both a cold and hot shape and cycles automatically with temperature", "It requires an electric field instead of heat", "It only occurs in ceramics"],
+          ans: 1,
+          exp: "In Two-Way SME, the alloy remembers both high- and low-temperature shapes and cycles between them without external stress."
+        },
+        {
+          q: "8. What type of particles are suspended in Magnetorheological (MR) fluids vs. Electrorheological (ER) fluids?",
+          opts: ["Ferromagnetic particles in MR; Dielectric particles in ER", "Dielectric particles in MR; Ferromagnetic particles in ER", "Water droplets in both", "Carbon fibers in both"],
+          ans: 0,
+          exp: "MR fluids use micron-sized ferromagnetic particles (responding to magnetic fields), while ER fluids use dielectric particles (responding to electric fields)."
+        }
+      ];
+
+      let qScore = 0, qDone = 0;
+      const quizBox = document.getElementById("quizBox");
+
+      function renderQuiz() {
+        qScore = 0; qDone = 0;
+        document.getElementById("quizScore").textContent = "Score: 0 / 8";
+        document.getElementById("quizProg").style.width = "0%";
+        quizBox.innerHTML = QUIZ.map((item, qi) =>
+          `<div class="quiz-q"><div style="font-weight:700; color:#FFF;">${item.q}</div>` +
+          `<div class="quiz-opts">${item.opts.map((o, oi) => `<button class="q-opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join("")}</div>` +
+          `<div class="q-fb" id="qfb-${qi}"></div></div>`
+        ).join("");
+      }
+
+      quizBox.addEventListener("click", (e) => {
+        const b = e.target.closest(".q-opt");
+        if (!b || b.disabled) return;
+        const qi = Number(b.dataset.q), oi = Number(b.dataset.o);
+        const item = QUIZ[qi];
+        const all = b.closest(".quiz-q").querySelectorAll(".q-opt");
+        const fb = document.getElementById("qfb-" + qi);
+        all.forEach((el) => (el.disabled = true));
+        qDone++;
+        document.getElementById("quizProg").style.width = Math.round((qDone / QUIZ.length) * 100) + "%";
+
+        if (oi === item.ans) {
+          b.classList.add("ok");
+          qScore++;
+          document.getElementById("quizScore").textContent = `Score: ${qScore} / ${QUIZ.length}`;
+          fb.className = "q-fb show ok";
+          fb.textContent = "Correct! " + item.exp;
+        } else {
+          b.classList.add("no");
+          all[item.ans].classList.add("ok");
+          fb.className = "q-fb show no";
+          fb.textContent = "Not quite. " + item.exp;
+        }
+      });
+
+      document.getElementById("quizResetBtn").addEventListener("click", renderQuiz);
+      renderQuiz();
+
+      /* ----------------------------------------------------------------------
+         8. ANIMATION LOOP
+         ---------------------------------------------------------------------- */
+      function loop() {
+        if (activeTab === 4) tickFluid();
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        resizeFluidCanvas();
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
