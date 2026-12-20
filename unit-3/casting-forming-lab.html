@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 3 Lab 1: Metal Casting, Sand Testing &amp; Metal Forming — UE26ME141A/B (PES University)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET (Zero External JS Dependencies)
+       ========================================================================== */
+    :root {
+      --bg-deep: #0B1324;
+      --bg-card: #13203B;
+      --bg-glass: rgba(19, 32, 59, 0.84);
+      --bg-panel: rgba(10, 18, 34, 0.80);
+      --orange: #F97316;
+      --orange-deep: #EA580C;
+      --orange-lt: #FDBA74;
+      --blue: #2563EB;
+      --blue-lt: #38BDF8;
+      --green: #16A34A;
+      --green-lt: #4ADE80;
+      --red: #F87171;
+      --yellow: #FDE047;
+      --white: #F8FAFC;
+      --text: #E2E8F0;
+      --muted: #94A3B8;
+      --border: rgba(255, 255, 255, 0.11);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.65);
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: var(--font-sans);
+      background: var(--bg-deep);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. APP SHELL, BLUEPRINT GRID & FLOATING ORBS
+       ========================================================================== */
+    .lab-app {
+      position: relative;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #0B1324 0%, #070D19 100%);
+      padding-bottom: 56px;
+    }
+
+    .lab-grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.026) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.026) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 0;
+      animation: orbFloat 14s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 340px; height: 340px; background: var(--orange); top: -80px; left: -60px; }
+    .orb-2 { width: 320px; height: 320px; background: var(--blue); bottom: -80px; right: -60px; animation-delay: -5s; }
+    .orb-3 { width: 220px; height: 220px; background: var(--green); top: 42%; right: 18%; animation-delay: -9s; opacity: 0.14; }
+
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(28px, -24px) scale(1.12); }
+    }
+
+    /* ==========================================================================
+       3. STICKY HEADER & 5-TAB NAVIGATION
+       ========================================================================== */
+    .lab-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 19, 36, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .lab-header-inner { max-width: 1280px; margin: 0 auto; }
+
+    .lab-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lab-brand { display: flex; align-items: center; gap: 12px; }
+
+    .lab-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--orange), var(--orange-deep));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.45);
+      flex-shrink: 0;
+    }
+
+    .lab-pills-top { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 3px; }
+    .lab-course-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--blue-lt);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .lab-page-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--orange-lt);
+      background: rgba(249, 115, 22, 0.16);
+      border: 1px solid rgba(253, 186, 116, 0.35);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .lab-title {
+      font-family: var(--font-display);
+      font-size: clamp(0.98rem, 1.8vw, 1.24rem);
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.2;
+    }
+
+    .lab-faculty { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, 0.16);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      color: var(--green-lt);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .lab-tabs-wrap {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .lab-tabs-wrap::-webkit-scrollbar { display: none; }
+
+    .lab-tabs { display: flex; gap: 8px; min-width: max-content; }
+
+    .lab-tab {
+      background: rgba(255, 255, 255, 0.06);
+      color: #CBD5E1;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+      white-space: nowrap;
+    }
+    .lab-tab:hover { background: rgba(255, 255, 255, 0.14); color: var(--white); }
+    .lab-tab.active {
+      background: linear-gradient(135deg, var(--orange), var(--blue));
+      color: var(--white);
+      border-color: rgba(253, 186, 116, 0.45);
+      box-shadow: 0 6px 16px -4px rgba(249, 115, 22, 0.55);
+    }
+
+    /* ==========================================================================
+       4. WORKSPACE, CARDS, BADGES & CONTROLS
+       ========================================================================== */
+    .lab-main {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 22px auto 0;
+      padding: 0 20px;
+    }
+
+    .lab-panel { display: none; animation: fadeSlide 0.32s var(--ease); }
+    .lab-panel.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .card-dark {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-orange { background: rgba(249, 115, 22, 0.18); color: var(--orange-lt); border: 1px solid rgba(253, 186, 116, 0.35); }
+    .badge-blue { background: rgba(56, 189, 248, 0.16); color: var(--blue-lt); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-green { background: rgba(22, 163, 74, 0.18); color: var(--green-lt); border: 1px solid rgba(74, 222, 128, 0.35); }
+    .badge-red { background: rgba(248, 113, 113, 0.18); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.38); }
+
+    h2.sec-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.28rem, 2.2vw, 1.72rem);
+      color: var(--white);
+      margin: 8px 0 8px;
+      line-height: 1.2;
+    }
+
+    .muted { color: var(--muted); font-size: 0.91rem; }
+
+    .split-2 { display: grid; grid-template-columns: 1.28fr 0.72fr; gap: 20px; align-items: start; }
+    .split-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+
+    .canvas-box {
+      width: 100%;
+      background: linear-gradient(180deg, #070E1C 0%, #0D182E 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .canvas-box canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+    .btn-orange { background: linear-gradient(135deg, var(--orange), var(--orange-deep)); border-color: rgba(253, 186, 116, 0.45); }
+    .btn-blue { background: linear-gradient(135deg, var(--blue), #1D4ED8); border-color: rgba(56, 189, 248, 0.45); }
+    .btn-green { background: linear-gradient(135deg, var(--green), #15803D); border-color: rgba(74, 222, 128, 0.45); }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+    .pill-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.81rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .pill-btn:hover { border-color: var(--orange-lt); }
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.28), rgba(37, 99, 235, 0.26));
+      border-color: var(--orange);
+      color: var(--white);
+      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.2);
+    }
+
+    .slider-group { margin-bottom: 12px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+    .slider-val { font-family: var(--font-mono); color: var(--orange-lt); }
+    input[type="range"].range { width: 100%; accent-color: var(--orange); cursor: pointer; height: 6px; }
+
+    .readout-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+    .readout-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
+    .readout {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .readout-lbl { font-size: 0.68rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .readout-num { font-family: var(--font-mono); font-size: 1.12rem; font-weight: 800; color: var(--white); margin-top: 2px; }
+
+    .callout-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 3.5px solid var(--blue-lt);
+      font-size: 0.84rem;
+      color: #E0F2FE;
+      margin-top: 12px;
+    }
+
+    /* ==========================================================================
+       5. MODULE 1: 5-GROUP EXPLORER & SELECTOR CHALLENGE
+       ========================================================================== */
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .sel-card {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+      text-align: left;
+      color: var(--text);
+    }
+    .sel-card:hover { border-color: var(--blue-lt); transform: translateY(-2px); }
+    .sel-card.active {
+      border-color: var(--green-lt);
+      background: rgba(22, 163, 74, 0.16);
+      box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.2);
+    }
+    .sel-card h4 { color: var(--white); font-size: 0.93rem; margin: 6px 0 4px; }
+    .sel-card p { font-size: 0.77rem; color: var(--muted); }
+
+    /* ==========================================================================
+       6. MODULE 2 & 3: INPUTS, STEPPER & TABLES
+       ========================================================================== */
+    .num-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .num-field label { display: block; font-size: 0.71rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .num-field input {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(7, 14, 28, 0.9); color: var(--white); font-family: var(--font-mono);
+      font-size: 0.86rem; font-weight: 700; outline: none;
+    }
+    .num-field input:focus { border-color: var(--orange); }
+
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table.ref-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 440px; }
+    table.ref-table th, table.ref-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    table.ref-table th { background: rgba(255, 255, 255, 0.06); color: var(--orange-lt); font-size: 0.74rem; text-transform: uppercase; }
+
+    /* ==========================================================================
+       7. MODULE 5: MASTERY QUIZ (8 QS)
+       ========================================================================== */
+    .quiz-prog-bg { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.09); border-radius: 999px; overflow: hidden; margin: 12px 0 18px; }
+    .quiz-prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--orange), var(--green-lt)); transition: width 0.35s var(--ease); }
+    .quiz-q { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 14px; }
+    .quiz-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+    .q-opt {
+      text-align: left; background: rgba(255, 255, 255, 0.06); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 10px 13px; color: var(--text); font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .q-opt:hover:not(:disabled) { border-color: var(--orange-lt); background: rgba(249, 115, 22, 0.14); }
+    .q-opt.ok { background: rgba(22, 163, 74, 0.24); border-color: var(--green-lt); color: #FFF; }
+    .q-opt.no { background: rgba(248, 113, 113, 0.22); border-color: var(--red); color: #FFF; }
+    .q-fb { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 0.84rem; }
+    .q-fb.show { display: block; }
+    .q-fb.ok { background: rgba(22, 163, 74, 0.16); border-left: 3px solid var(--green-lt); color: #DCFCE7; }
+    .q-fb.no { background: rgba(248, 113, 113, 0.14); border-left: 3px solid var(--red); color: #FEE2E2; }
+
+    @media (max-width: 920px) {
+      .split-2, .split-eq { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .lab-header { padding: 10px 12px; }
+      .lab-main { padding: 0 12px; }
+      .card { padding: 15px; }
+      .readout-3, .readout-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="lab-app">
+    <div class="lab-grid-bg" aria-hidden="true"></div>
+    <div class="orb orb-1" aria-hidden="true"></div>
+    <div class="orb orb-2" aria-hidden="true"></div>
+    <div class="orb orb-3" aria-hidden="true"></div>
+
+    <!-- ====================================================================
+         STICKY HEADER & 5-TAB NAVIGATION
+         ==================================================================== -->
+    <header class="lab-header">
+      <div class="lab-header-inner">
+        <div class="lab-top-row">
+          <div class="lab-brand">
+            <div class="lab-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                <path d="M2 17l10 5 10-5"></path>
+                <path d="M2 12l10 5 10-5"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="lab-pills-top">
+                <span class="lab-course-pill">PES University • UE26ME141A/B</span>
+                <span class="lab-page-pill">Unit 3 Lab 1 • Casting &amp; Forming</span>
+              </div>
+              <div class="lab-title">Unit 3 Lab 1: Metal Casting, Sand Testing &amp; Metal Forming</div>
+              <div class="lab-faculty">Prof. Ravishankar M K • Department of Mechanical Engineering</div>
+            </div>
+          </div>
+
+          <span class="live-badge" id="topQuizBadge">Quiz: 0 / 8</span>
+        </div>
+
+        <nav class="lab-tabs-wrap" aria-label="Lab Modules">
+          <div class="lab-tabs" id="mainTabs">
+            <button class="lab-tab active" data-tab="0">1. Overview &amp; Classification</button>
+            <button class="lab-tab" data-tab="1">2. Sand Casting Studio</button>
+            <button class="lab-tab" data-tab="2">3. Defects &amp; Sand Testing</button>
+            <button class="lab-tab" data-tab="3">4. Metal Forming Lab</button>
+            <button class="lab-tab" data-tab="4">5. Mastery Quiz (8 Qs)</button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="lab-main">
+
+      <!-- ==================================================================
+           MODULE 1: OVERVIEW & CLASSIFICATION
+           ================================================================== -->
+      <section class="lab-panel active" id="tab-0">
+        <div class="card">
+          <span class="badge badge-blue">5-Group Classification of Manufacturing Processes</span>
+          <h2 class="sec-title">Manufacturing Process Explorer</h2>
+          <p class="muted">Manufacturing converts raw materials into finished products at optimal cost and quality. Click any of the 5 major groups below:</p>
+
+          <div class="grid-cards" id="mfgGroupGrid"></div>
+          <div class="callout-box" id="mfgGroupDetail" style="margin-top:14px; border-left-color:var(--green-lt);"></div>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-orange">Interactive Challenge • Design for Manufacturing</span>
+          <h2 class="sec-title">Process Selector Challenge</h2>
+          <p class="muted">Pick an industrial component below to inspect its optimal multi-stage manufacturing route:</p>
+
+          <div class="pill-row" id="prodBtns">
+            <button class="pill-btn active" data-pr="0">1. IC Engine Cylinder Block</button>
+            <button class="pill-btn" data-pr="1">2. Precision Stepped Shaft</button>
+            <button class="pill-btn" data-pr="2">3. Automobile Body Panel</button>
+            <button class="pill-btn" data-pr="3">4. Mirror-Finished Bearing Race</button>
+          </div>
+
+          <div class="card-dark" id="prodRouteBox"></div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 2: SAND CASTING STUDIO
+           ================================================================== -->
+      <section class="lab-panel" id="tab-1">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <span class="badge badge-orange">Interactive Canvas • Live Molten Metal Pouring</span>
+              <h2 class="sec-title" style="margin-bottom:2px;">Sand Mould Cross-Section &amp; Pouring Simulator</h2>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button class="btn btn-orange" id="pourBtn">Pour Molten Metal</button>
+              <button class="btn" id="resetPourBtn">Reset Mould</button>
+            </div>
+          </div>
+
+          <div class="split-2" style="margin-top:14px;">
+            <div>
+              <div class="canvas-box" id="castWrap" style="height:360px;">
+                <canvas id="castCanvas"></canvas>
+              </div>
+              <div class="readout-3">
+                <div class="readout"><div class="readout-lbl">Metal Temperature</div><div class="readout-num" id="cTemp" style="color:var(--orange-lt);">1450 &deg;C</div></div>
+                <div class="readout"><div class="readout-lbl">Pouring Stage</div><div class="readout-num" id="cStage" style="color:var(--blue-lt);">Ready to Pour</div></div>
+                <div class="readout"><div class="readout-lbl">Riser Compensation</div><div class="readout-num" id="cRiser" style="color:var(--green-lt);">Standby</div></div>
+              </div>
+            </div>
+
+            <div class="card-dark">
+              <div class="slider-group">
+                <div class="slider-head"><span>Pouring Animation Speed</span><span class="slider-val" id="oPourSpd">1.0x</span></div>
+                <input type="range" class="range" id="iPourSpd" min="0.5" max="2.5" step="0.25" value="1.0" />
+              </div>
+
+              <span class="badge badge-blue" style="margin-bottom:8px;">Click Any Hotspot on Canvas or Below:</span>
+              <div class="pill-row" id="castTermPills" style="margin:6px 0 12px;"></div>
+
+              <div class="callout-box" id="castTermDetail" style="margin-top:0; border-left-color:var(--orange);"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 12-Step Sand Moulding Procedure Stepper -->
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <span class="badge badge-green">Step-by-Step Foundry Workflow</span>
+              <h2 class="sec-title" style="margin-bottom:2px;">12-Step Sand Moulding Procedure</h2>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn" id="stPrevBtn">&larr; Prev</button>
+              <button class="btn btn-green" id="stAutoBtn">Auto-Play</button>
+              <button class="btn" id="stNextBtn">Next &rarr;</button>
+            </div>
+          </div>
+
+          <div class="split-eq" style="margin-top:14px;">
+            <div class="card-dark" style="display:flex; flex-direction:column; justify-content:center;">
+              <span class="badge badge-orange" id="stNumBadge" style="width:max-content;">Step 1 of 12</span>
+              <h3 id="stTitle" style="color:#FFF; font-size:1.15rem; margin:10px 0 6px;"></h3>
+              <p id="stDesc" class="muted" style="font-size:0.88rem; color:#CBD5E1;"></p>
+            </div>
+            <div class="card-dark" style="padding:10px; background:#070E1C;">
+              <svg id="stepSvg" viewBox="0 0 420 185" style="width:100%; height:auto; display:block;"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Patterns & 6 Sand Properties -->
+        <div class="split-eq">
+          <div class="card">
+            <span class="badge badge-blue">Patterns &amp; Allowances</span>
+            <h2 class="sec-title">Solid vs. Split Pattern</h2>
+            <div class="pill-row" id="patToggle">
+              <button class="pill-btn active" data-pat="solid">Solid (Single-Piece)</button>
+              <button class="pill-btn" data-pat="split">Split Pattern (Dowel Pins)</button>
+            </div>
+            <div class="card-dark" id="patDetail"></div>
+          </div>
+
+          <div class="card">
+            <span class="badge badge-green">6 Essential Properties</span>
+            <h2 class="sec-title">Moulding Sand Properties</h2>
+            <div class="pill-row" id="sandPropPills" style="margin-bottom:10px;"></div>
+            <div class="card-dark" id="sandPropDetail"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 3: DEFECTS & SAND TESTING
+           ================================================================== -->
+      <section class="lab-panel" id="tab-2">
+        <!-- Casting Defects Diagnostics Lab -->
+        <div class="card">
+          <span class="badge badge-red">Visual Diagnostics • Animated Cross-Sections</span>
+          <h2 class="sec-title">Casting Defects Diagnostics Lab</h2>
+          <div class="pill-row" id="defectTabs">
+            <button class="pill-btn active" data-df="blow">1. Blow Holes &amp; Open Blows</button>
+            <button class="pill-btn" data-df="shrink">2. Shrinkage Cavities</button>
+            <button class="pill-btn" data-df="misrun">3. Misrun &amp; Cold Shut</button>
+            <button class="pill-btn" data-df="tear">4. Hot Tears</button>
+          </div>
+
+          <div class="split-eq">
+            <div class="canvas-box" id="defectWrap" style="height:250px;">
+              <canvas id="defectCanvas"></canvas>
+            </div>
+            <div class="card-dark" id="defectInfo"></div>
+          </div>
+        </div>
+
+        <!-- Sand Testing Lab & Live Calculators -->
+        <div class="split-eq">
+          <!-- Clay & Moisture + AFS Fineness -->
+          <div class="card">
+            <span class="badge badge-orange">PESU Numerical 1 • Clay &amp; Moisture</span>
+            <h2 class="sec-title">Clay Content &amp; AFS Fineness Lab</h2>
+            <div style="margin-bottom:10px;">
+              <button class="btn btn-orange" id="clayPresetBtn" style="padding:6px 12px; font-size:0.78rem;">Load PESU Numerical 1 (50g &rarr; 42g)</button>
+            </div>
+            <div class="num-inputs">
+              <div class="num-field"><label>Initial Sand Mass (g)</label><input type="number" id="cInit" value="50" /></div>
+              <div class="num-field"><label>Retained After Wash (g)</label><input type="number" id="cFinal" value="42" /></div>
+            </div>
+            <div class="callout-box" id="clayResult" style="border-left-color:var(--green-lt);"></div>
+            <div class="card-dark" style="margin-top:12px; font-size:0.82rem; color:#CBD5E1;">
+              <strong style="color:var(--blue-lt);">AFS Grain Fineness Number (11-Sieve Stack):</strong><br>
+              50 g dried clay-free sand is shaken through sieves (No. 6 to 100 + pan).<br>
+              <code>AFS No. = &Sigma;(Weight % &times; Preceding Sieve Factor) / Total % Retained</code>
+            </div>
+          </div>
+
+          <!-- Permeability Number Simulator & Calculator -->
+          <div class="card">
+            <span class="badge badge-blue">PESU Numericals 2 &amp; 3 • PN = (V&middot;H)/(p&middot;A&middot;T)</span>
+            <h2 class="sec-title">Permeability Number Simulator</h2>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <button class="btn btn-blue" id="pnP2Btn" style="padding:6px 11px; font-size:0.77rem;">PESU Num 2 (PN &approx; 50.1)</button>
+              <button class="btn btn-green" id="pnP3Btn" style="padding:6px 11px; font-size:0.77rem;">PESU Num 3 (PN &approx; 66.86)</button>
+            </div>
+            <div class="num-inputs">
+              <div class="num-field"><label>Air Vol V (cm&sup3;)</label><input type="number" id="pnV" value="2000" /></div>
+              <div class="num-field"><label>Height H (cm)</label><input type="number" step="0.01" id="pnH" value="5.08" /></div>
+              <div class="num-field"><label>Pressure p (g/cm&sup2;)</label><input type="number" step="0.5" id="pnP" value="10" /></div>
+              <div class="num-field"><label>Area A (cm&sup2;)</label><input type="number" step="0.001" id="pnA" value="20.268" /></div>
+              <div class="num-field"><label>Time T (min)</label><input type="number" step="0.05" id="pnT" value="1" /></div>
+            </div>
+            <div class="canvas-box" id="permWrap" style="height:125px; margin-bottom:10px;">
+              <canvas id="permCanvas"></canvas>
+            </div>
+            <div class="callout-box" id="pnResult" style="margin-top:0;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 4: METAL FORMING LAB
+           ================================================================== -->
+      <section class="lab-panel" id="tab-3">
+        <!-- Hot vs Cold Working Microstructure -->
+        <div class="card">
+          <span class="badge badge-orange">Recrystallisation Temperature (T_recryst &approx; 0.3–0.5 T_m)</span>
+          <h2 class="sec-title">Hot Working vs. Cold Working Grain Microstructure</h2>
+          <div class="split-eq" style="margin-top:12px;">
+            <div class="canvas-box" id="grainWrap" style="height:220px;">
+              <canvas id="grainCanvas"></canvas>
+            </div>
+            <div class="card-dark">
+              <div class="slider-group">
+                <div class="slider-head"><span>Working Temperature (T_recryst = 550 &deg;C)</span><span class="slider-val" id="oWorkT">200 &deg;C (Cold Working)</span></div>
+                <input type="range" class="range" id="iWorkT" min="25" max="1100" step="25" value="200" />
+              </div>
+              <div class="callout-box" id="workTInfo" style="margin-top:8px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5-Mode Animated Metal Forming Simulator -->
+        <div class="card">
+          <span class="badge badge-blue">Live Animated Forming Studio</span>
+          <h2 class="sec-title">5-Mode Metal Forming Process Simulator</h2>
+          <div class="pill-row" id="formModeBtns">
+            <button class="pill-btn active" data-fm="rolling">1. Rolling</button>
+            <button class="pill-btn" data-fm="forging">2. Forging</button>
+            <button class="pill-btn" data-fm="extrusion">3. Forward Extrusion</button>
+            <button class="pill-btn" data-fm="wire">4. Wire Drawing</button>
+            <button class="pill-btn" data-fm="deep">5. Sheet &amp; Deep Drawing</button>
+          </div>
+
+          <div class="split-2">
+            <div class="canvas-box" id="formWrap" style="height:290px;">
+              <canvas id="formCanvas"></canvas>
+            </div>
+            <div class="card-dark">
+              <!-- Dynamic Controls for selected forming mode -->
+              <div id="fCtrlRolling">
+                <div class="slider-group"><div class="slider-head"><span>Roll Gap Reduction</span><span class="slider-val" id="oRollRed">40%</span></div><input type="range" class="range" id="iRollRed" min="15" max="60" value="40" /></div>
+                <p class="muted" style="font-size:0.84rem;">Two counter-rotating rolls compress the billet to reduce thickness with high productivity (produces sheets, I, T, L &amp; channel sections).</p>
+              </div>
+              <div id="fCtrlForging" style="display:none;">
+                <div class="pill-row" id="forgeSubBtns" style="margin-top:0;">
+                  <button class="pill-btn active" data-fs="draw">Drawing Out (Force &perp; Axis)</button>
+                  <button class="pill-btn" data-fs="upset">Upsetting (Force &parallel; Axis)</button>
+                </div>
+                <p class="muted" id="forgeSubDesc" style="font-size:0.84rem;"></p>
+              </div>
+              <div id="fCtrlExtrusion" style="display:none;">
+                <span class="badge badge-orange">Forward Extrusion</span>
+                <p class="muted" style="font-size:0.84rem; margin-top:8px;">Ram pushes heated billet through container and die opening in the <strong>same direction</strong> as ram motion. High container-wall friction requires lubrication.</p>
+              </div>
+              <div id="fCtrlWire" style="display:none;">
+                <span class="badge badge-blue">Always a Cold-Working Process</span>
+                <p class="muted" style="font-size:0.84rem; margin-top:8px;">Pointed rod end is pulled through a conical die by a gripper and coiled onto a rotating power reel, reducing diameter while strain-hardening the wire.</p>
+              </div>
+              <div id="fCtrlDeep" style="display:none;">
+                <div class="slider-group"><div class="slider-head"><span>Cup Height h (Dia d = 40 mm)</span><span class="slider-val" id="oCupH">60 mm</span></div><input type="range" class="range" id="iCupH" min="10" max="80" step="5" value="60" /></div>
+                <span class="badge badge-green" id="cupClassBadge">Deep Drawing (h &ge; d/2)</span>
+                <p class="muted" style="font-size:0.83rem; margin-top:8px;">Punch descends on blank over die cavity (cupping). <strong>Shallow Drawing:</strong> h &lt; d/2; <strong>Deep Drawing:</strong> h &ge; d/2.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Deep Drawing Blank Diameter & Successive Draws Calculator -->
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <span class="badge badge-green">PESU Deep Drawing Numerical</span>
+              <h2 class="sec-title" style="margin-bottom:0;">Blank Diameter &amp; Successive Draws Calculator</h2>
+            </div>
+            <button class="btn btn-green" id="ddPresetBtn" style="padding:7px 13px; font-size:0.8rem;">Load PESU Preset (D = 105.83 &rarr; 40 mm)</button>
+          </div>
+
+          <div class="num-inputs" style="margin-top:14px;">
+            <div class="num-field"><label>Cup Diameter d (mm)</label><input type="number" id="ddD" value="40" /></div>
+            <div class="num-field"><label>Cup Height h (mm)</label><input type="number" id="ddH" value="60" /></div>
+            <div class="num-field"><label>1st Draw Max Red. (%)</label><input type="number" id="ddR1" value="50" /></div>
+          </div>
+
+          <div class="callout-box" id="ddSummary" style="margin-top:8px;"></div>
+          <div class="table-wrap">
+            <table class="ref-table">
+              <thead><tr><th>Draw Step</th><th>From &rarr; To (mm)</th><th>Reduction (%)</th></tr></thead>
+              <tbody id="ddTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 5: MASTERY QUIZ (8 QUESTIONS)
+           ================================================================== -->
+      <section class="lab-panel" id="tab-4">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <span class="badge badge-orange">Unit 3 Lab 1 Assessment</span>
+              <h2 class="sec-title" style="margin-bottom:0;">Casting &amp; Forming Mastery Quiz (8 Questions)</h2>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="badge badge-green" id="quizScore" style="font-size:0.86rem; padding:7px 14px;">Score: 0 / 8</span>
+              <button class="btn" id="quizResetBtn">Retry Quiz</button>
+            </div>
+          </div>
+          <div class="quiz-prog-bg"><div class="quiz-prog-fill" id="quizProg"></div></div>
+          <div id="quizBox"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. TAB NAVIGATION & CANVAS HELPER
+         ---------------------------------------------------------------------- */
+      let activeTab = 0;
+      function fitCanvas(canvas, wrapId) {
+        const wrap = document.getElementById(wrapId);
+        if (!wrap || wrap.clientWidth === 0) return false;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(wrap.clientWidth * dpr);
+        canvas.height = Math.round(wrap.clientHeight * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { w: wrap.clientWidth, h: wrap.clientHeight, ctx };
+      }
+
+      document.getElementById("mainTabs").addEventListener("click", (e) => {
+        const b = e.target.closest(".lab-tab");
+        if (!b) return;
+        activeTab = Number(b.dataset.tab);
+        document.querySelectorAll(".lab-tab").forEach((el) => el.classList.toggle("active", Number(el.dataset.tab) === activeTab));
+        document.querySelectorAll(".lab-panel").forEach((el) => el.classList.toggle("active", el.id === "tab-" + activeTab));
+      });
+
+      /* ----------------------------------------------------------------------
+         2. MODULE 1: 5-GROUP EXPLORER & PROCESS SELECTOR CHALLENGE
+         ---------------------------------------------------------------------- */
+      const MFG_GROUPS = [
+        { tag: "Group 1", name: "Primary Shaping", ex: "Casting, Rolling, Extrusion, Forging", desc: "Converts raw molten or solid stock into a basic near-net geometric shape." },
+        { tag: "Group 2", name: "Machining Processes", ex: "Turning, Drilling, Milling, Planing", desc: "Removes excess material as chips from castings/forgings to achieve tight dimensional accuracy." },
+        { tag: "Group 3", name: "Surface Finishing", ex: "Buffing, Lapping, Honing, Anodising, Electroplating", desc: "Produces smooth, corrosion-resistant, or mirror-like final surfaces." },
+        { tag: "Group 4", name: "Joining Processes", ex: "Welding, Brazing, Soldering, Riveting", desc: "Unites two or more separate metal parts into a single permanent or semi-permanent assembly." },
+        { tag: "Group 5", name: "Property-Changing", ex: "Heat Treatment, Shot Peening", desc: "Modifies internal microstructure, hardness, or residual stress without changing part shape." }
+      ];
+
+      const mfgGrid = document.getElementById("mfgGroupGrid");
+      mfgGrid.innerHTML = MFG_GROUPS.map((g, i) =>
+        `<button class="sel-card${i === 0 ? " active" : ""}" data-mg="${i}"><span class="badge badge-blue">${g.tag}</span><h4>${g.name}</h4><p>${g.ex}</p></button>`
+      ).join("");
+      function showMfg(i) {
+        document.querySelectorAll("#mfgGroupGrid .sel-card").forEach((c) => c.classList.toggle("active", Number(c.dataset.mg) === i));
+        document.getElementById("mfgGroupDetail").innerHTML = `<strong style="color:var(--green-lt); font-size:0.98rem;">${MFG_GROUPS[i].name}</strong><br>${MFG_GROUPS[i].desc}<br><span style="color:var(--orange-lt);"><strong>Examples:</strong> ${MFG_GROUPS[i].ex}</span>`;
+      }
+      mfgGrid.addEventListener("click", (e) => { const c = e.target.closest(".sel-card"); if (c) showMfg(Number(c.dataset.mg)); });
+      showMfg(0);
+
+      const PRODS = [
+        { name: "IC Engine Cylinder Block", route: "Sand Casting (Primary Shaping) \u2192 Boring & Milling (Machining) \u2192 Honing (Surface Finishing)", why: "Intricate internal water jackets and hollow cylinders are best formed via sand casting with cores, followed by precision boring and honing." },
+        { name: "Precision Stepped Shaft", route: "Forging / Rolling (Primary) \u2192 Lathe Turning (Machining) \u2192 Heat Treatment (Property Change)", why: "Forging aligns grain flow for strength, turning achieves exact diameters, and heat treatment boosts wear resistance." },
+        { name: "Automobile Body Panel", route: "Hot/Cold Rolling (Sheet) \u2192 Sheet Metal Deep Drawing (Forming) \u2192 Spot Welding (Joining)", why: "Sheet metal cold forming delivers high-volume, lightweight, low-cost panels joined rapidly by resistance spot welding." },
+        { name: "Mirror-Finished Bearing Race", route: "Forging (Primary) \u2192 Turning (Machining) \u2192 Case Hardening (Property) \u2192 Lapping/Honing (Finishing)", why: "Requires ultra-low friction and high surface hardness to survive continuous rolling contact fatigue." }
+      ];
+      function showProd(i) {
+        document.querySelectorAll("#prodBtns .pill-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.pr) === i));
+        document.getElementById("prodRouteBox").innerHTML =
+          `<span class="badge badge-green">Optimal Manufacturing Route</span><h4 style="color:#FFF; margin:8px 0 4px;">${PRODS[i].name}</h4>` +
+          `<div style="font-family:var(--font-mono); color:var(--orange-lt); font-size:0.86rem; margin-bottom:8px;">${PRODS[i].route}</div>` +
+          `<p class="muted" style="font-size:0.84rem;">${PRODS[i].why}</p>`;
+      }
+      document.getElementById("prodBtns").addEventListener("click", (e) => { const b = e.target.closest(".pill-btn"); if (b) showProd(Number(b.dataset.pr)); });
+      showProd(0);
+
+      /* ----------------------------------------------------------------------
+         3. MODULE 2: SAND CASTING STUDIO (CANVAS POURING + 12-STEP STEPPER)
+         ---------------------------------------------------------------------- */
+      const CAST_TERMS = [
+        { id: "ladle", name: "Ladle", x: 0.20, y: 0.12, desc: "Refractory-lined vessel used to carry molten metal from the furnace and pour it into the mould." },
+        { id: "basin", name: "Pouring Basin", x: 0.25, y: 0.27, desc: "Small funnel-shaped cavity at the top of the cope into which molten metal is poured to reduce turbulence." },
+        { id: "sprue", name: "Tapered Sprue", x: 0.25, y: 0.44, desc: "Vertical tapered passage carrying molten metal from the pouring basin down to the runner." },
+        { id: "runner", name: "Runner & Gate", x: 0.38, y: 0.62, desc: "Runner regulates horizontal flow along the parting plane; Gate is the actual entry point into the mould cavity." },
+        { id: "cavity", name: "Mould Cavity", x: 0.54, y: 0.65, desc: "Hollow impression created by the pattern that defines the final shape of the solidified casting." },
+        { id: "core", name: "Core", x: 0.54, y: 0.72, desc: "Baked sand insert placed inside the mould cavity to form internal hollow passages in the casting." },
+        { id: "riser", name: "Riser", x: 0.70, y: 0.42, desc: "Molten metal reservoir that feeds liquid metal back into the cavity to compensate for solidification shrinkage." },
+        { id: "vents", name: "Vents", x: 0.58, y: 0.32, desc: "Thin 1–2 mm wire holes poked through the sand to let steam and gases escape during pouring." },
+        { id: "cope", name: "Cope & Drag", x: 0.85, y: 0.45, desc: "Cope is the upper moulding flask; Drag is the lower moulding flask, separated by the Parting Line." }
+      ];
+
+      let activeCastTerm = "riser";
+      let pourProgress = 0; // 0 to 1.4 (0..1 pouring, 1..1.4 cooling & riser shrinkage)
+      let pouring = false;
+      const castCanvas = document.getElementById("castCanvas");
+
+      document.getElementById("castTermPills").innerHTML = CAST_TERMS.map((t) =>
+        `<button class="pill-btn${t.id === activeCastTerm ? " active" : ""}" data-ct="${t.id}" style="padding:5px 10px; font-size:0.75rem;">${t.name}</button>`
+      ).join("");
+
+      function selectCastTerm(id) {
+        activeCastTerm = id;
+        const item = CAST_TERMS.find((t) => t.id === id);
+        document.querySelectorAll("#castTermPills .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.ct === id));
+        document.getElementById("castTermDetail").innerHTML = `<strong style="color:var(--orange-lt);">${item.name}:</strong> ${item.desc}`;
+      }
+      document.getElementById("castTermPills").addEventListener("click", (e) => { const b = e.target.closest(".pill-btn"); if (b) selectCastTerm(b.dataset.ct); });
+      selectCastTerm("riser");
+
+      castCanvas.addEventListener("click", (e) => {
+        const rect = castCanvas.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width;
+        const ny = (e.clientY - rect.top) / rect.height;
+        let best = null, bestD = 0.08;
+        CAST_TERMS.forEach((t) => {
+          const dist = Math.hypot(nx - t.x, ny - t.y);
+          if (dist < bestD) { bestD = dist; best = t.id; }
+        });
+        if (best) selectCastTerm(best);
+      });
+
+      document.getElementById("pourBtn").addEventListener("click", () => {
+        if (pourProgress >= 1.4) pourProgress = 0;
+        pouring = !pouring;
+        document.getElementById("pourBtn").textContent = pouring ? "Pause Pour" : "Pour Molten Metal";
+      });
+      document.getElementById("resetPourBtn").addEventListener("click", () => {
+        pouring = false; pourProgress = 0;
+        document.getElementById("pourBtn").textContent = "Pour Molten Metal";
+      });
+      document.getElementById("iPourSpd").addEventListener("input", (e) => {
+        document.getElementById("oPourSpd").textContent = Number(e.target.value).toFixed(2) + "x";
+      });
+
+      function drawCasting() {
+        const res = fitCanvas(castCanvas, "castWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+
+        // Mould Flask Box (Cope + Drag)
+        const mx = w * 0.14, my = h * 0.25, mw = w * 0.72, mh = h * 0.65;
+        const partY = my + mh * 0.52;
+
+        // Sand Fill
+        ctx.fillStyle = "#452C1E";
+        ctx.fillRect(mx, my, mw, mh);
+        ctx.strokeStyle = "#94A3B8";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(mx, my, mw, mh);
+
+        // Parting Line
+        ctx.strokeStyle = "#FDE047";
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(mx - 12, partY); ctx.lineTo(mx + mw + 12, partY); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Bottom Board
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(mx - 10, my + mh, mw + 20, 12);
+
+        // Labels for Cope & Drag
+        ctx.fillStyle = "#CBD5E1"; ctx.font = "bold 11px 'Space Grotesk'"; ctx.textAlign = "right";
+        ctx.fillText("COPE", mx + mw - 10, my + 20);
+        ctx.fillText("DRAG", mx + mw - 10, partY + 20);
+
+        // Vent holes
+        ctx.strokeStyle = "#94A3B8"; ctx.lineWidth = 1.5;
+        [0.50, 0.58].forEach((vx) => {
+          ctx.beginPath(); ctx.moveTo(w * vx, my); ctx.lineTo(w * vx, partY - 8); ctx.stroke();
+        });
+
+        // Molten Metal Color transitions from Bright Orange-Gold to Solid Silver-Grey
+        const coolT = Math.max(0, (pourProgress - 1.0) / 0.4);
+        const rC = Math.round(249 - coolT * 100);
+        const gC = Math.round(140 + coolT * 20);
+        const bC = Math.round(22 + coolT * 150);
+        const metalCol = `rgb(${rC}, ${gC}, ${bC})`;
+
+        // Hollow Passages Background (Dark)
+        ctx.fillStyle = "#070E1C";
+        // Pouring basin + Sprue
+        ctx.fillRect(w * 0.22, my, w * 0.06, 18);
+        ctx.beginPath();
+        ctx.moveTo(w * 0.235, my + 18); ctx.lineTo(w * 0.265, my + 18);
+        ctx.lineTo(w * 0.26, partY + 6); ctx.lineTo(w * 0.24, partY + 6);
+        ctx.closePath(); ctx.fill();
+        // Runner & Gate
+        ctx.fillRect(w * 0.24, partY - 4, w * 0.22, 12);
+        // Mould Cavity
+        ctx.fillRect(w * 0.44, partY - 14, w * 0.20, 56);
+        // Riser
+        ctx.fillRect(w * 0.67, my, w * 0.055, partY - my + 20);
+        ctx.fillRect(w * 0.64, partY + 6, w * 0.04, 12);
+
+        // Animate Molten Metal Filling
+        ctx.fillStyle = metalCol;
+        if (pourProgress > 0.02) {
+          // Ladle stream
+          if (pourProgress < 1.0) {
+            ctx.fillRect(w * 0.244, h * 0.14, 7, my - h * 0.14 + 18);
+          }
+          // Sprue fill
+          const spFill = Math.min(1, pourProgress / 0.28);
+          ctx.fillRect(w * 0.238, my + 12, w * 0.024, (partY - my - 4) * spFill);
+
+          // Runner fill
+          if (pourProgress > 0.25) {
+            const rnFill = Math.min(1, (pourProgress - 0.25) / 0.2);
+            ctx.fillRect(w * 0.24, partY - 4, w * 0.22 * rnFill, 12);
+          }
+          // Cavity fill
+          if (pourProgress > 0.42) {
+            const cavFill = Math.min(1, (pourProgress - 0.42) / 0.35);
+            const ch = 56 * cavFill;
+            ctx.fillRect(w * 0.44, partY + 42 - ch, w * 0.20, ch);
+          }
+          // Riser fill (and shrinkage drop during cooling!)
+          if (pourProgress > 0.72) {
+            const risFill = Math.min(1, (pourProgress - 0.72) / 0.28);
+            const shrinkDrop = coolT * 24;
+            const rh = Math.max(10, (partY - my + 18) * risFill - shrinkDrop);
+            ctx.fillRect(w * 0.67, partY + 20 - rh, w * 0.055, rh);
+            ctx.fillRect(w * 0.64, partY + 6, w * 0.04, 12);
+          }
+          // Escaping steam from vents
+          if (pourProgress > 0.5 && pourProgress < 1.15) {
+            ctx.fillStyle = "rgba(226,232,240,0.45)";
+            [0.50, 0.58].forEach((vx, idx) => {
+              const sy = my - 10 - ((pourProgress * 90 + idx * 14) % 28);
+              ctx.beginPath(); ctx.arc(w * vx, sy, 5, 0, Math.PI * 2); ctx.fill();
+            });
+          }
+        }
+
+        // Core inside Cavity
+        ctx.fillStyle = "#92400E";
+        ctx.strokeStyle = "#FDBA74";
+        ctx.lineWidth = 2;
+        ctx.fillRect(w * 0.515, partY - 4, w * 0.05, 64);
+        ctx.strokeRect(w * 0.515, partY - 4, w * 0.05, 64);
+
+        // Ladle Icon
+        ctx.save();
+        ctx.translate(w * 0.19, h * 0.12);
+        ctx.rotate(pourProgress > 0 && pourProgress < 1 ? 0.45 : 0);
+        ctx.fillStyle = "#64748B";
+        ctx.fillRect(-18, -14, 36, 28);
+        ctx.fillStyle = "#F97316";
+        ctx.fillRect(-14, -10, 28, 10);
+        ctx.restore();
+
+        // Draw Clickable Glowing Hotspots
+        CAST_TERMS.forEach((t) => {
+          const hx = w * t.x, hy = h * t.y;
+          const isAct = t.id === activeCastTerm;
+          ctx.beginPath();
+          ctx.arc(hx, hy, isAct ? 9 : 6, 0, Math.PI * 2);
+          ctx.fillStyle = isAct ? "#4ADE80" : "rgba(56,189,248,0.85)";
+          ctx.fill();
+          ctx.strokeStyle = "#FFFFFF";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        });
+
+        // Update Telemetry Readouts
+        const tempVal = pourProgress <= 1.0 ? Math.round(1450 - pourProgress * 150) : Math.round(1300 - coolT * 1240);
+        document.getElementById("cTemp").textContent = tempVal + " \u00B0C";
+        document.getElementById("cStage").textContent =
+          pourProgress === 0 ? "Ready to Pour" : (pourProgress < 0.42 ? "Filling Sprue & Runner" : (pourProgress < 0.98 ? "Filling Cavity & Riser" : (pourProgress < 1.38 ? "Solidifying..." : "Solid Casting Complete!")));
+        document.getElementById("cRiser").textContent = coolT > 0.1 ? "Feeding Shrinkage!" : "Standby";
+      }
+
+      // 12-Step Sand Moulding Stepper
+      const STEPS_12 = [
+        { t: "1. Bottom Board & Drag Pattern", d: "Place the drag flask upside down on the flat bottom board with the drag half of the pattern centered inside." },
+        { t: "2. Sprinkle Facing Sand", d: "Sprinkle dry carbonaceous facing sand over the pattern to provide a non-sticky layer and smooth surface finish." },
+        { t: "3. Add Moulding & Backing Sand", d: "Fill 30–50 mm of fresh moulding sand over the pattern, then fill the rest of the drag with backing sand." },
+        { t: "4. Uniform Ramming", d: "Ram the sand evenly—not too hard (blocks gas escape) and not too loose (weak mould walls)." },
+        { t: "5. Strike Off, Vent & Rollover", d: "Scrape excess sand level, poke 1–2 mm vent holes with a vent wire, and roll the drag over to expose the pattern." },
+        { t: "6. Align Cope Pattern & Flask", d: "Place cope pattern using dowel pins, seat the cope flask on top with locating pins, and sprinkle parting sand." },
+        { t: "7. Position Sprue & Riser Pins", d: "Place the tapered sprue pin (~50 mm from pattern) and riser pin at the appropriate feeding location." },
+        { t: "8. Ram & Vent the Cope", d: "Fill the cope with facing and backing sand, ram thoroughly, strike off level, and poke vent holes." },
+        { t: "9. Withdraw Pins & Cut Basin", d: "Carefully pull out the sprue and riser pins, cut the funnel-shaped pouring basin, and lift the cope off." },
+        { t: "10. Withdraw Pattern & Cut Gates", d: "Rap pattern gently with draw spikes to withdraw cleanly, then cut the horizontal runner and ingate." },
+        { t: "11. Close Mould & Add Weight", d: "Re-align cope over drag using pins and place a heavy weight on top to counter upward metallostatic force." },
+        { t: "12. Pouring, Shakeout & Fettling", d: "Pour molten metal, cool to solidify, shake out sand, and cut off sprues/risers/flash (fettling)." }
+      ];
+      let curStep12 = 0, autoTimer = null;
+      function renderStep12() {
+        const s = STEPS_12[curStep12];
+        document.getElementById("stNumBadge").textContent = `Step ${curStep12 + 1} of 12`;
+        document.getElementById("stTitle").textContent = s.t;
+        document.getElementById("stDesc").textContent = s.d;
+        const pct = ((curStep12 + 1) / 12) * 360;
+        document.getElementById("stepSvg").innerHTML = `
+          <rect x="30" y="135" width="360" height="16" rx="4" fill="#334155"/>
+          <rect x="70" y="80" width="280" height="55" fill="${curStep12 >= 2 ? "#5C3A21" : "none"}" stroke="#94A3B8" stroke-width="3"/>
+          ${curStep12 >= 5 ? `<rect x="70" y="25" width="280" height="55" fill="${curStep12 >= 7 ? "#6B4226" : "none"}" stroke="#38BDF8" stroke-width="3"/>` : ""}
+          ${curStep12 < 9 ? `<rect x="175" y="65" width="70" height="30" rx="4" fill="#FDBA74" stroke="#FFF" stroke-width="1.5"/>` : `<rect x="175" y="65" width="70" height="30" rx="4" fill="${curStep12 === 11 ? "#F97316" : "#070E1C"}" stroke="#FDBA74" stroke-width="1.5"/>`}
+          ${curStep12 >= 6 && curStep12 < 8 ? `<rect x="115" y="25" width="14" height="55" fill="#F97316"/><rect x="285" y="25" width="16" height="55" fill="#4ADE80"/>` : ""}
+          <rect x="30" y="164" width="${pct}" height="8" rx="4" fill="#4ADE80"/>
+        `;
+      }
+      document.getElementById("stPrevBtn").addEventListener("click", () => { curStep12 = (curStep12 + 11) % 12; renderStep12(); });
+      document.getElementById("stNextBtn").addEventListener("click", () => { curStep12 = (curStep12 + 1) % 12; renderStep12(); });
+      document.getElementById("stAutoBtn").addEventListener("click", () => {
+        if (autoTimer) { clearInterval(autoTimer); autoTimer = null; document.getElementById("stAutoBtn").textContent = "Auto-Play"; }
+        else { autoTimer = setInterval(() => { curStep12 = (curStep12 + 1) % 12; renderStep12(); }, 1800); document.getElementById("stAutoBtn").textContent = "Stop"; }
+      });
+      renderStep12();
+
+      // Solid vs Split Pattern
+      function showPat(type) {
+        document.querySelectorAll("#patToggle .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.pat === type));
+        document.getElementById("patDetail").innerHTML = type === "solid"
+          ? `<strong style="color:var(--blue-lt);">Solid (Single-Piece) Pattern:</strong> Made of a single piece for simple geometries and small-scale/prototype production. Placed entirely in the drag with one flat surface acting as the parting plane.`
+          : `<strong style="color:var(--orange-lt);">Split Pattern:</strong> Used when contour or depth makes withdrawal difficult. Split along the parting plane into cope and drag halves aligned accurately using <strong>dowel pins</strong>.`;
+      }
+      document.getElementById("patToggle").addEventListener("click", (e) => { const b = e.target.closest(".pill-btn"); if (b) showPat(b.dataset.pat); });
+      showPat("solid");
+
+      // 6 Moulding Sand Properties
+      const SAND_PROPS = [
+        { k: "Refractoriness", d: "Ability of moulding sand to withstand high molten metal temperatures without fusing or melting." },
+        { k: "Green Strength", d: "Strength of moist (green) sand so the rammed mould retains its shape during pattern removal." },
+        { k: "Dry Strength", d: "Strength after moisture evaporates from molten metal heat, resisting metallostatic pressure." },
+        { k: "Permeability", d: "Porosity allowing steam and gases to escape during solidification, preventing blow holes." },
+        { k: "Cohesiveness", d: "Ability of sand grains to stick to each other (depends on grain size, binder & moisture)." },
+        { k: "Adhesiveness", d: "Ability of sand to stick to the moulding flask walls (so it doesn't fall out on rollover) while stripping cleanly from the casting." }
+      ];
+      document.getElementById("sandPropPills").innerHTML = SAND_PROPS.map((p, i) =>
+        `<button class="pill-btn${i === 0 ? " active" : ""}" data-sp="${i}" style="padding:5px 10px; font-size:0.75rem;">${p.k}</button>`
+      ).join("");
+      function showSandProp(i) {
+        document.querySelectorAll("#sandPropPills .pill-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.sp) === i));
+        document.getElementById("sandPropDetail").innerHTML = `<strong style="color:var(--green-lt);">${SAND_PROPS[i].k}:</strong> ${SAND_PROPS[i].d}`;
+      }
+      document.getElementById("sandPropPills").addEventListener("click", (e) => { const b = e.target.closest(".pill-btn"); if (b) showSandProp(Number(b.dataset.sp)); });
+      showSandProp(0);
+
+      /* ----------------------------------------------------------------------
+         4. MODULE 3: DEFECTS DIAGNOSTICS & SAND TESTING CALCULATORS
+         ---------------------------------------------------------------------- */
+      const DEFECTS = {
+        blow: { title: "Blow Holes & Open Blows (Gas Defects)", cause: "Excess moisture in mould/core + low sand permeability (fine grains, excess binder, over-ramming) or poor venting.", sym: "Smooth spherical/elongated cavities inside (blow holes) or on the surface (open blows).", rem: "Use coarser sand, reduce moisture/binder, avoid over-ramming, and provide proper vent holes." },
+        shrink: { title: "Shrinkage Cavities", cause: "Liquid metal volume contraction during solidification without adequate liquid feeding.", sym: "Jagged, funnel-shaped internal or top-surface cavity.", rem: "Provide properly sized risers (feeders) and directional solidification casting design." },
+        misrun: { title: "Misrun & Cold Shut (Pouring Defects)", cause: "Low fluidity of molten metal, low pouring temperature, or overly thin wall sections.", sym: "Misrun = unfilled mould cavity; Cold Shut = two metal streams meet but fail to fuse, leaving a weak seam.", rem: "Raise pouring temperature, improve metal fluidity, and increase thin section thickness." },
+        tear: { title: "Hot Tears (Metallurgical Defects)", cause: "High cooling/contraction stresses while metal is still hot and weak; restrained contraction due to poor mould/casting design.", sym: "Ragged external or internal cracks near sharp corners or thickness transitions.", rem: "Improve casting design (generous fillets, uniform sections) and ensure collapsible cores." }
+      };
+      let curDefect = "blow", defPhase = 0;
+      const defCanvas = document.getElementById("defectCanvas");
+
+      function showDefect(k) {
+        curDefect = k;
+        const d = DEFECTS[k];
+        document.querySelectorAll("#defectTabs .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.df === k));
+        document.getElementById("defectInfo").innerHTML =
+          `<span class="badge badge-red">${d.title}</span>` +
+          `<p style="margin:10px 0 6px; font-size:0.85rem;"><strong style="color:var(--orange-lt);">Cause:</strong> ${d.cause}</p>` +
+          `<p style="margin:0 0 6px; font-size:0.85rem;"><strong style="color:var(--blue-lt);">Visual Symptom:</strong> ${d.sym}</p>` +
+          `<p style="margin:0; font-size:0.85rem;"><strong style="color:var(--green-lt);">Foundry Remedy:</strong> ${d.rem}</p>`;
+      }
+      document.getElementById("defectTabs").addEventListener("click", (e) => { const b = e.target.closest(".pill-btn"); if (b) showDefect(b.dataset.df); });
+      showDefect("blow");
+
+      function drawDefect() {
+        const res = fitCanvas(defCanvas, "defectWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+        const bx = w * 0.16, by = h * 0.22, bw = w * 0.68, bh = h * 0.58;
+
+        // Metal Casting Block
+        const grad = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+        grad.addColorStop(0, "#EA580C"); grad.addColorStop(1, "#F59E0B");
+        ctx.fillStyle = grad;
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeStyle = "#F8FAFC"; ctx.lineWidth = 2; ctx.strokeRect(bx, by, bw, bh);
+
+        if (curDefect === "blow") {
+          const pulse = Math.sin(defPhase) * 2;
+          ctx.fillStyle = "#0B1324";
+          [[0.32, 0.45, 13], [0.55, 0.58, 15], [0.70, 0.42, 11]].forEach(([px, py, r]) => {
+            ctx.beginPath(); ctx.arc(w * px, h * py, r + pulse, 0, Math.PI * 2); ctx.fill();
+          });
+          // Open blow on top surface
+          ctx.beginPath(); ctx.arc(w * 0.44, by, 14, 0, Math.PI); ctx.fill();
+        } else if (curDefect === "shrink") {
+          ctx.fillStyle = "#0B1324";
+          ctx.beginPath();
+          ctx.moveTo(bx + bw * 0.25, by);
+          ctx.lineTo(bx + bw * 0.5, by + bh * 0.42);
+          ctx.lineTo(bx + bw * 0.75, by);
+          ctx.closePath(); ctx.fill();
+        } else if (curDefect === "misrun") {
+          // Unfilled right section (Misrun) + Seam (Cold shut)
+          ctx.fillStyle = "#0B1324";
+          ctx.fillRect(bx + bw * 0.72, by + 2, bw * 0.28, bh - 4);
+          ctx.strokeStyle = "#0B1324"; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(bx + bw * 0.42, by); ctx.lineTo(bx + bw * 0.42, by + bh * 0.55); ctx.stroke();
+        } else {
+          // Hot tear jagged cracks
+          ctx.strokeStyle = "#0B1324"; ctx.lineWidth = 4;
+          [0.3, 0.52, 0.7].forEach((tx) => {
+            ctx.beginPath();
+            ctx.moveTo(bx + bw * tx, by);
+            ctx.lineTo(bx + bw * tx - 6, by + 22);
+            ctx.lineTo(bx + bw * tx + 5, by + 44);
+            ctx.stroke();
+          });
+        }
+      }
+
+      // Clay Content Calculator
+      function calcClay() {
+        const m0 = Number(document.getElementById("cInit").value) || 1;
+        const m1 = Number(document.getElementById("cFinal").value) || 0;
+        const clay = Math.max(0, m0 - m1);
+        const pct = (clay / m0) * 100;
+        document.getElementById("clayResult").innerHTML =
+          `<strong>Mass of Clay:</strong> ${m0} &minus; ${m1} = <strong>${clay.toFixed(1)} g</strong><br>` +
+          `<strong>Clay Content %:</strong> (${clay.toFixed(1)} / ${m0}) &times; 100 = <strong style="color:var(--green-lt); font-size:1.05rem;">${pct.toFixed(2)}%</strong>`;
+      }
+      ["cInit", "cFinal"].forEach((id) => document.getElementById(id).addEventListener("input", calcClay));
+      document.getElementById("clayPresetBtn").addEventListener("click", () => {
+        document.getElementById("cInit").value = 50; document.getElementById("cFinal").value = 42; calcClay();
+      });
+      calcClay();
+
+      // Permeability Number Simulator & Calculator
+      const permCanvas = document.getElementById("permCanvas");
+      let permVal = 50.1, bubbleT = 0;
+
+      function calcPN() {
+        const V = Number(document.getElementById("pnV").value) || 0;
+        const H = Number(document.getElementById("pnH").value) || 0;
+        const p = Number(document.getElementById("pnP").value) || 1;
+        const A = Number(document.getElementById("pnA").value) || 1;
+        const T = Number(document.getElementById("pnT").value) || 1;
+        permVal = (V * H) / (p * A * T);
+        document.getElementById("pnResult").innerHTML =
+          `PN = (${V} &times; ${H}) / (${p} &times; ${A} &times; ${T}) = <strong style="color:var(--green-lt); font-size:1.1rem;">${permVal.toFixed(2)}</strong>`;
+      }
+      ["pnV", "pnH", "pnP", "pnA", "pnT"].forEach((id) => document.getElementById(id).addEventListener("input", calcPN));
+      document.getElementById("pnP2Btn").addEventListener("click", () => {
+        document.getElementById("pnV").value = 2000; document.getElementById("pnH").value = 5.08;
+        document.getElementById("pnP").value = 10; document.getElementById("pnA").value = 20.268; document.getElementById("pnT").value = 1;
+        calcPN();
+      });
+      document.getElementById("pnP3Btn").addEventListener("click", () => {
+        document.getElementById("pnV").value = 2000; document.getElementById("pnH").value = 5.08;
+        document.getElementById("pnP").value = 6; document.getElementById("pnA").value = 20.26; document.getElementById("pnT").value = 1.25;
+        calcPN();
+      });
+      calcPN();
+
+      function drawPerm() {
+        const res = fitCanvas(permCanvas, "permWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+
+        // Sand Grains
+        ctx.fillStyle = "#92400E";
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 11; c++) {
+            ctx.beginPath();
+            ctx.arc(24 + c * (w / 11) + (r % 2) * 14, 24 + r * 36, 9, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        // Rising Air Bubbles (speed scales with Permeability Number)
+        ctx.fillStyle = "#38BDF8";
+        for (let i = 0; i < 12; i++) {
+          const bx = (w / 12) * (i + 0.5);
+          const by = h - ((bubbleT * Math.min(120, Math.max(15, permVal)) + i * 23) % h);
+          ctx.beginPath(); ctx.arc(bx, by, 4, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         5. MODULE 4: METAL FORMING LAB (GRAINS + 5-MODE SIM + DEEP DRAWING)
+         ---------------------------------------------------------------------- */
+      const grainCanvas = document.getElementById("grainCanvas");
+      function updateWorkTemp() {
+        const T = Number(document.getElementById("iWorkT").value);
+        const isHot = T >= 550;
+        document.getElementById("oWorkT").textContent = `${T} \u00B0C (${isHot ? "Hot Working" : "Cold Working"})`;
+        document.getElementById("workTInfo").innerHTML = isHot
+          ? `<strong style="color:var(--orange-lt);">Hot Working (T &ge; T_recryst):</strong> Dynamic recrystallisation forms new strain-free equiaxed grains. Unlimited deformation, no strain hardening, but causes surface scaling &amp; lower dimensional accuracy.`
+          : `<strong style="color:var(--blue-lt);">Cold Working (T &lt; T_recryst):</strong> Grains elongate and strain-harden, increasing strength &amp; hardness with superior surface finish, but deformation is limited by press capacity.`;
+        drawGrains(isHot, T);
+      }
+      function drawGrains(isHot, T) {
+        const res = fitCanvas(grainCanvas, "grainWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.fillStyle = isHot ? "rgba(249,115,22,0.12)" : "rgba(56,189,248,0.1)";
+        ctx.fillRect(0, 0, w, h);
+
+        const cols = 7, rows = 4;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const gx = (c + 0.5) * (w / cols);
+            const gy = (r + 0.5) * (h / rows);
+            ctx.beginPath();
+            if (isHot) {
+              // New equiaxed recrystallized grains
+              ctx.arc(gx, gy, 15, 0, Math.PI * 2);
+              ctx.fillStyle = "rgba(253,186,116,0.35)";
+              ctx.strokeStyle = "#F97316";
+            } else {
+              // Elongated strain-hardened grains
+              ctx.ellipse(gx, gy, 24, 9, 0, 0, Math.PI * 2);
+              ctx.fillStyle = "rgba(56,189,248,0.3)";
+              ctx.strokeStyle = "#38BDF8";
+            }
+            ctx.lineWidth = 2; ctx.fill(); ctx.stroke();
+          }
+        }
+        ctx.fillStyle = "#FFF"; ctx.font = "bold 12px 'Space Grotesk'"; ctx.textAlign = "center";
+        ctx.fillText(isHot ? "Equiaxed Recrystallised Grains (No Strain Hardening)" : "Elongated Strain-Hardened Grains (Higher Strength)", w / 2, h - 12);
+      }
+      document.getElementById("iWorkT").addEventListener("input", updateWorkTemp);
+
+      // 5-Mode Forming Simulator
+      let formMode = "rolling", forgeSub = "draw", formT = 0;
+      const formCanvas = document.getElementById("formCanvas");
+
+      document.getElementById("formModeBtns").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (!b) return;
+        formMode = b.dataset.fm;
+        document.querySelectorAll("#formModeBtns .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        ["Rolling", "Forging", "Extrusion", "Wire", "Deep"].forEach((k) => {
+          document.getElementById("fCtrl" + k).style.display = formMode === k.toLowerCase() ? "block" : "none";
+        });
+      });
+
+      function updateForgeSub(s) {
+        forgeSub = s;
+        document.querySelectorAll("#forgeSubBtns .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.fs === s));
+        document.getElementById("forgeSubDesc").textContent = s === "draw"
+          ? "Drawing Out: Force applied perpendicular to length axis elongates the bar and reduces cross-sectional area."
+          : "Upsetting: Force applied parallel to length axis increases cross-sectional area at the expense of length (e.g., bolt heads).";
+      }
+      document.getElementById("forgeSubBtns").addEventListener("click", (e) => { const b = e.target.closest(".pill-btn"); if (b) updateForgeSub(b.dataset.fs); });
+      updateForgeSub("draw");
+
+      document.getElementById("iRollRed").addEventListener("input", (e) => { document.getElementById("oRollRed").textContent = e.target.value + "%"; });
+      document.getElementById("iCupH").addEventListener("input", (e) => {
+        const h = Number(e.target.value);
+        document.getElementById("oCupH").textContent = h + " mm";
+        const b = document.getElementById("cupClassBadge");
+        b.textContent = h < 20 ? "Shallow Drawing (h < d/2)" : "Deep Drawing (h \u2265 d/2)";
+        b.className = h < 20 ? "badge badge-blue" : "badge badge-green";
+      });
+
+      function drawForming() {
+        const res = fitCanvas(formCanvas, "formWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+        const cy = h / 2;
+
+        if (formMode === "rolling") {
+          const red = Number(document.getElementById("iRollRed").value) / 100;
+          const hIn = 64, hOut = hIn * (1 - red);
+          const rx = w * 0.48, rr = 46;
+          // Billet in & sheet out
+          ctx.fillStyle = "#F97316";
+          ctx.fillRect(20, cy - hIn / 2, rx - 20, hIn);
+          ctx.fillRect(rx, cy - hOut / 2, w - rx - 20, hOut);
+          // Counter-rotating Rolls
+          [cy - hOut / 2 - rr, cy + hOut / 2 + rr].forEach((ry, idx) => {
+            ctx.save(); ctx.translate(rx, ry); ctx.rotate((idx === 0 ? 1 : -1) * formT * 3);
+            ctx.fillStyle = "#334155"; ctx.strokeStyle = "#38BDF8"; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(0, 0, rr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-rr + 8, 0); ctx.lineTo(rr - 8, 0); ctx.stroke();
+            ctx.restore();
+          });
+        } else if (formMode === "forging") {
+          const sq = (Math.sin(formT * 3) + 1) / 2; // 0 to 1
+          const bw = forgeSub === "draw" ? (100 + sq * 90) : (80 + sq * 60);
+          const bh = forgeSub === "draw" ? (66 - sq * 26) : (96 - sq * 36);
+          // Anvil & Moving Press
+          ctx.fillStyle = "#475569"; ctx.fillRect(w / 2 - 110, cy + 50, 220, 26);
+          ctx.fillStyle = "#F97316"; ctx.fillRect(w / 2 - bw / 2, cy + 50 - bh, bw, bh);
+          ctx.fillStyle = "#38BDF8"; ctx.fillRect(w / 2 - 80, cy + 50 - bh - 34, 160, 34);
+        } else if (formMode === "extrusion") {
+          const push = (formT * 45) % 90;
+          ctx.fillStyle = "#475569";
+          ctx.fillRect(w * 0.15, cy - 64, w * 0.45, 16);
+          ctx.fillRect(w * 0.15, cy + 48, w * 0.45, 16);
+          ctx.fillRect(w * 0.56, cy - 64, 24, 50);
+          ctx.fillRect(w * 0.56, cy + 14, 24, 50);
+          // Heated Billet & Extruded Bar
+          ctx.fillStyle = "#F97316";
+          ctx.fillRect(w * 0.18 + push, cy - 46, w * 0.38 - push, 92);
+          ctx.fillRect(w * 0.56, cy - 14, 60 + push * 1.6, 28);
+          // Ram
+          ctx.fillStyle = "#CBD5E1";
+          ctx.fillRect(20, cy - 42, w * 0.16 + push, 84);
+        } else if (formMode === "wire") {
+          // Conical Die
+          ctx.fillStyle = "#475569";
+          ctx.beginPath(); ctx.moveTo(w * 0.38, cy - 55); ctx.lineTo(w * 0.52, cy - 55); ctx.lineTo(w * 0.52, cy - 10); ctx.lineTo(w * 0.38, cy - 26); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(w * 0.38, cy + 55); ctx.lineTo(w * 0.52, cy + 55); ctx.lineTo(w * 0.52, cy + 10); ctx.lineTo(w * 0.38, cy + 26); ctx.closePath(); ctx.fill();
+          // Rod -> Thin Wire
+          ctx.fillStyle = "#38BDF8";
+          ctx.fillRect(25, cy - 22, w * 0.36, 44);
+          ctx.fillRect(w * 0.50, cy - 7, w * 0.32, 14);
+          // Rotating Power Reel
+          ctx.save(); ctx.translate(w * 0.84, cy); ctx.rotate(formT * 4);
+          ctx.strokeStyle = "#4ADE80"; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-34, 0); ctx.lineTo(34, 0); ctx.stroke();
+          ctx.restore();
+        } else {
+          // Deep Drawing / Cupping
+          const dep = ((Math.sin(formT * 2.5) + 1) / 2) * 68;
+          ctx.fillStyle = "#475569";
+          ctx.fillRect(w * 0.22, cy + 10, w * 0.18, 70);
+          ctx.fillRect(w * 0.60, cy + 10, w * 0.18, 70);
+          // Punch descending
+          ctx.fillStyle = "#38BDF8";
+          ctx.fillRect(w * 0.43, cy - 85 + dep, w * 0.14, 90);
+          // Formed Cup Sheet
+          ctx.strokeStyle = "#F97316"; ctx.lineWidth = 8; ctx.lineJoin = "round";
+          ctx.beginPath();
+          ctx.moveTo(w * 0.26, cy + 6);
+          ctx.lineTo(w * 0.41, cy + 6);
+          ctx.lineTo(w * 0.41, cy + 8 + dep);
+          ctx.lineTo(w * 0.59, cy + 8 + dep);
+          ctx.lineTo(w * 0.59, cy + 6);
+          ctx.lineTo(w * 0.74, cy + 6);
+          ctx.stroke();
+        }
+      }
+
+      // Deep Drawing Calculator
+      function calcDeepDraw() {
+        const d = Number(document.getElementById("ddD").value) || 40;
+        const h = Number(document.getElementById("ddH").value) || 60;
+        const r1 = Number(document.getElementById("ddR1").value) || 50;
+        const D0 = Math.sqrt(d * d + 4 * d * h);
+        const D1 = D0 * (1 - r1 / 100);
+        const r2Actual = ((D1 - d) / D1) * 100;
+
+        document.getElementById("ddSummary").innerHTML =
+          `<strong>Initial Blank Diameter D = &radic;(d&sup2; + 4dh) = ${D0.toFixed(2)} mm</strong> &nbsp;|&nbsp; Total Draws Needed: <strong>${D1 <= d ? 1 : 2}</strong>`;
+
+        let rows = `<tr><td>1st Draw</td><td>${D0.toFixed(2)} &rarr; ${Math.max(d, D1).toFixed(2)} mm</td><td>${r1.toFixed(1)}%</td></tr>`;
+        if (D1 > d) {
+          rows += `<tr><td>2nd Draw</td><td>${D1.toFixed(2)} &rarr; ${d.toFixed(2)} mm</td><td>${r2Actual.toFixed(1)}%</td></tr>`;
+        }
+        document.getElementById("ddTableBody").innerHTML = rows;
+      }
+      ["ddD", "ddH", "ddR1"].forEach((id) => document.getElementById(id).addEventListener("input", calcDeepDraw));
+      document.getElementById("ddPresetBtn").addEventListener("click", () => {
+        document.getElementById("ddD").value = 40; document.getElementById("ddH").value = 60; document.getElementById("ddR1").value = 50;
+        calcDeepDraw();
+      });
+      calcDeepDraw();
+
+      /* ----------------------------------------------------------------------
+         6. MODULE 5: MASTERY QUIZ (8 QUESTIONS)
+         ---------------------------------------------------------------------- */
+      const QUIZ = [
+        { q: "1. Which of the following belongs to 'Primary Shaping Processes'?", opts: ["Buffing & Honing", "Casting, Rolling, Extrusion & Forging", "Welding & Soldering", "Heat Treatment"], ans: 1, exp: "Primary shaping processes (casting, rolling, forging, extrusion) give raw material its initial basic shape." },
+        { q: "2. What is the primary function of a RISER in a sand casting mould?", opts: ["To hold the cope and drag together", "To supply molten metal back into the cavity to compensate for solidification shrinkage", "To vent gases only", "To form hollow internal cavities"], ans: 1, exp: "A riser acts as a molten metal reservoir feeding liquid metal to prevent shrinkage cavities during solidification." },
+        { q: "3. Blow holes and open blows in sand castings are primarily caused by:", opts: ["High pouring temperature", "Excess moisture and low sand permeability / poor venting", "Using a split pattern", "Too large a riser"], ans: 1, exp: "Trapped steam from moisture cannot escape when sand permeability is too low or venting is insufficient." },
+        { q: "4. A 50 g sand sample retains 42 g after washing and drying in a clay content test. What is the clay percentage?", opts: ["8%", "16%", "42%", "84%"], ans: 1, exp: "Clay mass = 50 - 42 = 8 g. Clay % = (8 / 50) \u00D7 100 = 16%." },
+        { q: "5. In a permeability test (V = 2000 cm\u00B3, H = 5.08 cm, p = 10 g/cm\u00B2, A = 20.268 cm\u00B2, T = 1 min), what is the Permeability Number?", opts: ["25.0", "50.1", "66.86", "100.2"], ans: 1, exp: "PN = (2000 \u00D7 5.08) / (10 \u00D7 20.268 \u00D7 1) = 10160 / 202.68 \u2248 50.1." },
+        { q: "6. Hot working of metals is performed at a temperature:", opts: ["Below room temperature", "Above the recrystallisation temperature (typically 0.3 to 0.5 Tm)", "Above the boiling point", "Always at 100\u00B0C"], ans: 1, exp: "Working above the recrystallisation temperature prevents strain hardening as new equiaxed grains form dynamically." },
+        { q: "7. In Forging, 'Upsetting' increases the cross-sectional area at the expense of length by applying force:", opts: ["Perpendicular to the length axis", "Parallel to the length axis", "Through a conical die", "Between two rollers"], ans: 1, exp: "Upsetting applies force parallel to the length axis (thickening the bar), while Drawing Out applies force perpendicular to the axis." },
+        { q: "8. Wire Drawing is always performed as a:", opts: ["Hot-working process", "Cold-working process", "Casting process", "Surface finishing process"], ans: 1, exp: "Wire drawing is always a cold-working process where a rod is pulled through a conical die onto a power reel." }
+      ];
+
+      let qScore = 0, qDone = 0;
+      const quizBox = document.getElementById("quizBox");
+
+      function renderQuiz() {
+        qScore = 0; qDone = 0;
+        document.getElementById("quizScore").textContent = "Score: 0 / 8";
+        document.getElementById("topQuizBadge").textContent = "Quiz: 0 / 8";
+        document.getElementById("quizProg").style.width = "0%";
+        quizBox.innerHTML = QUIZ.map((item, qi) =>
+          `<div class="quiz-q"><div style="font-weight:700; color:#FFF;">${item.q}</div>` +
+          `<div class="quiz-opts">${item.opts.map((o, oi) => `<button class="q-opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join("")}</div>` +
+          `<div class="q-fb" id="qfb-${qi}"></div></div>`
+        ).join("");
+      }
+
+      quizBox.addEventListener("click", (e) => {
+        const b = e.target.closest(".q-opt");
+        if (!b || b.disabled) return;
+        const qi = Number(b.dataset.q), oi = Number(b.dataset.o);
+        const item = QUIZ[qi];
+        const all = b.closest(".quiz-q").querySelectorAll(".q-opt");
+        const fb = document.getElementById("qfb-" + qi);
+        all.forEach((el) => (el.disabled = true));
+        qDone++;
+        document.getElementById("quizProg").style.width = Math.round((qDone / QUIZ.length) * 100) + "%";
+
+        if (oi === item.ans) {
+          b.classList.add("ok");
+          qScore++;
+          document.getElementById("quizScore").textContent = `Score: ${qScore} / ${QUIZ.length}`;
+          document.getElementById("topQuizBadge").textContent = `Quiz: ${qScore} / ${QUIZ.length}`;
+          fb.className = "q-fb show ok";
+          fb.textContent = "Correct! " + item.exp;
+        } else {
+          b.classList.add("no");
+          all[item.ans].classList.add("ok");
+          fb.className = "q-fb show no";
+          fb.textContent = "Not quite. " + item.exp;
+        }
+      });
+
+      document.getElementById("quizResetBtn").addEventListener("click", renderQuiz);
+      renderQuiz();
+
+      /* ----------------------------------------------------------------------
+         7. UNIFIED ANIMATION LOOP
+         ---------------------------------------------------------------------- */
+      function loop() {
+        if (activeTab === 1) {
+          if (pouring) {
+            const spd = Number(document.getElementById("iPourSpd").value);
+            pourProgress = Math.min(1.4, pourProgress + 0.006 * spd);
+            if (pourProgress >= 1.4) {
+              pouring = false;
+              document.getElementById("pourBtn").textContent = "Pour Again";
+            }
+          }
+          drawCasting();
+        } else if (activeTab === 2) {
+          defPhase += 0.08;
+          bubbleT += 0.02;
+          drawDefect();
+          drawPerm();
+        } else if (activeTab === 3) {
+          formT += 0.02;
+          drawForming();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        updateWorkTemp();
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
