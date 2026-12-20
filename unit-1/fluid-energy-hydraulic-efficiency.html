@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 1 Lab 4: Fluid Energy, Mechanical Energy &amp; Hydraulic Efficiency (Pages 70–80) — UE25ME141A/B</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --bg-deep: #0B1324;
+      --bg-card: #13203B;
+      --bg-glass: rgba(19, 32, 59, 0.82);
+      --bg-panel: rgba(10, 18, 34, 0.76);
+      --blue: #0EA5E9;
+      --blue-deep: #2563EB;
+      --blue-lt: #7DD3FC;
+      --orange: #F97316;
+      --orange-deep: #D97724;
+      --orange-lt: #FDBA74;
+      --green: #10B981;
+      --green-lt: #4ADE80;
+      --red: #F87171;
+      --white: #F8FAFC;
+      --text: #E2E8F0;
+      --muted: #94A3B8;
+      --border: rgba(255, 255, 255, 0.11);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.62);
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: var(--font-sans);
+      background: var(--bg-deep);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. APP SHELL & BLUEPRINT GRID
+       ========================================================================== */
+    .lab-app {
+      position: relative;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(14, 165, 233, 0.18) 0%, transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(249, 115, 22, 0.16) 0%, transparent 44%),
+        radial-gradient(circle at 50% 45%, rgba(16, 185, 129, 0.08) 0%, transparent 50%),
+        linear-gradient(180deg, #0B1324 0%, #070D19 100%);
+      padding-bottom: 56px;
+    }
+
+    .lab-grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* ==========================================================================
+       3. STICKY HEADER & TAB NAVIGATION
+       ========================================================================== */
+    .lab-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 19, 36, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .lab-header-inner { max-width: 1280px; margin: 0 auto; }
+
+    .lab-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lab-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--blue), var(--blue-deep));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.4);
+      flex-shrink: 0;
+    }
+
+    .lab-course-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--blue-lt);
+      background: rgba(14, 165, 233, 0.16);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 3px;
+    }
+
+    .lab-title {
+      font-family: var(--font-display);
+      font-size: clamp(0.98rem, 1.8vw, 1.24rem);
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.2;
+    }
+
+    .lab-faculty { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+
+    .lab-tabs-wrap {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .lab-tabs-wrap::-webkit-scrollbar { display: none; }
+
+    .lab-tabs { display: flex; gap: 8px; min-width: max-content; }
+
+    .lab-tab {
+      background: rgba(255, 255, 255, 0.06);
+      color: #CBD5E1;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+      white-space: nowrap;
+    }
+    .lab-tab:hover { background: rgba(255, 255, 255, 0.14); color: var(--white); }
+    .lab-tab.active {
+      background: linear-gradient(135deg, var(--blue), var(--blue-deep));
+      color: var(--white);
+      border-color: transparent;
+      box-shadow: 0 6px 16px -4px rgba(14, 165, 233, 0.55);
+    }
+
+    /* ==========================================================================
+       4. WORKSPACE, CARDS, BADGES & BUTTONS
+       ========================================================================== */
+    .lab-main {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 22px auto 0;
+      padding: 0 20px;
+    }
+
+    .lab-panel { display: none; animation: fadeSlide 0.32s var(--ease); }
+    .lab-panel.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .card-dark {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-blue { background: rgba(14, 165, 233, 0.16); color: var(--blue-lt); border: 1px solid rgba(125, 211, 252, 0.35); }
+    .badge-orange { background: rgba(249, 115, 22, 0.18); color: var(--orange-lt); border: 1px solid rgba(253, 186, 116, 0.35); }
+    .badge-green { background: rgba(16, 185, 129, 0.16); color: var(--green-lt); border: 1px solid rgba(74, 222, 128, 0.35); }
+    .badge-red { background: rgba(248, 113, 113, 0.18); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.38); }
+
+    h2.sec-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.3rem, 2.3vw, 1.75rem);
+      color: var(--white);
+      margin: 8px 0 8px;
+      line-height: 1.2;
+    }
+
+    .muted { color: var(--muted); font-size: 0.92rem; }
+
+    .split-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: start; }
+    .split-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+
+    .stage {
+      background: linear-gradient(180deg, #070E1C 0%, #0D182E 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      overflow: hidden;
+    }
+    .stage svg { width: 100%; height: auto; display: block; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+    .btn-blue { background: linear-gradient(135deg, var(--blue), var(--blue-deep)); border-color: rgba(125, 211, 252, 0.45); }
+    .btn-orange { background: linear-gradient(135deg, var(--orange), var(--orange-deep)); border-color: rgba(253, 186, 116, 0.45); }
+    .btn-green { background: linear-gradient(135deg, var(--green), #059669); border-color: rgba(74, 222, 128, 0.45); }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+    .pill-btn {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .pill-btn:hover { border-color: var(--blue-lt); }
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(16, 185, 129, 0.16));
+      border-color: var(--blue);
+      color: var(--white);
+      box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.22);
+    }
+
+    /* Sliders & Readouts */
+    .slider-group { margin-bottom: 13px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 700; margin-bottom: 4px; }
+    .slider-val { font-family: var(--font-mono); color: var(--blue-lt); }
+    input[type="range"].range { width: 100%; accent-color: var(--blue); cursor: pointer; height: 6px; }
+
+    .readout-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0; }
+    .readout-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+    .readout {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 10px;
+      text-align: center;
+    }
+    .readout-lbl { font-size: 0.7rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .readout-num { font-family: var(--font-mono); font-size: 1.18rem; font-weight: 800; color: var(--white); margin-top: 2px; }
+
+    /* ==========================================================================
+       5. MODULE 1: TURBINE CARDS & CALLOUT
+       ========================================================================== */
+    .turbine-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .turbine-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      transition: transform 0.25s var(--ease), border-color 0.25s;
+    }
+    .turbine-card:hover { transform: translateY(-4px); border-color: var(--blue); }
+    .turbine-card h4 { color: var(--white); font-size: 1rem; margin: 8px 0 6px; }
+    .turbine-card p { font-size: 0.84rem; color: var(--muted); }
+
+    .callout-warn {
+      margin-top: 18px;
+      background: rgba(249, 115, 22, 0.12);
+      border: 1px solid rgba(253, 186, 116, 0.35);
+      border-left: 4px solid var(--orange);
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      font-size: 0.88rem;
+      color: #FFEDD5;
+    }
+    .callout-warn strong { color: var(--orange-lt); }
+
+    /* ==========================================================================
+       6. MODULE 2: STACKED BAR CHART
+       ========================================================================== */
+    .stacked-bar-wrap {
+      margin: 16px 0 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      height: 30px;
+      display: flex;
+      overflow: hidden;
+    }
+    .sb-seg {
+      height: 100%;
+      transition: width 0.35s var(--ease);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #070D19;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .sb-flow { background: linear-gradient(90deg, #0EA5E9, #38BDF8); }
+    .sb-ke { background: linear-gradient(90deg, #F97316, #FDBA74); }
+    .sb-pe { background: linear-gradient(90deg, #10B981, #4ADE80); }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.8rem;
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .leg-dot { width: 10px; height: 10px; border-radius: 3px; }
+
+    /* ==========================================================================
+       7. MODULE 4: STEP-BY-STEP REVEAL NUMERICALS
+       ========================================================================== */
+    .step-btn-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .step-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .step-trigger {
+      width: 100%;
+      text-align: left;
+      background: rgba(14, 165, 233, 0.1);
+      border: none;
+      padding: 11px 14px;
+      color: var(--white);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.2s;
+    }
+    .step-trigger:hover { background: rgba(14, 165, 233, 0.2); }
+    .step-body {
+      display: none;
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: #CBD5E1;
+    }
+    .step-body.open { display: block; animation: fadeSlide 0.25s var(--ease); }
+    .step-body code {
+      display: block;
+      margin-top: 5px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: rgba(7, 13, 25, 0.8);
+      font-family: var(--font-mono);
+      color: var(--green-lt);
+      font-size: 0.82rem;
+    }
+
+    /* ==========================================================================
+       8. MODULE 5: CLASSROOM QUIZ
+       ========================================================================== */
+    .quiz-prog-bg { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.09); border-radius: 999px; overflow: hidden; margin: 12px 0 18px; }
+    .quiz-prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), var(--green-lt)); transition: width 0.35s var(--ease); }
+    .quiz-q { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 14px; }
+    .quiz-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+    .q-opt {
+      text-align: left; background: rgba(255, 255, 255, 0.06); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 10px 13px; color: var(--text); font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .q-opt:hover:not(:disabled) { border-color: var(--blue-lt); background: rgba(14, 165, 233, 0.14); }
+    .q-opt.ok { background: rgba(16, 185, 129, 0.22); border-color: var(--green-lt); color: #FFF; }
+    .q-opt.no { background: rgba(248, 113, 113, 0.22); border-color: var(--red); color: #FFF; }
+    .q-fb { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 0.84rem; }
+    .q-fb.show { display: block; }
+    .q-fb.ok { background: rgba(16, 185, 129, 0.14); border-left: 3px solid var(--green-lt); color: #DCFCE7; }
+    .q-fb.no { background: rgba(248, 113, 113, 0.14); border-left: 3px solid var(--red); color: #FEE2E2; }
+
+    @media (max-width: 900px) { .split-2, .split-eq { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) {
+      .lab-header { padding: 10px 12px; }
+      .lab-main { padding: 0 12px; }
+      .card { padding: 15px; }
+      .readout-grid, .readout-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="lab-app">
+    <div class="lab-grid-bg" aria-hidden="true"></div>
+
+    <!-- ====================================================================
+         STICKY HEADER & 5-TAB BAR
+         ==================================================================== -->
+    <header class="lab-header">
+      <div class="lab-header-inner">
+        <div class="lab-brand">
+          <div class="lab-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+            </svg>
+          </div>
+          <div>
+            <span class="lab-course-pill">UE25ME141A/B • Unit 1 • Pages 70–80</span>
+            <div class="lab-title">Fluid Energy, Mechanical Energy &amp; Hydraulic Efficiency</div>
+            <div class="lab-faculty">Prof. Ravishankar M K • Department of Mechanical Engineering, PES University</div>
+          </div>
+        </div>
+
+        <nav class="lab-tabs-wrap" aria-label="Lab Modules">
+          <div class="lab-tabs" id="mainTabs">
+            <button class="lab-tab active" data-tab="0">1. Fluid Energy &amp; Machines</button>
+            <button class="lab-tab" data-tab="1">2. Mechanical Energy (e_mech)</button>
+            <button class="lab-tab" data-tab="2">3. Hydro &amp; Pump Simulator</button>
+            <button class="lab-tab" data-tab="3">4. Solved Numericals</button>
+            <button class="lab-tab" data-tab="4">5. Classroom Quiz</button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="lab-main">
+
+      <!-- ==================================================================
+           MODULE 1: FLUID ENERGY & HYDRAULIC MACHINES (PAGES 70–72)
+           ================================================================== -->
+      <section class="lab-panel active" id="tab-0">
+        <div class="card">
+          <span class="badge badge-blue">Pages 70–72 • Energy Conversion</span>
+          <h2 class="sec-title">Hydraulic Turbines vs. Pumps</h2>
+          <p class="muted">Toggle between a Hydraulic Turbine and a Hydraulic Pump to compare the direction of energy conversion between fluid, shaft, and electricity.</p>
+
+          <div class="pill-row" id="machToggle">
+            <button class="pill-btn active" data-m="turbine">Hydraulic Turbine (Fluid &rarr; Shaft &rarr; Electric)</button>
+            <button class="pill-btn" data-m="pump">Hydraulic Pump (Electric &rarr; Shaft &rarr; Fluid)</button>
+          </div>
+
+          <div class="stage" style="margin-bottom:16px;">
+            <svg id="machSvg" viewBox="0 0 680 155" role="img" aria-label="Hydraulic Machine Energy Conversion Flow">
+              <!-- Box 1: Fluid Energy -->
+              <rect x="20" y="32" width="175" height="90" rx="12" fill="rgba(14,165,233,0.18)" stroke="#0EA5E9" stroke-width="2.5"/>
+              <text x="107" y="68" text-anchor="middle" fill="#7DD3FC" font-size="14" font-weight="800">FLUID ENERGY</text>
+              <text x="107" y="90" text-anchor="middle" fill="#CBD5E1" font-size="11.5">Pressure &amp; Kinetic</text>
+
+              <!-- Box 2: Mechanical Shaft -->
+              <rect x="252" y="32" width="175" height="90" rx="12" fill="rgba(249,115,22,0.18)" stroke="#F97316" stroke-width="2.5"/>
+              <text id="mMidTitle" x="340" y="68" text-anchor="middle" fill="#FDBA74" font-size="14" font-weight="800">TURBINE SHAFT</text>
+              <text x="340" y="90" text-anchor="middle" fill="#CBD5E1" font-size="11.5">Mechanical Work</text>
+
+              <!-- Box 3: Electrical -->
+              <rect x="485" y="32" width="175" height="90" rx="12" fill="rgba(16,185,129,0.18)" stroke="#10B981" stroke-width="2.5"/>
+              <text id="mEndTitle" x="572" y="68" text-anchor="middle" fill="#4ADE80" font-size="14" font-weight="800">GENERATOR</text>
+              <text x="572" y="90" text-anchor="middle" fill="#CBD5E1" font-size="11.5">Electrical Power</text>
+
+              <!-- Connecting Arrows -->
+              <line x1="195" y1="77" x2="252" y2="77" stroke="#94A3B8" stroke-width="3" stroke-dasharray="6 4"/>
+              <line x1="427" y1="77" x2="485" y2="77" stroke="#94A3B8" stroke-width="3" stroke-dasharray="6 4"/>
+              <circle id="mDot1" cx="220" cy="77" r="6" fill="#38BDF8"/>
+              <circle id="mDot2" cx="455" cy="77" r="6" fill="#4ADE80"/>
+              <text id="mDirTxt" x="340" y="144" text-anchor="middle" fill="#7DD3FC" font-size="12" font-weight="700">Direction: Fluid Energy &rarr; Rotating Shaft &rarr; Electrical Output</text>
+            </svg>
+          </div>
+
+          <div class="turbine-grid">
+            <div class="turbine-card">
+              <span class="badge badge-blue">Water Power</span>
+              <h4>Hydroelectric Turbines</h4>
+              <p>Convert potential energy (head <em>h</em>) and kinetic energy of flowing water into mechanical shaft rotation to drive electrical generators.</p>
+            </div>
+            <div class="turbine-card">
+              <span class="badge badge-orange">Thermal Power Plants</span>
+              <h4>Steam Turbines</h4>
+              <p>Convert energy from high-pressure, high-temperature steam into continuous mechanical shaft work for power generation.</p>
+            </div>
+            <div class="turbine-card">
+              <span class="badge badge-green">Renewable Energy</span>
+              <h4>Wind Turbines</h4>
+              <p>Harness the kinetic energy of moving air masses using aerodynamic rotor blades to produce clean rotational power.</p>
+            </div>
+          </div>
+
+          <div class="callout-warn">
+            <strong>Why is Thermal Energy NOT Mechanical Energy?</strong><br>
+            Mechanical energy is defined as energy that can be converted <em>completely and directly</em> into mechanical work by an ideal device (e.g., ideal turbine). By the <strong>Second Law of Thermodynamics</strong>, thermal energy cannot be converted completely and directly into work—therefore, thermal energy is excluded from <em>e<sub>mech</sub></em>.
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 2: MECHANICAL ENERGY CALCULATOR (PAGE 72)
+           ================================================================== -->
+      <section class="lab-panel" id="tab-1">
+        <div class="card">
+          <span class="badge badge-blue">Page 72 • Specific Mechanical Energy</span>
+          <h2 class="sec-title">Mechanical Energy Calculator (e<sub>mech</sub>)</h2>
+          <p class="muted">Adjust fluid pressure, density, velocity, and elevation to see the live breakdown of Flow Energy, Kinetic Energy, and Potential Energy in <strong>kJ/kg</strong>.</p>
+
+          <div class="split-eq" style="margin-top:16px;">
+            <div class="card-dark">
+              <div class="slider-group">
+                <div class="slider-head"><span>Pressure (P)</span><span class="slider-val" id="oMP">250 kPa</span></div>
+                <input type="range" class="range" id="iMP" min="0" max="1000" step="10" value="250" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-head"><span>Fluid Density (&rho;)</span><span class="slider-val" id="oMRho">1000 kg/m&sup3;</span></div>
+                <input type="range" class="range" id="iMRho" min="500" max="1500" step="10" value="1000" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-head"><span>Velocity (V)</span><span class="slider-val" id="oMV">15 m/s</span></div>
+                <input type="range" class="range" id="iMV" min="0" max="50" step="1" value="15" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-head"><span>Elevation (z)</span><span class="slider-val" id="oMZ">30 m</span></div>
+                <input type="range" class="range" id="iMZ" min="0" max="100" step="1" value="30" />
+              </div>
+            </div>
+
+            <div class="card-dark">
+              <div class="readout" style="border-color:rgba(14,165,233,0.4); background:rgba(14,165,233,0.1);">
+                <div class="readout-lbl">Total Specific Mechanical Energy (e<sub>mech</sub>)</div>
+                <div class="readout-num" id="rEmTotal" style="font-size:1.65rem; color:var(--blue-lt);">0.657 kJ/kg</div>
+              </div>
+
+              <div class="stacked-bar-wrap" aria-label="Energy Breakdown Bar">
+                <div class="sb-seg sb-flow" id="sbFlow" style="width:38%;">Flow</div>
+                <div class="sb-seg sb-ke" id="sbKe" style="width:17%;">KE</div>
+                <div class="sb-seg sb-pe" id="sbPe" style="width:45%;">PE</div>
+              </div>
+
+              <div class="legend-row">
+                <span class="leg-item"><span class="leg-dot" style="background:#0EA5E9;"></span>Flow (P/&rho;)</span>
+                <span class="leg-item"><span class="leg-dot" style="background:#F97316;"></span>Kinetic (V&sup2;/2)</span>
+                <span class="leg-item"><span class="leg-dot" style="background:#10B981;"></span>Potential (gz)</span>
+              </div>
+
+              <div class="readout-3">
+                <div class="readout"><div class="readout-lbl">Flow (P/&rho;)</div><div class="readout-num" id="rEmFlow" style="color:var(--blue-lt);">0.250</div></div>
+                <div class="readout"><div class="readout-lbl">Kinetic (V&sup2;/2)</div><div class="readout-num" id="rEmKe" style="color:var(--orange-lt);">0.113</div></div>
+                <div class="readout"><div class="readout-lbl">Potential (gz)</div><div class="readout-num" id="rEmPe" style="color:var(--green-lt);">0.294</div></div>
+              </div>
+
+              <div style="font-family:var(--font-mono); font-size:0.78rem; color:var(--muted); text-align:center;">
+                e<sub>mech</sub> = (P / &rho;) + (V&sup2; / 2000) + (g&middot;z / 1000) &nbsp;[kJ/kg]
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 3: HYDROELECTRIC & PUMP-MOTOR LIVE SIMULATOR (PAGES 73–76)
+           ================================================================== -->
+      <section class="lab-panel" id="tab-2">
+        <div class="card">
+          <span class="badge badge-green">Pages 73–76 • Live Power &amp; Efficiency Simulator</span>
+          <h2 class="sec-title">Hydroelectric Turbine-Generator &amp; Pump-Motor Simulator</h2>
+
+          <div class="pill-row" id="simModeTabs">
+            <button class="pill-btn active" data-sm="turbine">Turbine-Generator (Hydroelectric Dam)</button>
+            <button class="pill-btn" data-sm="pump">Pump-Motor (Lake to Storage Tank)</button>
+          </div>
+
+          <div class="split-2">
+            <!-- Animated SVG -->
+            <div class="stage">
+              <svg id="hydSvg" viewBox="0 0 560 320" role="img" aria-label="Hydraulic Turbine and Pump Simulator">
+                <!-- Upper Reservoir / Storage Tank -->
+                <rect x="20" y="30" width="145" height="90" rx="6" fill="rgba(14,165,233,0.28)" stroke="#0EA5E9" stroke-width="2.5"/>
+                <text id="sUpperLbl" x="92" y="72" text-anchor="middle" fill="#E0F2FE" font-size="12" font-weight="800">UPPER LAKE (1)</text>
+                <text id="sHeadTxt" x="92" y="92" text-anchor="middle" fill="#FDBA74" font-size="11.5" font-weight="700">h = 50 m</text>
+
+                <!-- Lower Reservoir -->
+                <rect x="355" y="215" width="185" height="80" rx="6" fill="rgba(14,165,233,0.2)" stroke="#0EA5E9" stroke-width="2.5"/>
+                <text id="sLowerLbl" x="447" y="260" text-anchor="middle" fill="#7DD3FC" font-size="12" font-weight="800">DISCHARGE (2)</text>
+
+                <!-- Penstock / Pipe -->
+                <path d="M 165 88 L 245 205 L 355 245" fill="none" stroke="#38BDF8" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"/>
+                <path d="M 165 88 L 245 205 L 355 245" fill="none" stroke="#0EA5E9" stroke-width="3" stroke-dasharray="8 6"/>
+
+                <!-- Water Flow Particles -->
+                <circle id="wDrop1" cx="205" cy="146" r="5.5" fill="#7DD3FC"/>
+                <circle id="wDrop2" cx="295" cy="224" r="5.5" fill="#7DD3FC"/>
+
+                <!-- Turbine / Pump Rotor -->
+                <g id="hydRotor" transform="translate(245,205)">
+                  <circle r="32" fill="#13203B" stroke="#F97316" stroke-width="4"/>
+                  <line x1="-24" y1="0" x2="24" y2="0" stroke="#FDBA74" stroke-width="4"/>
+                  <line x1="0" y1="-24" x2="0" y2="24" stroke="#FDBA74" stroke-width="4"/>
+                  <circle r="7" fill="#FFF"/>
+                </g>
+
+                <!-- Shaft -->
+                <rect x="135" y="200" width="78" height="10" fill="#CBD5E1"/>
+
+                <!-- Generator / Motor Unit -->
+                <rect id="hydElecBox" x="30" y="172" width="108" height="66" rx="10" fill="rgba(16,185,129,0.22)" stroke="#10B981" stroke-width="3"/>
+                <text id="sElecLbl" x="84" y="202" text-anchor="middle" fill="#4ADE80" font-size="12.5" font-weight="800">GENERATOR</text>
+                <text id="sElecPow" x="84" y="222" text-anchor="middle" fill="#FFF" font-size="11.5" font-weight="700">1862 kW</text>
+
+                <!-- Head Dimension Line -->
+                <line x1="185" y1="30" x2="185" y2="215" stroke="#FDBA74" stroke-width="1.5" stroke-dasharray="4 4"/>
+                <text x="194" y="128" fill="#FDBA74" font-size="11.5" font-weight="800">Head h</text>
+              </svg>
+            </div>
+
+            <!-- Controls & Readouts -->
+            <div class="card-dark">
+              <div class="slider-group">
+                <div class="slider-head"><span>Elevation Head (h)</span><span class="slider-val" id="oSH">50 m</span></div>
+                <input type="range" class="range" id="iSH" min="5" max="120" step="1" value="50" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-head"><span id="sFlowLbl">Mass Flow Rate (m&#775;)</span><span class="slider-val" id="oSM">5000 kg/s</span></div>
+                <input type="range" class="range" id="iSM" min="10" max="6000" step="10" value="5000" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-head"><span id="sEta1Lbl">Turbine Efficiency (&eta;<sub>turbine</sub>)</span><span class="slider-val" id="oSE1">80%</span></div>
+                <input type="range" class="range" id="iSE1" min="40" max="98" step="1" value="80" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-head"><span id="sEta2Lbl">Generator Efficiency (&eta;<sub>gen</sub>)</span><span class="slider-val" id="oSE2">95%</span></div>
+                <input type="range" class="range" id="iSE2" min="50" max="99" step="1" value="95" />
+              </div>
+
+              <div class="readout-grid">
+                <div class="readout"><div class="readout-lbl">Fluid Power (m&#775;gh)</div><div class="readout-num" id="rSFluid" style="color:var(--blue-lt);">2452.5 kW</div></div>
+                <div class="readout"><div class="readout-lbl">Shaft Power</div><div class="readout-num" id="rSShaft" style="color:var(--orange-lt);">1962.0 kW</div></div>
+                <div class="readout"><div class="readout-lbl" id="rSElecLbl">Electrical Output</div><div class="readout-num" id="rSElec" style="color:var(--green-lt);">1863.9 kW</div></div>
+                <div class="readout"><div class="readout-lbl">Irreversible Losses</div><div class="readout-num" id="rSLoss" style="color:var(--red);">588.6 kW</div></div>
+              </div>
+
+              <div class="readout" style="border-color:rgba(74,222,128,0.4); background:rgba(16,185,129,0.12);">
+                <div class="readout-lbl">Overall Combined Efficiency (&eta;<sub>overall</sub> = &eta;<sub>1</sub> &times; &eta;<sub>2</sub>)</div>
+                <div class="readout-num" id="rSOvr" style="color:var(--green-lt); font-size:1.4rem;">76.0%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 4: INTERACTIVE SOLVED NUMERICALS (PAGES 77–80)
+           ================================================================== -->
+      <section class="lab-panel" id="tab-3">
+        <div class="split-eq">
+          <!-- Problem 1 -->
+          <div class="card">
+            <span class="badge badge-blue">Pages 77–79 • Problem 1</span>
+            <h2 class="sec-title">Lake Hydroelectric Turbine-Generator</h2>
+            <p class="muted">
+              Water from a lake drops <strong>h = 50 m</strong> at <strong>m&#775; = 5000 kg/s</strong>. Measured electric output is <strong>1862 kW</strong> and generator efficiency is <strong>95%</strong>. Find (a) &eta;<sub>overall</sub>, (b) &eta;<sub>turbine</sub>, and (c) Shaft power.
+            </p>
+
+            <div class="step-btn-list">
+              <div class="step-card">
+                <button class="step-trigger" data-step="p1a"><span>(a) Overall Efficiency (&eta;<sub>overall</sub>)</span><span>Reveal &#9662;</span></button>
+                <div class="step-body" id="p1a">
+                  Mechanical energy drop per unit mass: &Delta;e<sub>mech</sub> = g&middot;h = 9.81 &times; 50 / 1000 = 0.491 kJ/kg.<br>
+                  Fluid Power: |&Delta;E&#775;<sub>mech</sub>| = 5000 &times; 0.491 = <strong>2455 kW</strong>.
+                  <code>&eta;_overall = W_elec / |&Delta;E_mech| = 1862 / 2455 = 0.760 (76.0%)</code>
+                </div>
+              </div>
+              <div class="step-card">
+                <button class="step-trigger" data-step="p1b"><span>(b) Turbine Mechanical Efficiency (&eta;<sub>turbine</sub>)</span><span>Reveal &#9662;</span></button>
+                <div class="step-body" id="p1b">
+                  Using combined efficiency &eta;<sub>overall</sub> = &eta;<sub>turbine</sub> &times; &eta;<sub>gen</sub>:
+                  <code>&eta;_turbine = 0.760 / 0.95 = 0.800 (80.0%)</code>
+                </div>
+              </div>
+              <div class="step-card">
+                <button class="step-trigger" data-step="p1c"><span>(c) Shaft Power Supplied to Generator</span><span>Reveal &#9662;</span></button>
+                <div class="step-body" id="p1c">
+                  Shaft power output from turbine:
+                  <code>W_shaft = &eta;_turbine &times; |&Delta;E_mech| = 0.800 &times; 2455 = 1964 kW (&approx; 1960 kW)</code>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:16px;">
+              <button class="btn btn-blue" id="loadP1Btn">Load Problem 1 into Simulator &rarr;</button>
+            </div>
+          </div>
+
+          <!-- Problem 2 -->
+          <div class="card">
+            <span class="badge badge-orange">Page 80 • Problem 2</span>
+            <h2 class="sec-title">Lake to Storage Tank Pump-Motor</h2>
+            <p class="muted">
+              Water is pumped <strong>h = 18 m</strong> up at <strong>70 L/s (70 kg/s)</strong> while consuming <strong>20.4 kW</strong> of electric power. Neglecting pipe friction and KE change, find (a) &eta;<sub>pump-motor</sub> and (b) &Delta;P across pump.
+            </p>
+
+            <div class="step-btn-list">
+              <div class="step-card">
+                <button class="step-trigger" data-step="p2a"><span>(a) Overall Pump-Motor Efficiency (&eta;<sub>pump-motor</sub>)</span><span>Reveal &#9662;</span></button>
+                <div class="step-body" id="p2a">
+                  Useful mechanical power delivered to water: &Delta;E&#775;<sub>mech</sub> = m&#775;&middot;g&middot;h = 70 &times; 9.81 &times; 18 / 1000 = <strong>12.36 kW</strong>.
+                  <code>&eta;_pump-motor = 12.36 kW / 20.4 kW = 0.606 (60.6%)</code>
+                </div>
+              </div>
+              <div class="step-card">
+                <button class="step-trigger" data-step="p2b"><span>(b) Pressure Difference Across Pump (&Delta;P)</span><span>Reveal &#9662;</span></button>
+                <div class="step-body" id="p2b">
+                  With negligible friction &amp; KE change, the pressure rise balances the hydrostatic head (&Delta;P = &rho;&middot;g&middot;h):
+                  <code>&Delta;P = 1000 &times; 9.81 &times; 18 / 1000 = 176.6 kPa</code>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:16px;">
+              <button class="btn btn-orange" id="loadP2Btn">Load Problem 2 into Simulator &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 5: CLASSROOM QUIZ (5 MCQS)
+           ================================================================== -->
+      <section class="lab-panel" id="tab-4">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <span class="badge badge-green">Unit 1 Lab 4 Assessment</span>
+              <h2 class="sec-title" style="margin-bottom:0;">Classroom Concept Quiz (5 Questions)</h2>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="badge badge-blue" id="quizScore" style="font-size:0.86rem; padding:7px 14px;">Score: 0 / 5</span>
+              <button class="btn" id="quizResetBtn">Reset Quiz</button>
+            </div>
+          </div>
+          <div class="quiz-prog-bg"><div class="quiz-prog-fill" id="quizProg"></div></div>
+          <div id="quizBox"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. MAIN TAB NAVIGATION
+         ---------------------------------------------------------------------- */
+      let activeTab = 0;
+      function switchTab(idx) {
+        activeTab = idx;
+        document.querySelectorAll(".lab-tab").forEach((el) => el.classList.toggle("active", Number(el.dataset.tab) === idx));
+        document.querySelectorAll(".lab-panel").forEach((el) => el.classList.toggle("active", el.id === "tab-" + idx));
+      }
+      document.getElementById("mainTabs").addEventListener("click", (e) => {
+        const b = e.target.closest(".lab-tab");
+        if (b) switchTab(Number(b.dataset.tab));
+      });
+
+      /* ----------------------------------------------------------------------
+         2. MODULE 1: HYDRAULIC TURBINE VS PUMP TOGGLE
+         ---------------------------------------------------------------------- */
+      let machMode = "turbine";
+      let machPhase = 0;
+      document.getElementById("machToggle").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (!b) return;
+        machMode = b.dataset.m;
+        document.querySelectorAll("#machToggle .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        document.getElementById("mMidTitle").textContent = machMode === "turbine" ? "TURBINE SHAFT" : "PUMP SHAFT";
+        document.getElementById("mEndTitle").textContent = machMode === "turbine" ? "GENERATOR" : "ELECTRIC MOTOR";
+        document.getElementById("mDirTxt").textContent = machMode === "turbine"
+          ? "Direction: Fluid Energy \u2192 Rotating Shaft \u2192 Electrical Output"
+          : "Direction: Electrical Input \u2192 Rotating Shaft \u2192 Fluid Pressure/Head";
+      });
+
+      /* ----------------------------------------------------------------------
+         3. MODULE 2: MECHANICAL ENERGY CALCULATOR (e_mech)
+         ---------------------------------------------------------------------- */
+      function updateMechCalc() {
+        const P = Number(document.getElementById("iMP").value);     // kPa
+        const rho = Number(document.getElementById("iMRho").value); // kg/m3
+        const V = Number(document.getElementById("iMV").value);     // m/s
+        const z = Number(document.getElementById("iMZ").value);     // m
+
+        document.getElementById("oMP").textContent = P + " kPa";
+        document.getElementById("oMRho").textContent = rho + " kg/m\u00B3";
+        document.getElementById("oMV").textContent = V + " m/s";
+        document.getElementById("oMZ").textContent = z + " m";
+
+        const eFlow = P / rho;               // kJ/kg
+        const eKe = (V * V) / 2000;          // kJ/kg
+        const ePe = (9.81 * z) / 1000;       // kJ/kg
+        const total = eFlow + eKe + ePe;
+
+        document.getElementById("rEmFlow").textContent = eFlow.toFixed(3);
+        document.getElementById("rEmKe").textContent = eKe.toFixed(3);
+        document.getElementById("rEmPe").textContent = ePe.toFixed(3);
+        document.getElementById("rEmTotal").textContent = total.toFixed(3) + " kJ/kg";
+
+        const denom = total > 0.0001 ? total : 1;
+        const pF = (eFlow / denom) * 100;
+        const pK = (eKe / denom) * 100;
+        const pP = (ePe / denom) * 100;
+
+        document.getElementById("sbFlow").style.width = pF.toFixed(1) + "%";
+        document.getElementById("sbKe").style.width = pK.toFixed(1) + "%";
+        document.getElementById("sbPe").style.width = pP.toFixed(1) + "%";
+      }
+      ["iMP", "iMRho", "iMV", "iMZ"].forEach((id) => document.getElementById(id).addEventListener("input", updateMechCalc));
+      updateMechCalc();
+
+      /* ----------------------------------------------------------------------
+         4. MODULE 3: HYDROELECTRIC & PUMP-MOTOR LIVE SIMULATOR
+         ---------------------------------------------------------------------- */
+      let simMode = "turbine";
+      let rotorAngle = 0, waterT = 0;
+
+      function updateHydSim() {
+        const h = Number(document.getElementById("iSH").value);
+        const m = Number(document.getElementById("iSM").value);
+        const e1 = Number(document.getElementById("iSE1").value) / 100;
+        const e2 = Number(document.getElementById("iSE2").value) / 100;
+        const eOvr = e1 * e2;
+
+        document.getElementById("oSH").textContent = h + " m";
+        document.getElementById("oSM").textContent = m + (simMode === "turbine" ? " kg/s" : " L/s");
+        document.getElementById("oSE1").textContent = Math.round(e1 * 100) + "%";
+        document.getElementById("oSE2").textContent = Math.round(e2 * 100) + "%";
+        document.getElementById("sHeadTxt").textContent = "h = " + h + " m";
+
+        const pFluid = (m * 9.81 * h) / 1000; // kW
+        let pShaft, pElec, pLoss;
+
+        if (simMode === "turbine") {
+          pShaft = pFluid * e1;
+          pElec = pShaft * e2;
+          pLoss = pFluid - pElec;
+        } else {
+          pShaft = pFluid / e1;
+          pElec = pShaft / e2;
+          pLoss = pElec - pFluid;
+        }
+
+        document.getElementById("rSFluid").textContent = pFluid.toFixed(1) + " kW";
+        document.getElementById("rSShaft").textContent = pShaft.toFixed(1) + " kW";
+        document.getElementById("rSElec").textContent = pElec.toFixed(1) + " kW";
+        document.getElementById("rSLoss").textContent = pLoss.toFixed(1) + " kW";
+        document.getElementById("rSOvr").textContent = (eOvr * 100).toFixed(1) + "%";
+        document.getElementById("sElecPow").textContent = pElec.toFixed(1) + " kW";
+      }
+
+      function setSimMode(mode) {
+        simMode = mode;
+        document.querySelectorAll("#simModeTabs .pill-btn").forEach((el) => el.classList.toggle("active", el.dataset.sm === mode));
+        const isT = mode === "turbine";
+        document.getElementById("sUpperLbl").textContent = isT ? "UPPER LAKE (1)" : "STORAGE TANK";
+        document.getElementById("sLowerLbl").textContent = isT ? "DISCHARGE (2)" : "LOWER LAKE";
+        document.getElementById("sElecLbl").textContent = isT ? "GENERATOR" : "MOTOR";
+        document.getElementById("sFlowLbl").innerHTML = isT ? "Mass Flow Rate (m&#775;)" : "Flow Rate (Q in L/s)";
+        document.getElementById("sEta1Lbl").innerHTML = isT ? "Turbine Efficiency (&eta;<sub>turbine</sub>)" : "Pump Efficiency (&eta;<sub>pump</sub>)";
+        document.getElementById("sEta2Lbl").innerHTML = isT ? "Generator Efficiency (&eta;<sub>gen</sub>)" : "Motor Efficiency (&eta;<sub>motor</sub>)";
+        document.getElementById("rSElecLbl").textContent = isT ? "Electrical Output" : "Electrical Input";
+        updateHydSim();
+      }
+
+      document.getElementById("simModeTabs").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (b) setSimMode(b.dataset.sm);
+      });
+      ["iSH", "iSM", "iSE1", "iSE2"].forEach((id) => document.getElementById(id).addEventListener("input", updateHydSim));
+      updateHydSim();
+
+      /* ----------------------------------------------------------------------
+         5. MODULE 4: SOLVED NUMERICALS (STEP REVEAL + LOAD INTO SIMULATOR)
+         ---------------------------------------------------------------------- */
+      document.querySelectorAll(".step-trigger").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const body = document.getElementById(btn.dataset.step);
+          body.classList.toggle("open");
+        });
+      });
+
+      document.getElementById("loadP1Btn").addEventListener("click", () => {
+        setSimMode("turbine");
+        document.getElementById("iSH").value = 50;
+        document.getElementById("iSM").value = 5000;
+        document.getElementById("iSE1").value = 80;
+        document.getElementById("iSE2").value = 95;
+        updateHydSim();
+        switchTab(2);
+      });
+
+      document.getElementById("loadP2Btn").addEventListener("click", () => {
+        setSimMode("pump");
+        document.getElementById("iSH").value = 18;
+        document.getElementById("iSM").value = 70;
+        document.getElementById("iSE1").value = 72;
+        document.getElementById("iSE2").value = 84;
+        updateHydSim();
+        switchTab(2);
+      });
+
+      /* ----------------------------------------------------------------------
+         6. MODULE 5: CLASSROOM QUIZ (5 MCQS)
+         ---------------------------------------------------------------------- */
+      const QUIZ = [
+        {
+          q: "1. Which of the following is NOT a form of mechanical energy of a flowing fluid?",
+          opts: ["Flow Energy (P/\u03C1)", "Kinetic Energy (V\u00B2/2)", "Thermal Energy", "Potential Energy (gz)"],
+          ans: 2,
+          exp: "By the 2nd Law of Thermodynamics, thermal energy cannot be converted completely and directly into mechanical work."
+        },
+        {
+          q: "2. What is the primary energy conversion performed by a Hydraulic Pump?",
+          opts: ["Fluid energy \u2192 Shaft work", "Mechanical shaft work \u2192 Fluid pressure/potential energy", "Heat \u2192 Electricity", "Kinetic energy \u2192 Thermal energy"],
+          ans: 1,
+          exp: "A pump receives shaft work (usually from an electric motor) and transfers it to the fluid as hydraulic energy."
+        },
+        {
+          q: "3. If a hydraulic turbine has \u03B7_turbine = 0.75 and its generator has \u03B7_gen = 0.97, what is the overall efficiency?",
+          opts: ["0.73 (73%)", "0.86 (86%)", "0.97 (97%)", "0.22 (22%)"],
+          ans: 0,
+          exp: "\u03B7_overall = \u03B7_turbine \u00D7 \u03B7_gen = 0.75 \u00D7 0.97 = 0.7275 \u2248 0.73 (73%)."
+        },
+        {
+          q: "4. For water dropping from a lake 50 m high at 5000 kg/s, what is the maximum (ideal) fluid power supplied?",
+          opts: ["245.5 kW", "1862 kW", "2455 kW", "5000 kW"],
+          ans: 2,
+          exp: "W_max = m\u0307\u00B7g\u00B7h = 5000 \u00D7 9.81 \u00D7 50 / 1000 \u2248 2452.5 to 2455 kW."
+        },
+        {
+          q: "5. Water is pumped 18 m upward with negligible friction and KE change. What is the pressure rise across the pump?",
+          opts: ["18.0 kPa", "70.0 kPa", "176.6 kPa", "981.0 kPa"],
+          ans: 2,
+          exp: "\u0394P = \u03C1\u00B7g\u00B7h = 1000 \u00D7 9.81 \u00D7 18 / 1000 = 176.58 kPa \u2248 176.6 kPa."
+        }
+      ];
+
+      let qScore = 0, qDone = 0;
+      const quizBox = document.getElementById("quizBox");
+
+      function renderQuiz() {
+        qScore = 0; qDone = 0;
+        document.getElementById("quizScore").textContent = "Score: 0 / 5";
+        document.getElementById("quizProg").style.width = "0%";
+        quizBox.innerHTML = QUIZ.map((item, qi) =>
+          `<div class="quiz-q"><div style="font-weight:700; color:#FFF;">${item.q}</div>` +
+          `<div class="quiz-opts">${item.opts.map((o, oi) => `<button class="q-opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join("")}</div>` +
+          `<div class="q-fb" id="qfb-${qi}"></div></div>`
+        ).join("");
+      }
+
+      quizBox.addEventListener("click", (e) => {
+        const b = e.target.closest(".q-opt");
+        if (!b || b.disabled) return;
+        const qi = Number(b.dataset.q), oi = Number(b.dataset.o);
+        const item = QUIZ[qi];
+        const all = b.closest(".quiz-q").querySelectorAll(".q-opt");
+        const fb = document.getElementById("qfb-" + qi);
+        all.forEach((el) => (el.disabled = true));
+        qDone++;
+        document.getElementById("quizProg").style.width = Math.round((qDone / QUIZ.length) * 100) + "%";
+
+        if (oi === item.ans) {
+          b.classList.add("ok");
+          qScore++;
+          document.getElementById("quizScore").textContent = `Score: ${qScore} / ${QUIZ.length}`;
+          fb.className = "q-fb show ok";
+          fb.textContent = "Correct! " + item.exp;
+        } else {
+          b.classList.add("no");
+          all[item.ans].classList.add("ok");
+          fb.className = "q-fb show no";
+          fb.textContent = "Not quite. " + item.exp;
+        }
+      });
+
+      document.getElementById("quizResetBtn").addEventListener("click", renderQuiz);
+      renderQuiz();
+
+      /* ----------------------------------------------------------------------
+         7. UNIFIED ANIMATION LOOP
+         ---------------------------------------------------------------------- */
+      function loop() {
+        if (activeTab === 0) {
+          machPhase = (machPhase + 0.018) % 1;
+          const t = machMode === "turbine" ? machPhase : (1 - machPhase);
+          document.getElementById("mDot1").setAttribute("cx", (197 + t * 53).toFixed(1));
+          document.getElementById("mDot2").setAttribute("cx", (429 + t * 53).toFixed(1));
+        }
+
+        if (activeTab === 2) {
+          const dir = simMode === "turbine" ? 1 : -1;
+          rotorAngle = (rotorAngle + 4 * dir + 360) % 360;
+          document.getElementById("hydRotor").setAttribute("transform", `translate(245,205) rotate(${rotorAngle})`);
+
+          waterT = (waterT + 0.014) % 1;
+          const wt = simMode === "turbine" ? waterT : (1 - waterT);
+          // Pipe segment 1: (165,88) -> (245,205)
+          document.getElementById("wDrop1").setAttribute("cx", (165 + wt * 80).toFixed(1));
+          document.getElementById("wDrop1").setAttribute("cy", (88 + wt * 117).toFixed(1));
+          // Pipe segment 2: (245,205) -> (355,245)
+          document.getElementById("wDrop2").setAttribute("cx", (245 + wt * 110).toFixed(1));
+          document.getElementById("wDrop2").setAttribute("cy", (205 + wt * 40).toFixed(1));
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
