@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 1 Lab 5: Internal Combustion (IC) Engines — Working, Classification &amp; Performance (Pages 81–138) — UE25ME141A/B</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --bg-deep: #0B1324;
+      --bg-card: #13203B;
+      --bg-glass: rgba(19, 32, 59, 0.84);
+      --bg-panel: rgba(10, 18, 34, 0.78);
+      --green: #4ADE80;
+      --green-deep: #2E7D32;
+      --amber: #D97724;
+      --amber-lt: #FDBA74;
+      --blue: #38BDF8;
+      --red: #F87171;
+      --white: #F8FAFC;
+      --text: #E2E8F0;
+      --muted: #94A3B8;
+      --border: rgba(255, 255, 255, 0.11);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.62);
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: var(--font-sans);
+      background: var(--bg-deep);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. APP SHELL & BLUEPRINT GRID
+       ========================================================================== */
+    .lab-app {
+      position: relative;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(46, 125, 50, 0.22) 0%, transparent 44%),
+        radial-gradient(circle at 88% 84%, rgba(217, 119, 36, 0.2) 0%, transparent 45%),
+        linear-gradient(180deg, #0B1324 0%, #070D19 100%);
+      padding-bottom: 56px;
+    }
+
+    .lab-grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* ==========================================================================
+       3. STICKY HEADER & 5-TAB NAVIGATION
+       ========================================================================== */
+    .lab-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 19, 36, 0.93);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .lab-header-inner { max-width: 1280px; margin: 0 auto; }
+
+    .lab-brand { display: flex; align-items: center; gap: 12px; }
+
+    .lab-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--amber), #9A3412);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(217, 119, 36, 0.42);
+      flex-shrink: 0;
+    }
+
+    .lab-course-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--amber-lt);
+      background: rgba(217, 119, 36, 0.18);
+      border: 1px solid rgba(253, 186, 116, 0.35);
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 3px;
+    }
+
+    .lab-title {
+      font-family: var(--font-display);
+      font-size: clamp(0.98rem, 1.8vw, 1.24rem);
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.2;
+    }
+
+    .lab-faculty { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+
+    .lab-tabs-wrap {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .lab-tabs-wrap::-webkit-scrollbar { display: none; }
+
+    .lab-tabs { display: flex; gap: 8px; min-width: max-content; }
+
+    .lab-tab {
+      background: rgba(255, 255, 255, 0.06);
+      color: #CBD5E1;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+      white-space: nowrap;
+    }
+    .lab-tab:hover { background: rgba(255, 255, 255, 0.14); color: var(--white); }
+    .lab-tab.active {
+      background: linear-gradient(135deg, var(--green-deep), #1B5E20);
+      color: var(--white);
+      border-color: rgba(74, 222, 128, 0.45);
+      box-shadow: 0 6px 16px -4px rgba(74, 222, 128, 0.45);
+    }
+
+    /* ==========================================================================
+       4. WORKSPACE, CARDS, BADGES & CONTROLS
+       ========================================================================== */
+    .lab-main {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 22px auto 0;
+      padding: 0 20px;
+    }
+
+    .lab-panel { display: none; animation: fadeSlide 0.32s var(--ease); }
+    .lab-panel.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .card-dark {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-amber { background: rgba(217, 119, 36, 0.18); color: var(--amber-lt); border: 1px solid rgba(253, 186, 116, 0.35); }
+    .badge-green { background: rgba(74, 222, 128, 0.16); color: var(--green); border: 1px solid rgba(74, 222, 128, 0.35); }
+    .badge-blue { background: rgba(56, 189, 248, 0.16); color: var(--blue); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-red { background: rgba(248, 113, 113, 0.18); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.38); }
+
+    h2.sec-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.3rem, 2.3vw, 1.75rem);
+      color: var(--white);
+      margin: 8px 0 8px;
+      line-height: 1.2;
+    }
+
+    .muted { color: var(--muted); font-size: 0.91rem; }
+
+    .split-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: start; }
+    .split-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+
+    .stage {
+      background: linear-gradient(180deg, #070E1C 0%, #0D182E 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      overflow: hidden;
+    }
+    .stage svg { width: 100%; height: auto; display: block; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+    .btn-green { background: linear-gradient(135deg, var(--green-deep), #1B5E20); border-color: rgba(74, 222, 128, 0.45); }
+    .btn-amber { background: linear-gradient(135deg, var(--amber), #B45309); border-color: rgba(253, 186, 116, 0.45); }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+    .pill-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .pill-btn:hover { border-color: var(--amber-lt); }
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(217, 119, 36, 0.28), rgba(46, 125, 50, 0.2));
+      border-color: var(--amber-lt);
+      color: var(--white);
+      box-shadow: 0 0 0 2px rgba(253, 186, 116, 0.2);
+    }
+
+    .slider-group { margin-bottom: 12px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.83rem; font-weight: 700; margin-bottom: 4px; }
+    .slider-val { font-family: var(--font-mono); color: var(--amber-lt); }
+    input[type="range"].range { width: 100%; accent-color: var(--amber); cursor: pointer; height: 6px; }
+
+    .readout-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
+    .readout-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
+    .readout {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .readout-lbl { font-size: 0.69rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .readout-num { font-family: var(--font-mono); font-size: 1.12rem; font-weight: 800; color: var(--white); margin-top: 2px; }
+
+    /* ==========================================================================
+       5. TAB 2: CLASSIFICATION & ANATOMY CARDS
+       ========================================================================== */
+    .anat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .anat-card {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+      text-align: left;
+      color: var(--text);
+    }
+    .anat-card:hover { border-color: var(--green); transform: translateY(-2px); }
+    .anat-card.active {
+      border-color: var(--green);
+      background: rgba(46, 125, 50, 0.2);
+      box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.2);
+    }
+    .anat-card h4 { color: var(--white); font-size: 0.92rem; margin-bottom: 4px; }
+    .anat-card span { font-size: 0.78rem; color: var(--muted); display: block; }
+
+    /* ==========================================================================
+       6. TAB 3 & 4: TABLES, INPUTS & EXPANDABLE NUMERICALS
+       ========================================================================== */
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table.ref-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 600px; }
+    table.ref-table th, table.ref-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    table.ref-table th { background: rgba(255, 255, 255, 0.06); color: var(--amber-lt); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    .num-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin: 12px 0; }
+    .num-field label { display: block; font-size: 0.73rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .num-field input {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(7, 14, 28, 0.88); color: var(--white); font-family: var(--font-mono);
+      font-size: 0.86rem; font-weight: 700; outline: none;
+    }
+    .num-field input:focus { border-color: var(--green); }
+
+    .formula-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .f-card {
+      background: rgba(74, 222, 128, 0.08);
+      border: 1px solid rgba(74, 222, 128, 0.24);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #DCFCE7;
+    }
+    .f-card strong { color: var(--green); display: block; margin-bottom: 3px; font-family: var(--font-sans); }
+
+    .step-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .step-head {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: none;
+      padding: 13px 16px;
+      color: var(--white);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .step-head:hover { background: rgba(255, 255, 255, 0.09); }
+    .step-body {
+      display: none;
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: #CBD5E1;
+    }
+    .step-body.open { display: block; animation: fadeSlide 0.25s var(--ease); }
+    .step-body code {
+      display: block;
+      margin: 6px 0 10px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: rgba(7, 13, 25, 0.85);
+      font-family: var(--font-mono);
+      color: var(--amber-lt);
+      font-size: 0.82rem;
+    }
+
+    /* ==========================================================================
+       7. TAB 5: CLASSROOM QUIZ
+       ========================================================================== */
+    .quiz-prog-bg { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.09); border-radius: 999px; overflow: hidden; margin: 12px 0 18px; }
+    .quiz-prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--amber), var(--green)); transition: width 0.35s var(--ease); }
+    .quiz-q { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 14px; }
+    .quiz-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+    .q-opt {
+      text-align: left; background: rgba(255, 255, 255, 0.06); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 10px 13px; color: var(--text); font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .q-opt:hover:not(:disabled) { border-color: var(--amber-lt); background: rgba(217, 119, 36, 0.14); }
+    .q-opt.ok { background: rgba(74, 222, 128, 0.22); border-color: var(--green); color: #FFF; }
+    .q-opt.no { background: rgba(248, 113, 113, 0.22); border-color: var(--red); color: #FFF; }
+    .q-fb { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 0.84rem; }
+    .q-fb.show { display: block; }
+    .q-fb.ok { background: rgba(74, 222, 128, 0.14); border-left: 3px solid var(--green); color: #DCFCE7; }
+    .q-fb.no { background: rgba(248, 113, 113, 0.14); border-left: 3px solid var(--red); color: #FEE2E2; }
+
+    @media (max-width: 900px) {
+      .split-2, .split-eq { grid-template-columns: 1fr; }
+      .readout-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .lab-header { padding: 10px 12px; }
+      .lab-main { padding: 0 12px; }
+      .card { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="lab-app">
+    <div class="lab-grid-bg" aria-hidden="true"></div>
+
+    <!-- ====================================================================
+         STICKY HEADER & 5-TAB NAVIGATION
+         ==================================================================== -->
+    <header class="lab-header">
+      <div class="lab-header-inner">
+        <div class="lab-brand">
+          <div class="lab-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </div>
+          <div>
+            <span class="lab-course-pill">UE25ME141A/B • Unit 1 • Pages 81–138</span>
+            <div class="lab-title">Internal Combustion (IC) Engines — Working, Classification &amp; Performance</div>
+            <div class="lab-faculty">Prof. Ravishankar M K • Department of Mechanical Engineering, PES University</div>
+          </div>
+        </div>
+
+        <nav class="lab-tabs-wrap" aria-label="Lab Modules">
+          <div class="lab-tabs" id="mainTabs">
+            <button class="lab-tab active" data-tab="0">1. 4-Stroke Simulator (SI &amp; CI)</button>
+            <button class="lab-tab" data-tab="1">2. Classification &amp; Anatomy</button>
+            <button class="lab-tab" data-tab="2">3. Nomenclature &amp; SI vs CI</button>
+            <button class="lab-tab" data-tab="3">4. Performance &amp; Numericals</button>
+            <button class="lab-tab" data-tab="4">5. Classroom Quiz</button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="lab-main">
+
+      <!-- ==================================================================
+           TAB 1: ANIMATED 4-STROKE SI & CI ENGINE SIMULATOR
+           ================================================================== -->
+      <section class="lab-panel active" id="tab-0">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <span class="badge badge-amber">Pages 102–111 • Live 720&deg; Cycle</span>
+              <h2 class="sec-title" style="margin-bottom:2px;">4-Stroke SI (Petrol) &amp; CI (Diesel) Engine Simulator</h2>
+            </div>
+            <div class="pill-row" id="engTypeToggle" style="margin:0;">
+              <button class="pill-btn active" data-etype="SI">4-Stroke Petrol (SI — Otto)</button>
+              <button class="pill-btn" data-etype="CI">4-Stroke Diesel (CI — Diesel)</button>
+            </div>
+          </div>
+
+          <!-- Controls Bar -->
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:16px 0;">
+            <button class="btn btn-green" id="simPlayBtn">Pause</button>
+            <div style="display:flex; align-items:center; gap:8px; min-width:190px;">
+              <span style="font-size:0.8rem; font-weight:700; color:var(--muted);">Speed:</span>
+              <input type="range" class="range" id="simRpmSlider" min="1" max="10" value="4" style="width:110px;"/>
+              <span id="simRpmOut" style="font-family:var(--font-mono); font-size:0.8rem; color:var(--amber-lt);">4x</span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-left:auto;" id="strokeJumps">
+              <button class="pill-btn active" data-ang="90">1. Suction (0–180&deg;)</button>
+              <button class="pill-btn" data-ang="270">2. Compression (180–360&deg;)</button>
+              <button class="pill-btn" data-ang="450">3. Power (360–540&deg;)</button>
+              <button class="pill-btn" data-ang="630">4. Exhaust (540–720&deg;)</button>
+            </div>
+          </div>
+
+          <div class="split-eq">
+            <!-- Left: Live Animated 4-Stroke Engine SVG -->
+            <div class="stage">
+              <svg id="engineSvg" viewBox="0 0 360 360" role="img" aria-label="4-Stroke IC Engine Cross-Section">
+                <!-- Intake & Exhaust Ports -->
+                <path d="M 35 52 L 138 52 L 138 78 L 35 78" fill="rgba(56,189,248,0.16)" stroke="#64748B" stroke-width="2.5"/>
+                <path d="M 222 52 L 325 52 L 325 78 L 222 78" fill="rgba(148,163,184,0.16)" stroke="#64748B" stroke-width="2.5"/>
+                <text x="44" y="44" fill="#38BDF8" font-size="10.5" font-weight="800" id="intakeLbl">AIR-FUEL IN</text>
+                <text x="252" y="44" fill="#94A3B8" font-size="10.5" font-weight="800">EXHAUST OUT</text>
+
+                <!-- Cylinder Block & Head -->
+                <rect x="112" y="76" width="136" height="162" fill="#060B16" stroke="#94A3B8" stroke-width="4"/>
+                <!-- TDC / BDC Markers -->
+                <line x1="94" y1="104" x2="110" y2="104" stroke="#4ADE80" stroke-width="2"/>
+                <text x="64" y="108" fill="#4ADE80" font-size="10" font-weight="800">TDC</text>
+                <line x1="94" y1="184" x2="110" y2="184" stroke="#FDBA74" stroke-width="2"/>
+                <text x="64" y="188" fill="#FDBA74" font-size="10" font-weight="800">BDC</text>
+
+                <!-- Combustion Chamber Gas -->
+                <rect id="chamberGas" x="115" y="79" width="130" height="75" fill="rgba(56,189,248,0.35)"/>
+
+                <!-- Intake Valve -->
+                <g id="intakeValve">
+                  <line x1="145" y1="36" x2="145" y2="78" stroke="#38BDF8" stroke-width="4"/>
+                  <polygon points="132,78 158,78 152,85 138,85" fill="#38BDF8"/>
+                </g>
+
+                <!-- Exhaust Valve -->
+                <g id="exhaustValve">
+                  <line x1="215" y1="36" x2="215" y2="78" stroke="#F87171" stroke-width="4"/>
+                  <polygon points="202,78 228,78 222,85 208,85" fill="#F87171"/>
+                </g>
+
+                <!-- Center Igniter: Spark Plug (SI) or Fuel Injector (CI) -->
+                <g id="igniterHead">
+                  <rect x="172" y="28" width="16" height="48" rx="3" fill="#CBD5E1" stroke="#475569" stroke-width="2"/>
+                  <rect x="176" y="76" width="8" height="10" fill="#FDBA74"/>
+                  <text id="igniterLbl" x="180" y="20" text-anchor="middle" fill="#FDBA74" font-size="10.5" font-weight="800">SPARK PLUG</text>
+                </g>
+
+                <!-- Spark Flash (SI) / Diesel Spray (CI) -->
+                <polygon id="sparkFlash" points="180,86 168,104 178,101 172,118 194,97 183,99 190,86" fill="#FDE047" opacity="0"/>
+                <g id="dieselSpray" opacity="0">
+                  <line x1="180" y1="86" x2="155" y2="112" stroke="#F97316" stroke-width="3" stroke-dasharray="4 3"/>
+                  <line x1="180" y1="86" x2="180" y2="118" stroke="#F97316" stroke-width="3" stroke-dasharray="4 3"/>
+                  <line x1="180" y1="86" x2="205" y2="112" stroke="#F97316" stroke-width="3" stroke-dasharray="4 3"/>
+                </g>
+
+                <!-- Crankcase Circle -->
+                <circle cx="180" cy="285" r="56" fill="rgba(255,255,255,0.03)" stroke="#475569" stroke-width="2.5" stroke-dasharray="5 5"/>
+                <circle cx="180" cy="285" r="40" fill="none" stroke="#64748B" stroke-width="2"/>
+
+                <!-- Connecting Rod -->
+                <line id="connRod" x1="180" y1="168" x2="180" y2="245" stroke="#94A3B8" stroke-width="9" stroke-linecap="round"/>
+
+                <!-- Piston & Rings -->
+                <g id="pistonGrp">
+                  <rect x="117" y="144" width="126" height="44" rx="4" fill="#64748B" stroke="#E2E8F0" stroke-width="2"/>
+                  <line x1="118" y1="152" x2="242" y2="152" stroke="#FDBA74" stroke-width="2.5"/>
+                  <line x1="118" y1="159" x2="242" y2="159" stroke="#FDBA74" stroke-width="2.5"/>
+                  <line x1="118" y1="166" x2="242" y2="166" stroke="#38BDF8" stroke-width="2"/>
+                  <circle cx="180" cy="172" r="7" fill="#0B1324" stroke="#E2E8F0" stroke-width="2"/>
+                </g>
+
+                <!-- Crank Arm & Pin -->
+                <line id="crankArm" x1="180" y1="285" x2="180" y2="245" stroke="#D97724" stroke-width="10" stroke-linecap="round"/>
+                <circle cx="180" cy="285" r="9" fill="#CBD5E1"/>
+                <circle id="crankPin" cx="180" cy="245" r="7" fill="#FDBA74"/>
+              </svg>
+            </div>
+
+            <!-- Right: Synced Live P-V Diagram + Telemetry -->
+            <div>
+              <div class="stage" style="margin-bottom:14px;">
+                <svg id="pvCycleSvg" viewBox="0 0 380 245" role="img" aria-label="Synced Otto or Diesel P-V Diagram">
+                  <text id="pvTitle" x="190" y="20" text-anchor="middle" fill="#FDBA74" font-size="12.5" font-weight="800">OTTO CYCLE (CONSTANT-VOLUME HEAT ADDITION 2&rarr;3)</text>
+                  <!-- Axes -->
+                  <line x1="48" y1="210" x2="350" y2="210" stroke="#94A3B8" stroke-width="2"/>
+                  <line x1="48" y1="210" x2="48" y2="34" stroke="#94A3B8" stroke-width="2"/>
+                  <text x="348" y="232" text-anchor="end" fill="#CBD5E1" font-size="11.5" font-weight="700">Volume (V)</text>
+                  <text x="38" y="42" text-anchor="end" fill="#CBD5E1" font-size="11.5" font-weight="700">P</text>
+
+                  <!-- Suction/Exhaust Base Line (0 <-> 1) -->
+                  <line x1="92" y1="194" x2="318" y2="194" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="5 3"/>
+                  <!-- Cycle Curve Path -->
+                  <path id="pvCyclePath" d="" fill="rgba(74,222,128,0.14)" stroke="#4ADE80" stroke-width="3" stroke-linejoin="round"/>
+
+                  <!-- State Labels -->
+                  <text x="80" y="198" fill="#94A3B8" font-size="11" font-weight="800">0</text>
+                  <text x="326" y="198" fill="#38BDF8" font-size="11" font-weight="800">1</text>
+                  <text id="pvL2" x="78" y="128" fill="#FDBA74" font-size="11" font-weight="800">2</text>
+                  <text id="pvL3" x="78" y="54" fill="#F87171" font-size="11" font-weight="800">3</text>
+                  <text x="326" y="156" fill="#4ADE80" font-size="11" font-weight="800">4</text>
+
+                  <!-- Glowing Live Tracking Dot -->
+                  <circle id="pvGlowDot" cx="150" cy="194" r="8" fill="#FFF" stroke="#F97316" stroke-width="3.5"/>
+                </svg>
+              </div>
+
+              <div class="readout-grid">
+                <div class="readout"><div class="readout-lbl">Crank Angle</div><div class="readout-num" id="rAngle" style="color:var(--amber-lt);">0&deg; / 720&deg;</div></div>
+                <div class="readout"><div class="readout-lbl">Active Stroke</div><div class="readout-num" id="rStroke" style="color:var(--green);">Suction</div></div>
+                <div class="readout"><div class="readout-lbl">Piston Motion</div><div class="readout-num" id="rDir" style="color:var(--blue);">TDC &rarr; BDC</div></div>
+                <div class="readout"><div class="readout-lbl">Valves (IV / EV)</div><div class="readout-num" id="rValves">Open / Closed</div></div>
+              </div>
+
+              <div class="card-dark" style="margin-top:10px; border-left:3.5px solid var(--green);">
+                <strong id="rStrokeTitle" style="color:var(--green); font-size:0.9rem;">1. Suction Stroke (0&deg; &rarr; 180&deg;)</strong>
+                <p id="rStrokeDesc" class="muted" style="font-size:0.84rem; margin-top:4px;"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 2: EC VS IC, 7-WAY CLASSIFICATION & ENGINE ANATOMY
+           ================================================================== -->
+      <section class="lab-panel" id="tab-1">
+        <!-- EC vs IC -->
+        <div class="split-eq">
+          <div class="card">
+            <span class="badge badge-blue">Page 84 • External Combustion</span>
+            <h2 class="sec-title">External Combustion (EC) Engine</h2>
+            <p class="muted">Combustion of fuel takes place <strong>outside</strong> the engine cylinder (e.g., in a boiler). Heat generates high-pressure steam used as the working fluid.</p>
+            <div style="margin-top:10px; font-size:0.84rem; color:#CBD5E1;"><strong>Examples:</strong> Steam Locomotive Engine, Steam Turbine Power Plant.</div>
+          </div>
+          <div class="card">
+            <span class="badge badge-amber">Page 85 • Internal Combustion</span>
+            <h2 class="sec-title">Internal Combustion (IC) Engine</h2>
+            <p class="muted">Combustion of fuel and air takes place <strong>inside</strong> the engine cylinder itself. The hot combustion products directly form the working fluid driving the piston.</p>
+            <div style="margin-top:10px; font-size:0.84rem; color:#CBD5E1;"><strong>Examples:</strong> Petrol (SI) Engines, Diesel (CI) Engines, Gas Engines.</div>
+          </div>
+        </div>
+
+        <!-- 7-Way Classification Explorer -->
+        <div class="card">
+          <span class="badge badge-green">Pages 86–92 • 7-Way Classification</span>
+          <h2 class="sec-title">Classification of IC Engines</h2>
+          <div class="pill-row" id="clsPills">
+            <button class="pill-btn active" data-c="0">1. Strokes</button>
+            <button class="pill-btn" data-c="1">2. Cycle</button>
+            <button class="pill-btn" data-c="2">3. Ignition</button>
+            <button class="pill-btn" data-c="3">4. Fuel Used</button>
+            <button class="pill-btn" data-c="4">5. Cylinders</button>
+            <button class="pill-btn" data-c="5">6. Cooling</button>
+            <button class="pill-btn" data-c="6">7. Fuel Supply</button>
+          </div>
+          <div class="card-dark" id="clsDetail"></div>
+        </div>
+
+        <!-- Interactive Engine Component Inspector -->
+        <div class="card">
+          <span class="badge badge-amber">Pages 93–98 • Component Inspector</span>
+          <h2 class="sec-title">Basic Structure &amp; Anatomy of an IC Engine</h2>
+          <p class="muted">Click any component below to inspect its engineering function and construction:</p>
+          <div class="anat-grid" id="anatGrid"></div>
+          <div class="card-dark" id="anatDetail" style="margin-top:14px; border-left:4px solid var(--amber);"></div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 3: NOMENCLATURE CALCULATOR & SI VS CI COMPARISON
+           ================================================================== -->
+      <section class="lab-panel" id="tab-2">
+        <div class="card">
+          <span class="badge badge-green">Pages 99–101 • Live Engine Geometry</span>
+          <h2 class="sec-title">IC Engine Nomenclature Calculator</h2>
+
+          <div class="split-2" style="margin-top:14px;">
+            <div class="card-dark">
+              <div class="slider-group">
+                <div class="slider-head"><span>Cylinder Bore (d)</span><span class="slider-val" id="oBore">10.0 cm</span></div>
+                <input type="range" class="range" id="iBore" min="5" max="25" step="0.5" value="10" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-head"><span>Stroke Length (L)</span><span class="slider-val" id="oStroke">12.0 cm</span></div>
+                <input type="range" class="range" id="iStroke" min="5" max="30" step="0.5" value="12" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-head"><span>Clearance Volume (V<sub>c</sub>)</span><span class="slider-val" id="oVc">115 cc</span></div>
+                <input type="range" class="range" id="iVc" min="25" max="400" step="5" value="115" />
+              </div>
+
+              <div class="readout-grid">
+                <div class="readout"><div class="readout-lbl">Piston Area A = (&pi;/4)d&sup2;</div><div class="readout-num" id="rArea" style="color:var(--blue);">78.54 cm&sup2;</div></div>
+                <div class="readout"><div class="readout-lbl">Swept Volume V<sub>s</sub> = A&middot;L</div><div class="readout-num" id="rVs" style="color:var(--amber-lt);">942.5 cc</div></div>
+                <div class="readout"><div class="readout-lbl">Total Volume V<sub>t</sub> = V<sub>s</sub>+V<sub>c</sub></div><div class="readout-num" id="rVt">1057.5 cc</div></div>
+                <div class="readout"><div class="readout-lbl">Compression Ratio r = V<sub>t</sub>/V<sub>c</sub></div><div class="readout-num" id="rCR" style="color:var(--green);">9.20 : 1</div></div>
+              </div>
+
+              <div style="text-align:center; margin-top:8px;">
+                <span class="badge badge-green" id="crRangeBadge">Typical SI Petrol Engine Range (6 to 10)</span>
+              </div>
+            </div>
+
+            <div class="stage">
+              <svg viewBox="0 0 360 270" role="img" aria-label="Engine Nomenclature Diagram">
+                <!-- Cylinder -->
+                <rect x="115" y="34" width="130" height="206" fill="#060B16" stroke="#94A3B8" stroke-width="3.5"/>
+                <!-- Clearance Volume Vc -->
+                <rect id="nomVcRect" x="118" y="37" width="124" height="32" fill="rgba(217,119,36,0.28)"/>
+                <!-- Swept Volume Vs -->
+                <rect id="nomVsRect" x="118" y="69" width="124" height="112" fill="rgba(74,222,128,0.18)"/>
+                <!-- Piston at BDC -->
+                <rect id="nomPiston" x="118" y="181" width="124" height="36" rx="3" fill="#64748B" stroke="#E2E8F0" stroke-width="2"/>
+
+                <!-- Bore Arrow -->
+                <line x1="115" y1="20" x2="245" y2="20" stroke="#38BDF8" stroke-width="2"/>
+                <text id="nomBoreTxt" x="180" y="14" text-anchor="middle" fill="#38BDF8" font-size="11.5" font-weight="800">Bore d = 10.0 cm</text>
+
+                <!-- TDC & BDC Lines -->
+                <line id="nomTdcLine" x1="252" y1="69" x2="310" y2="69" stroke="#4ADE80" stroke-width="2" stroke-dasharray="4 3"/>
+                <text id="nomTdcTxt" x="315" y="73" fill="#4ADE80" font-size="11" font-weight="800">TDC</text>
+                <line id="nomBdcLine" x1="252" y1="181" x2="310" y2="181" stroke="#FDBA74" stroke-width="2" stroke-dasharray="4 3"/>
+                <text id="nomBdcTxt" x="315" y="185" fill="#FDBA74" font-size="11" font-weight="800">BDC</text>
+
+                <!-- Labels Inside -->
+                <text x="180" y="57" text-anchor="middle" fill="#FDBA74" font-size="11" font-weight="800">Clearance Vc</text>
+                <text x="180" y="130" text-anchor="middle" fill="#4ADE80" font-size="12" font-weight="800">Swept Vol Vs</text>
+                <text id="nomStrokeTxt" x="55" y="130" text-anchor="middle" fill="#E2E8F0" font-size="11" font-weight="700">Stroke L</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- SI vs CI Comparison Table -->
+        <div class="card">
+          <span class="badge badge-amber">Pages 112–116 • Complete Comparison</span>
+          <h2 class="sec-title">Petrol (SI) Engine vs. Diesel (CI) Engine</h2>
+          <div class="table-wrap">
+            <table class="ref-table">
+              <thead>
+                <tr><th>Parameter</th><th>Petrol Engine (SI Engine)</th><th>Diesel Engine (CI Engine)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Basic Cycle</strong></td><td>Otto Cycle (constant-volume heat addition)</td><td>Diesel Cycle (constant-pressure heat addition)</td></tr>
+                <tr><td><strong>Fuel</strong></td><td>Petrol (highly volatile, high self-ignition temp)</td><td>Diesel oil (non-volatile, lower self-ignition temp)</td></tr>
+                <tr><td><strong>Fuel Introduction</strong></td><td>Air-fuel mixture inducted during suction (Carburetor / MPFI)</td><td>Fuel injected directly at high pressure at end of compression (Pump &amp; Injector / CRDI)</td></tr>
+                <tr><td><strong>Ignition</strong></td><td>Spark Plug ignition system required</td><td>Self-ignition due to high temperature of compressed air</td></tr>
+                <tr><td><strong>Compression Ratio</strong></td><td><strong>6 to 10</strong> (limited by knocking)</td><td><strong>16 to 20</strong> (limited by engine weight)</td></tr>
+                <tr><td><strong>Speed &amp; Weight</strong></td><td>High speed, lighter construction (lower peak pressures)</td><td>Lower speed, heavier construction (higher peak pressures)</td></tr>
+                <tr><td><strong>Thermal Efficiency</strong></td><td>Lower maximum thermal efficiency (due to lower CR)</td><td>Higher maximum thermal efficiency (due to higher CR)</td></tr>
+                <tr><td><strong>Applications</strong></td><td>Cars (30–60 kW @ ~4500 rpm), bikes, small generators, small aircraft</td><td>Trucks, buses, tractors, construction machinery, heavy power plants (1–35,000 kW)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 4: PERFORMANCE PARAMETERS LAB & 4 SOLVED NUMERICALS
+           ================================================================== -->
+      <section class="lab-panel" id="tab-3">
+        <!-- Rope Brake Dynamometer Simulator -->
+        <div class="card">
+          <span class="badge badge-green">Pages 117–125 • Live Performance Calculator</span>
+          <h2 class="sec-title">Rope Brake Dynamometer &amp; Engine Performance Lab</h2>
+
+          <div class="num-inputs">
+            <div class="num-field"><label>Drum Dia D<sub>b</sub> (m)</label><input type="number" step="0.01" id="pDb" value="0.60"/></div>
+            <div class="num-field"><label>Rope Dia d<sub>r</sub> (m)</label><input type="number" step="0.005" id="pDr" value="0.03"/></div>
+            <div class="num-field"><label>Brake Load W (kg)</label><input type="number" step="1" id="pW" value="25"/></div>
+            <div class="num-field"><label>Spring Balance S (kg)</label><input type="number" step="1" id="pS" value="5"/></div>
+            <div class="num-field"><label>Speed N (rpm)</label><input type="number" step="10" id="pN" value="400"/></div>
+            <div class="num-field"><label>Indicated Power IP (kW)</label><input type="number" step="0.01" id="pIP" value="3.141"/></div>
+            <div class="num-field"><label>Fuel Rate m<sub>f</sub> (kg/hr)</label><input type="number" step="0.05" id="pMf" value="0.90"/></div>
+            <div class="num-field"><label>Calorific Value CV (kJ/kg)</label><input type="number" step="100" id="pCV" value="43000"/></div>
+          </div>
+
+          <div class="readout-4">
+            <div class="readout"><div class="readout-lbl">Torque T (N&middot;m)</div><div class="readout-num" id="oT" style="color:var(--blue);">61.80</div></div>
+            <div class="readout"><div class="readout-lbl">Brake Power BP (kW)</div><div class="readout-num" id="oBP" style="color:var(--green);">2.589</div></div>
+            <div class="readout"><div class="readout-lbl">Friction Power FP (kW)</div><div class="readout-num" id="oFP" style="color:var(--amber-lt);">0.552</div></div>
+            <div class="readout"><div class="readout-lbl">Mech. Efficiency &eta;<sub>mech</sub></div><div class="readout-num" id="oEtaM" style="color:var(--green);">82.43%</div></div>
+            <div class="readout"><div class="readout-lbl">Indicated Thermal &eta;<sub>ith</sub></div><div class="readout-num" id="oEtaI">29.22%</div></div>
+            <div class="readout"><div class="readout-lbl">Brake Thermal &eta;<sub>bth</sub></div><div class="readout-num" id="oEtaB">24.08%</div></div>
+            <div class="readout"><div class="readout-lbl">ISFC (kg/kW&middot;hr)</div><div class="readout-num" id="oISFC">0.2865</div></div>
+            <div class="readout"><div class="readout-lbl">BSFC (kg/kW&middot;hr)</div><div class="readout-num" id="oBSFC">0.3476</div></div>
+          </div>
+
+          <div class="formula-strip">
+            <div class="f-card"><strong>Torque &amp; Brake Power</strong>T = (W&minus;S)&middot;9.81&middot;(D<sub>b</sub>+d<sub>r</sub>)/2<br>BP = 2&pi;NT / 60,000</div>
+            <div class="f-card"><strong>Indicated Power &amp; FP</strong>IP = n&middot;p<sub>m</sub>&middot;L&middot;A&middot;N&middot;K / 60,000<br>FP = IP &minus; BP (K = 1/2 for 4S)</div>
+            <div class="f-card"><strong>Efficiencies</strong>&eta;<sub>mech</sub> = BP / IP<br>&eta;<sub>bth</sub> = BP / (m&#775;<sub>f</sub> &times; CV)</div>
+            <div class="f-card"><strong>Specific Fuel Consumption</strong>ISFC = m<sub>f(kg/hr)</sub> / IP<br>BSFC = m<sub>f(kg/hr)</sub> / BP</div>
+          </div>
+        </div>
+
+        <!-- All 4 Solved Numericals -->
+        <div class="card">
+          <span class="badge badge-amber">Pages 126–138 • PESU Slide Numericals</span>
+          <h2 class="sec-title">All 4 Solved Classroom Numericals</h2>
+          <p class="muted" style="margin-bottom:14px;">Click any problem below to expand its complete step-by-step solution:</p>
+
+          <div class="step-card">
+            <button class="step-head" data-acc="n1"><span>Numerical 1 (Pages 126–127): Single Cylinder 4S Rope Brake Test</span><span>Expand &#9662;</span></button>
+            <div class="step-body" id="n1">
+              <strong>Given:</strong> D<sub>b</sub> = 0.6 m, d<sub>r</sub> = 0.03 m, W = 25 kg, S = 5 kg, N = 400 rpm, IP = 3.141 kW.
+              <code>1) Torque T = (25 &minus; 5) &times; 9.81 &times; (0.6 + 0.03)/2 = 61.803 N&middot;m</code>
+              <code>2) Brake Power BP = (2 &times; &pi; &times; 400 &times; 61.803) / 60,000 = 2.589 kW</code>
+              <code>3) Mechanical Efficiency &eta;_mech = 2.589 / 3.141 = 0.8241 = 82.41%</code>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <button class="step-head" data-acc="n2"><span>Numerical 2 (Pages 128–131): 4S Diesel Engine Trial</span><span>Expand &#9662;</span></button>
+            <div class="step-body" id="n2">
+              <strong>Given:</strong> N = 250 rpm, Brake load = 70 kg, D<sub>b</sub> = 2 m (R = 1 m), Fuel = 0.1 L/min, SG = 0.78, CV = 43,900 kJ/kg, IP = 24.54 kW.
+              <code>1) BP = (2 &times; &pi; &times; 250 &times; 70 &times; 9.81 &times; 1) / 60,000 = 17.98 kW</code>
+              <code>2) &eta;_mech = 17.98 / 24.54 = 73.3%</code>
+              <code>3) Fuel mass flow m_f = (0.1 &times; 0.78) / 60 = 0.0013 kg/s &rArr; &eta;_bth = 17.98 / (0.0013 &times; 43900) = 31.5%</code>
+              <code>4) &eta;_ith = 24.54 / (0.0013 &times; 43900) = 43.0%</code>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <button class="step-head" data-acc="n3"><span>Numerical 3 (Pages 132–134): 4-Cylinder 4S Petrol Engine Sizing</span><span>Expand &#9662;</span></button>
+            <div class="step-body" id="n3">
+              <strong>Given:</strong> n = 4, BP = 30 kW, N = 2500 rpm, p<sub>m</sub> = 8 bar = 8&times;10<sup>5</sup> Pa, &eta;<sub>mech</sub> = 80%, L/d = 1.5.
+              <code>1) IP = BP / &eta;_mech = 30 / 0.8 = 37.5 kW</code>
+              <code>2) 37.5 = [4 &times; 8&times;10^5 &times; L &times; (&pi;/4)d&sup2; &times; 2500 &times; 0.5] / 60,000 &rArr; L&middot;d&sup2; = 7.16 &times; 10^-4</code>
+              <code>3) Substitute L = 1.5d &rArr; 1.5d&sup3; = 7.16 &times; 10^-4 &rArr; d = 78 mm, L = 117 mm</code>
+            </div>
+          </div>
+
+          <div class="step-card">
+            <button class="step-head" data-acc="n4"><span>Numerical 4 (Pages 135–138): Diesel Fuel Consumption, ISFC &amp; BSFC</span><span>Expand &#9662;</span></button>
+            <div class="step-body" id="n4">
+              <strong>Given:</strong> BP = 5 kW, &eta;<sub>ith</sub> = 30%, &eta;<sub>mech</sub> = 75%, CV = 42,000 kJ/kg, SG = 0.87.
+              <code>1) IP = 5 / 0.75 = 6.67 kW</code>
+              <code>2) m_f = IP / (&eta;_ith &times; CV) = 6.67 / (0.3 &times; 42000) = 5.293&times;10^-4 kg/s = 1.9057 kg/hr</code>
+              <code>3) In litres/hr: 1.9057 / 0.87 = 2.1905 litres/hr</code>
+              <code>4) ISFC = 1.9057 / 6.67 = 0.2857 kg/kW&middot;hr | BSFC = 1.9057 / 5 = 0.3811 kg/kW&middot;hr</code>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 5: 6-QUESTION CLASSROOM QUIZ
+           ================================================================== -->
+      <section class="lab-panel" id="tab-4">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <span class="badge badge-amber">Unit 1 Lab 5 Assessment</span>
+              <h2 class="sec-title" style="margin-bottom:0;">Classroom Concept Quiz (6 Questions)</h2>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="badge badge-green" id="quizScore" style="font-size:0.86rem; padding:7px 14px;">Score: 0 / 6</span>
+              <button class="btn" id="quizResetBtn">Reset Quiz</button>
+            </div>
+          </div>
+          <div class="quiz-prog-bg"><div class="quiz-prog-fill" id="quizProg"></div></div>
+          <div id="quizBox"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. MAIN TAB NAVIGATION
+         ---------------------------------------------------------------------- */
+      let activeTab = 0;
+      document.getElementById("mainTabs").addEventListener("click", (e) => {
+        const b = e.target.closest(".lab-tab");
+        if (!b) return;
+        activeTab = Number(b.dataset.tab);
+        document.querySelectorAll(".lab-tab").forEach((el) => el.classList.toggle("active", Number(el.dataset.tab) === activeTab));
+        document.querySelectorAll(".lab-panel").forEach((el) => el.classList.toggle("active", el.id === "tab-" + activeTab));
+      });
+
+      /* ----------------------------------------------------------------------
+         2. TAB 1: 4-STROKE SI & CI ENGINE SIMULATOR
+         ---------------------------------------------------------------------- */
+      let engType = "SI"; // SI | CI
+      let playing = true;
+      let crankDeg = 0;   // 0 to 720
+
+      function updatePVBackground() {
+        const isSI = engType === "SI";
+        document.getElementById("pvTitle").textContent = isSI
+          ? "OTTO CYCLE (CONSTANT-VOLUME HEAT ADDITION 2\u21923)"
+          : "DIESEL CYCLE (CONSTANT-PRESSURE HEAT ADDITION 2\u21923)";
+        document.getElementById("intakeLbl").textContent = isSI ? "AIR-FUEL IN" : "AIR ONLY IN";
+        document.getElementById("igniterLbl").textContent = isSI ? "SPARK PLUG" : "FUEL INJECTOR";
+
+        if (isSI) {
+          document.getElementById("pvCyclePath").setAttribute("d", "M 318 194 Q 185 182 92 126 L 92 50 Q 178 134 318 156 Z");
+          document.getElementById("pvL3").setAttribute("x", "78");
+        } else {
+          document.getElementById("pvCyclePath").setAttribute("d", "M 318 194 Q 185 178 92 66 L 166 66 Q 225 135 318 156 Z");
+          document.getElementById("pvL3").setAttribute("x", "168");
+        }
+      }
+
+      function renderEngineFrame() {
+        const rad = (crankDeg * Math.PI) / 180;
+        const cx = 180, cy = 285, r = 40;
+        // Crank pin position (0 deg = top/TDC)
+        const pinX = cx + r * Math.sin(rad);
+        const pinY = cy - r * Math.cos(rad);
+
+        // Piston top Y (TDC = 104, BDC = 184)
+        const pistonTopY = 144 - 40 * Math.cos(rad);
+        const wristY = pistonTopY + 28;
+
+        document.getElementById("crankArm").setAttribute("x2", pinX.toFixed(1));
+        document.getElementById("crankArm").setAttribute("y2", pinY.toFixed(1));
+        document.getElementById("crankPin").setAttribute("cx", pinX.toFixed(1));
+        document.getElementById("crankPin").setAttribute("cy", pinY.toFixed(1));
+        document.getElementById("connRod").setAttribute("y1", wristY.toFixed(1));
+        document.getElementById("connRod").setAttribute("x2", pinX.toFixed(1));
+        document.getElementById("connRod").setAttribute("y2", pinY.toFixed(1));
+        document.getElementById("pistonGrp").setAttribute("transform", `translate(0, ${(pistonTopY - 144).toFixed(1)})`);
+
+        // Chamber gas height & color
+        const gasH = Math.max(20, pistonTopY - 79);
+        document.getElementById("chamberGas").setAttribute("height", gasH.toFixed(1));
+
+        let strokeName = "", dirTxt = "", valveTxt = "", desc = "", gasColor = "", ivLift = 0, evLift = 0;
+        let pvX = 92, pvY = 194;
+        const isSI = engType === "SI";
+
+        if (crankDeg < 180) {
+          const t = crankDeg / 180;
+          strokeName = "1. Suction";
+          dirTxt = "TDC \u2192 BDC";
+          valveTxt = "Open / Closed";
+          ivLift = Math.sin(t * Math.PI) * 14;
+          gasColor = isSI ? "rgba(56,189,248,0.38)" : "rgba(125,211,252,0.34)";
+          desc = isSI
+            ? "Inlet valve opens. Piston moves TDC to BDC drawing fresh air-fuel mixture into the cylinder."
+            : "Inlet valve opens. Piston moves TDC to BDC drawing pure air alone into the cylinder.";
+          pvX = 92 + t * 226;
+          pvY = 194;
+        } else if (crankDeg < 360) {
+          const t = (crankDeg - 180) / 180;
+          strokeName = "2. Compression";
+          dirTxt = "BDC \u2192 TDC";
+          valveTxt = "Closed / Closed";
+          gasColor = isSI ? `rgba(56, ${Math.round(189 - t * 80)}, 248, ${0.38 + t * 0.3})` : `rgba(249, ${Math.round(180 - t * 65)}, 22, ${0.35 + t * 0.35})`;
+          desc = isSI
+            ? "Both valves closed. Air-fuel mixture is compressed into clearance volume; spark plug fires near TDC."
+            : "Both valves closed. Air is compressed to high ratio (16–20), raising temp above diesel self-ignition point.";
+          pvX = 318 - t * 226;
+          pvY = isSI ? (194 - Math.pow(t, 1.5) * 68) : (194 - Math.pow(t, 1.6) * 128);
+        } else if (crankDeg < 540) {
+          const t = (crankDeg - 360) / 180;
+          strokeName = "3. Power / Expansion";
+          dirTxt = "TDC \u2192 BDC";
+          valveTxt = "Closed / Closed";
+          gasColor = `rgba(249, ${Math.round(90 + t * 40)}, 22, ${0.75 - t * 0.35})`;
+          desc = isSI
+            ? "Spark ignites charge at constant volume (2\u21923, ~2000\u00B0C). High-pressure gases expand pushing piston down—only power-producing stroke!"
+            : "Fuel injector sprays diesel into hot air; combustion occurs at constant pressure (2\u21923), then gases expand pushing piston down.";
+          if (isSI) {
+            pvX = 92 + t * 226;
+            pvY = 50 + Math.pow(t, 0.72) * 106;
+          } else {
+            if (t < 0.28) {
+              pvX = 92 + (t / 0.28) * 74;
+              pvY = 66;
+            } else {
+              const te = (t - 0.28) / 0.72;
+              pvX = 166 + te * 152;
+              pvY = 66 + Math.pow(te, 0.75) * 90;
+            }
+          }
+        } else {
+          const t = (crankDeg - 540) / 180;
+          strokeName = "4. Exhaust";
+          dirTxt = "BDC \u2192 TDC";
+          valveTxt = "Closed / Open";
+          evLift = Math.sin(t * Math.PI) * 14;
+          gasColor = "rgba(148,163,184,0.36)";
+          desc = "Exhaust valve opens. Piston moves BDC to TDC, sweeping burnt exhaust gases out at near-atmospheric pressure.";
+          pvX = 318 - t * 226;
+          pvY = 194;
+        }
+
+        document.getElementById("chamberGas").setAttribute("fill", gasColor);
+        document.getElementById("intakeValve").setAttribute("transform", `translate(0, ${ivLift.toFixed(1)})`);
+        document.getElementById("exhaustValve").setAttribute("transform", `translate(0, ${evLift.toFixed(1)})`);
+
+        const fireOn = crankDeg >= 348 && crankDeg <= 395;
+        document.getElementById("sparkFlash").setAttribute("opacity", isSI && fireOn ? "1" : "0");
+        document.getElementById("dieselSpray").setAttribute("opacity", !isSI && fireOn ? "1" : "0");
+
+        document.getElementById("pvGlowDot").setAttribute("cx", pvX.toFixed(1));
+        document.getElementById("pvGlowDot").setAttribute("cy", pvY.toFixed(1));
+
+        document.getElementById("rAngle").textContent = Math.round(crankDeg) + "\u00B0 / 720\u00B0";
+        document.getElementById("rStroke").textContent = strokeName;
+        document.getElementById("rDir").textContent = dirTxt;
+        document.getElementById("rValves").textContent = valveTxt;
+        document.getElementById("rStrokeTitle").textContent = strokeName + " Stroke";
+        document.getElementById("rStrokeDesc").textContent = desc;
+
+        const sIdx = Math.floor(crankDeg / 180);
+        document.querySelectorAll("#strokeJumps .pill-btn").forEach((b, i) => b.classList.toggle("active", i === sIdx));
+      }
+
+      document.getElementById("engTypeToggle").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (!b) return;
+        engType = b.dataset.etype;
+        document.querySelectorAll("#engTypeToggle .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        updatePVBackground();
+        renderEngineFrame();
+      });
+
+      document.getElementById("simPlayBtn").addEventListener("click", () => {
+        playing = !playing;
+        document.getElementById("simPlayBtn").textContent = playing ? "Pause" : "Play";
+      });
+
+      document.getElementById("simRpmSlider").addEventListener("input", (e) => {
+        document.getElementById("simRpmOut").textContent = e.target.value + "x";
+      });
+
+      document.getElementById("strokeJumps").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (!b) return;
+        crankDeg = Number(b.dataset.ang);
+        renderEngineFrame();
+      });
+
+      updatePVBackground();
+
+      /* ----------------------------------------------------------------------
+         3. TAB 2: 7-WAY CLASSIFICATION & COMPONENT INSPECTOR
+         ---------------------------------------------------------------------- */
+      const CLS_DATA = [
+        { t: "1. Number of Strokes per Cycle", d: "<strong>Four-Stroke (4S):</strong> Cycle completes in 4 piston strokes (2 crankshaft revolutions = 720&deg;).<br><strong>Two-Stroke (2S):</strong> Cycle completes in 2 piston strokes (1 crankshaft revolution = 360&deg;)." },
+        { t: "2. Nature of Thermodynamic Cycle", d: "<strong>Otto Cycle:</strong> Constant-volume heat addition (Petrol/SI engines).<br><strong>Diesel Cycle:</strong> Constant-pressure heat addition (Heavy CI engines).<br><strong>Dual Cycle:</strong> Heat added partly at constant volume and partly at constant pressure." },
+        { t: "3. Ignition Systems", d: "<strong>Spark Ignition (SI):</strong> Spark plug initiates combustion at end of compression.<br><strong>Compression Ignition (CI):</strong> High compression heats air above self-ignition temp; fuel auto-ignites on injection." },
+        { t: "4. Fuel Used", d: "<strong>Petrol (Gasoline)</strong>, <strong>Diesel</strong>, <strong>Gas Engines (CNG / LPG)</strong>, and <strong>Bi-Fuel Engines</strong> (operating on both gaseous and liquid fuels)." },
+        { t: "5. Arrangement of Cylinders", d: "Multi-cylinder layouts: <strong>In-line</strong> (single linear bank, common in 4/6-cyl cars), <strong>V-Type</strong> (two inclined banks, e.g., V8), <strong>Radial</strong>, <strong>Opposed Cylinder</strong>, <strong>H-Type</strong>, and <strong>Delta Type</strong>." },
+        { t: "6. Cooling Systems", d: "<strong>Air Cooling:</strong> Fins on cylinder surface radiate heat (motorbikes, small engines).<br><strong>Water Cooling:</strong> Coolant jackets, water pump &amp; radiator (cars, buses, trucks)." },
+        { t: "7. Fuel Supply Systems", d: "<strong>Carburetor Engine</strong> (mechanical air-fuel mixing), <strong>MPFI</strong> (Multi-Point Fuel Injection for petrol), and <strong>CRDI</strong> (Common Rail Direct Injection for modern diesel)." }
+      ];
+
+      function showCls(i) {
+        document.querySelectorAll("#clsPills .pill-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.c) === i));
+        document.getElementById("clsDetail").innerHTML = `<h4 style="color:var(--green); margin-bottom:6px;">${CLS_DATA[i].t}</h4><p style="font-size:0.88rem; color:#CBD5E1;">${CLS_DATA[i].d}</p>`;
+      }
+      document.getElementById("clsPills").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (b) showCls(Number(b.dataset.c));
+      });
+      showCls(0);
+
+      const ANAT_DATA = [
+        { name: "Cylinder", sub: "Heart of the engine", desc: "Hollow cast cylindrical structure with high thermal conductivity where combustion occurs and the piston reciprocates." },
+        { name: "Cylinder Head", sub: "Top sealed cover", desc: "Covers one end of the cylinder and houses intake/exhaust valves, ports, and the spark plug (SI) or fuel injector (CI)." },
+        { name: "Piston & Rings", sub: "Compression + Oil rings", desc: "Gas-tight cylindrical component transferring combustion force to the connecting rod via gudgeon pin. Upper compression rings seal gas; lower oil rings scrape surplus lubricant." },
+        { name: "Connecting Rod", sub: "Small end & Big end", desc: "Converts reciprocating motion of the piston (small end at gudgeon pin) into rotary motion of the crankshaft (big end at crank pin)." },
+        { name: "Crankshaft", sub: "Main rotating shaft", desc: "Principal rotating shaft of the engine with crank pins and bearings that controls piston sequence and delivers output torque." },
+        { name: "Valves & Camshaft", sub: "Poppet valve train", desc: "Mushroom-shaped poppet valves regulated by cams, tappets, pushrods, rocker arms, and springs to control charge intake and exhaust." },
+        { name: "Crankcase", sub: "Lubricating oil sump", desc: "Bottom housing fastened to the cylinder block that encloses the crankshaft and serves as the lubricating oil sump." },
+        { name: "Flywheel", sub: "Speed stabilizer", desc: "Heavy wheel mounted on the crankshaft that absorbs excess energy during the power stroke and releases it during non-power strokes to minimize speed fluctuations." }
+      ];
+
+      const anatGrid = document.getElementById("anatGrid");
+      anatGrid.innerHTML = ANAT_DATA.map((a, i) =>
+        `<button class="anat-card${i === 0 ? " active" : ""}" data-a="${i}"><h4>${a.name}</h4><span>${a.sub}</span></button>`
+      ).join("");
+
+      function showAnat(i) {
+        document.querySelectorAll(".anat-card").forEach((c) => c.classList.toggle("active", Number(c.dataset.a) === i));
+        document.getElementById("anatDetail").innerHTML = `<strong style="color:var(--amber-lt); font-size:0.98rem;">${ANAT_DATA[i].name}</strong><p style="font-size:0.86rem; color:#CBD5E1; margin-top:4px;">${ANAT_DATA[i].desc}</p>`;
+      }
+      anatGrid.addEventListener("click", (e) => {
+        const c = e.target.closest(".anat-card");
+        if (c) showAnat(Number(c.dataset.a));
+      });
+      showAnat(0);
+
+      /* ----------------------------------------------------------------------
+         4. TAB 3: NOMENCLATURE CALCULATOR
+         ---------------------------------------------------------------------- */
+      function updateNom() {
+        const d = Number(document.getElementById("iBore").value);
+        const L = Number(document.getElementById("iStroke").value);
+        const Vc = Number(document.getElementById("iVc").value);
+
+        const A = (Math.PI / 4) * d * d;
+        const Vs = A * L;
+        const Vt = Vs + Vc;
+        const r = Vt / Vc;
+
+        document.getElementById("oBore").textContent = d.toFixed(1) + " cm";
+        document.getElementById("oStroke").textContent = L.toFixed(1) + " cm";
+        document.getElementById("oVc").textContent = Vc + " cc";
+        document.getElementById("nomBoreTxt").textContent = "Bore d = " + d.toFixed(1) + " cm";
+        document.getElementById("nomStrokeTxt").textContent = "L = " + L.toFixed(1) + " cm";
+
+        document.getElementById("rArea").textContent = A.toFixed(2) + " cm\u00B2";
+        document.getElementById("rVs").textContent = Vs.toFixed(1) + " cc";
+        document.getElementById("rVt").textContent = Vt.toFixed(1) + " cc";
+        document.getElementById("rCR").textContent = r.toFixed(2) + " : 1";
+
+        const badge = document.getElementById("crRangeBadge");
+        if (r >= 6 && r <= 10.5) {
+          badge.className = "badge badge-green";
+          badge.textContent = "Typical SI Petrol Engine Range (6 to 10)";
+        } else if (r >= 15.5 && r <= 22) {
+          badge.className = "badge badge-amber";
+          badge.textContent = "Typical CI Diesel Engine Range (16 to 20)";
+        } else if (r < 6) {
+          badge.className = "badge badge-blue";
+          badge.textContent = "Low Compression Ratio (< 6)";
+        } else {
+          badge.className = "badge badge-blue";
+          badge.textContent = "Intermediate / High Compression Ratio";
+        }
+
+        // Dynamic SVG proportions
+        const vcH = Math.max(18, Math.min(58, (Vc / Vt) * 145));
+        const vsH = 145 - vcH;
+        document.getElementById("nomVcRect").setAttribute("height", vcH.toFixed(1));
+        document.getElementById("nomVsRect").setAttribute("y", (37 + vcH).toFixed(1));
+        document.getElementById("nomVsRect").setAttribute("height", vsH.toFixed(1));
+        document.getElementById("nomTdcLine").setAttribute("y1", (37 + vcH).toFixed(1));
+        document.getElementById("nomTdcLine").setAttribute("y2", (37 + vcH).toFixed(1));
+        document.getElementById("nomTdcTxt").setAttribute("y", (41 + vcH).toFixed(1));
+      }
+      ["iBore", "iStroke", "iVc"].forEach((id) => document.getElementById(id).addEventListener("input", updateNom));
+      updateNom();
+
+      /* ----------------------------------------------------------------------
+         5. TAB 4: ROPE BRAKE DYNAMOMETER & NUMERICALS
+         ---------------------------------------------------------------------- */
+      function updatePerf() {
+        const Db = Number(document.getElementById("pDb").value) || 0;
+        const dr = Number(document.getElementById("pDr").value) || 0;
+        const W = Number(document.getElementById("pW").value) || 0;
+        const S = Number(document.getElementById("pS").value) || 0;
+        const N = Number(document.getElementById("pN").value) || 0;
+        const IP = Number(document.getElementById("pIP").value) || 0.001;
+        const mfHr = Number(document.getElementById("pMf").value) || 0.001;
+        const CV = Number(document.getElementById("pCV").value) || 1;
+
+        const T = Math.max(0, (W - S) * 9.81 * ((Db + dr) / 2));
+        const BP = (2 * Math.PI * N * T) / 60000;
+        const FP = Math.max(0, IP - BP);
+        const etaM = (BP / IP) * 100;
+        const mfSec = mfHr / 3600;
+        const heatIn = mfSec * CV;
+        const etaI = (IP / heatIn) * 100;
+        const etaB = (BP / heatIn) * 100;
+        const isfc = mfHr / IP;
+        const bsfc = BP > 0.001 ? mfHr / BP : 0;
+
+        document.getElementById("oT").textContent = T.toFixed(2);
+        document.getElementById("oBP").textContent = BP.toFixed(3);
+        document.getElementById("oFP").textContent = FP.toFixed(3);
+        document.getElementById("oEtaM").textContent = etaM.toFixed(2) + "%";
+        document.getElementById("oEtaI").textContent = etaI.toFixed(2) + "%";
+        document.getElementById("oEtaB").textContent = etaB.toFixed(2) + "%";
+        document.getElementById("oISFC").textContent = isfc.toFixed(4);
+        document.getElementById("oBSFC").textContent = bsfc.toFixed(4);
+      }
+      ["pDb", "pDr", "pW", "pS", "pN", "pIP", "pMf", "pCV"].forEach((id) => document.getElementById(id).addEventListener("input", updatePerf));
+      updatePerf();
+
+      document.querySelectorAll(".step-head").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById(btn.dataset.acc).classList.toggle("open");
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         6. TAB 5: 6-QUESTION CLASSROOM QUIZ
+         ---------------------------------------------------------------------- */
+      const QUIZ = [
+        {
+          q: "1. In a four-stroke IC engine, one complete thermodynamic cycle requires how many degrees of crankshaft rotation?",
+          opts: ["180\u00B0 (half revolution)", "360\u00B0 (one revolution)", "720\u00B0 (two revolutions)", "540\u00B0 (1.5 revolutions)"],
+          ans: 2,
+          exp: "Each of the 4 strokes takes 180\u00B0 of crank rotation, totaling 4 \u00D7 180\u00B0 = 720\u00B0 (2 revolutions)."
+        },
+        {
+          q: "2. What is the typical compression ratio range for a 4-Stroke Diesel (CI) engine?",
+          opts: ["2 to 4", "6 to 10", "16 to 20", "30 to 40"],
+          ans: 2,
+          exp: "SI Petrol engines operate at 6 to 10, while CI Diesel engines require 16 to 20 for air self-ignition."
+        },
+        {
+          q: "3. What is the primary function of the Flywheel mounted on the crankshaft?",
+          opts: ["Inject fuel at high pressure", "Absorb energy during power stroke & release it during non-power strokes", "Open and close poppet valves", "Cool the cylinder walls"],
+          ans: 1,
+          exp: "The flywheel minimizes cyclic speed fluctuations by storing energy in the power stroke and releasing it during suction, compression, and exhaust."
+        },
+        {
+          q: "4. In an ideal Otto cycle (Petrol) vs. Diesel cycle, heat addition (process 2\u21923) occurs at:",
+          opts: ["Constant Volume (Otto) vs. Constant Pressure (Diesel)", "Constant Pressure (Otto) vs. Constant Volume (Diesel)", "Constant Temperature for both", "Constant Entropy for both"],
+          ans: 0,
+          exp: "Ideal SI engines follow the Otto cycle (constant-volume heat addition), whereas CI engines follow the Diesel cycle (constant-pressure heat addition)."
+        },
+        {
+          q: "5. In a Rope Brake Dynamometer with drum diameter D and rope diameter d, the effective radius at which the net brake load (W - S) acts is:",
+          opts: ["D / 2", "(D + d) / 2", "(D - d) / 2", "D + d"],
+          ans: 1,
+          exp: "The center of the rope acts at an effective radius of R_eff = (D + d) / 2."
+        },
+        {
+          q: "6. Mechanical efficiency (\u03B7_mech) of an IC engine is defined as:",
+          opts: ["IP / BP", "FP / IP", "BP / IP", "BP / (m_f \u00D7 CV)"],
+          ans: 2,
+          exp: "Mechanical efficiency is the ratio of Brake Power (at crankshaft) to Indicated Power (developed inside cylinder): \u03B7_mech = BP / IP."
+        }
+      ];
+
+      let qScore = 0, qDone = 0;
+      const quizBox = document.getElementById("quizBox");
+
+      function renderQuiz() {
+        qScore = 0; qDone = 0;
+        document.getElementById("quizScore").textContent = "Score: 0 / 6";
+        document.getElementById("quizProg").style.width = "0%";
+        quizBox.innerHTML = QUIZ.map((item, qi) =>
+          `<div class="quiz-q"><div style="font-weight:700; color:#FFF;">${item.q}</div>` +
+          `<div class="quiz-opts">${item.opts.map((o, oi) => `<button class="q-opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join("")}</div>` +
+          `<div class="q-fb" id="qfb-${qi}"></div></div>`
+        ).join("");
+      }
+
+      quizBox.addEventListener("click", (e) => {
+        const b = e.target.closest(".q-opt");
+        if (!b || b.disabled) return;
+        const qi = Number(b.dataset.q), oi = Number(b.dataset.o);
+        const item = QUIZ[qi];
+        const all = b.closest(".quiz-q").querySelectorAll(".q-opt");
+        const fb = document.getElementById("qfb-" + qi);
+        all.forEach((el) => (el.disabled = true));
+        qDone++;
+        document.getElementById("quizProg").style.width = Math.round((qDone / QUIZ.length) * 100) + "%";
+
+        if (oi === item.ans) {
+          b.classList.add("ok");
+          qScore++;
+          document.getElementById("quizScore").textContent = `Score: ${qScore} / ${QUIZ.length}`;
+          fb.className = "q-fb show ok";
+          fb.textContent = "Correct! " + item.exp;
+        } else {
+          b.classList.add("no");
+          all[item.ans].classList.add("ok");
+          fb.className = "q-fb show no";
+          fb.textContent = "Not quite. " + item.exp;
+        }
+      });
+
+      document.getElementById("quizResetBtn").addEventListener("click", renderQuiz);
+      renderQuiz();
+
+      /* ----------------------------------------------------------------------
+         7. ANIMATION LOOP
+         ---------------------------------------------------------------------- */
+      function loop() {
+        if (activeTab === 0 && playing) {
+          const speed = Number(document.getElementById("simRpmSlider").value);
+          crankDeg = (crankDeg + speed * 0.75) % 720;
+          renderEngineFrame();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        renderEngineFrame();
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
