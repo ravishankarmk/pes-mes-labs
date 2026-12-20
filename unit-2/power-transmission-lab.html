@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 2 Lab 3: Power Transmission — Belt Drives &amp; Gear Trains (UE25ME141A/B — PES University)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET (Zero External JS Dependencies)
+       ========================================================================== */
+    :root {
+      --bg-deep: #0B1324;
+      --bg-card: #13203B;
+      --bg-glass: rgba(19, 32, 59, 0.84);
+      --bg-panel: rgba(10, 18, 34, 0.80);
+      --blue: #2563EB;
+      --blue-lt: #38BDF8;
+      --orange: #F97316;
+      --orange-lt: #FDBA74;
+      --green: #10B981;
+      --green-lt: #4ADE80;
+      --red: #F87171;
+      --purple: #C084FC;
+      --white: #F8FAFC;
+      --text: #E2E8F0;
+      --muted: #94A3B8;
+      --border: rgba(255, 255, 255, 0.11);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.65);
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: var(--font-sans);
+      background: var(--bg-deep);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. APP SHELL & BLUEPRINT GRID
+       ========================================================================== */
+    .lab-app {
+      position: relative;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(37, 99, 235, 0.22) 0%, transparent 44%),
+        radial-gradient(circle at 88% 82%, rgba(249, 115, 22, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 50% 45%, rgba(16, 185, 129, 0.08) 0%, transparent 50%),
+        linear-gradient(180deg, #0B1324 0%, #070D19 100%);
+      padding-bottom: 56px;
+    }
+
+    .lab-grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* ==========================================================================
+       3. STICKY HEADER & 5-TAB NAVIGATION
+       ========================================================================== */
+    .lab-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 19, 36, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .lab-header-inner { max-width: 1280px; margin: 0 auto; }
+
+    .lab-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lab-brand { display: flex; align-items: center; gap: 12px; }
+
+    .lab-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--blue), #1D4ED8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
+      flex-shrink: 0;
+    }
+
+    .lab-pills-top { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 3px; }
+    .lab-course-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--blue-lt);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .lab-page-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--orange-lt);
+      background: rgba(249, 115, 22, 0.16);
+      border: 1px solid rgba(253, 186, 116, 0.35);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .lab-title {
+      font-family: var(--font-display);
+      font-size: clamp(0.98rem, 1.8vw, 1.24rem);
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.2;
+    }
+
+    .lab-faculty { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      color: var(--green-lt);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .lab-tabs-wrap {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .lab-tabs-wrap::-webkit-scrollbar { display: none; }
+
+    .lab-tabs { display: flex; gap: 8px; min-width: max-content; }
+
+    .lab-tab {
+      background: rgba(255, 255, 255, 0.06);
+      color: #CBD5E1;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+      white-space: nowrap;
+    }
+    .lab-tab:hover { background: rgba(255, 255, 255, 0.14); color: var(--white); }
+    .lab-tab.active {
+      background: linear-gradient(135deg, var(--blue), var(--orange));
+      color: var(--white);
+      border-color: rgba(253, 186, 116, 0.45);
+      box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.55);
+    }
+
+    /* ==========================================================================
+       4. WORKSPACE, CARDS, BADGES & CONTROLS
+       ========================================================================== */
+    .lab-main {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 22px auto 0;
+      padding: 0 20px;
+    }
+
+    .lab-panel { display: none; animation: fadeSlide 0.32s var(--ease); }
+    .lab-panel.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .card-dark {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-blue { background: rgba(56, 189, 248, 0.16); color: var(--blue-lt); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-orange { background: rgba(249, 115, 22, 0.18); color: var(--orange-lt); border: 1px solid rgba(253, 186, 116, 0.35); }
+    .badge-green { background: rgba(16, 185, 129, 0.16); color: var(--green-lt); border: 1px solid rgba(74, 222, 128, 0.35); }
+    .badge-red { background: rgba(248, 113, 113, 0.18); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.38); }
+
+    h2.sec-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.28rem, 2.2vw, 1.72rem);
+      color: var(--white);
+      margin: 8px 0 8px;
+      line-height: 1.2;
+    }
+
+    .muted { color: var(--muted); font-size: 0.91rem; }
+
+    .split-2 { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 20px; align-items: start; }
+    .split-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+
+    .canvas-box {
+      width: 100%;
+      background: linear-gradient(180deg, #070E1C 0%, #0D182E 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .canvas-box canvas { display: block; width: 100%; height: 100%; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+    .btn-blue { background: linear-gradient(135deg, var(--blue), #1D4ED8); border-color: rgba(56, 189, 248, 0.45); }
+    .btn-orange { background: linear-gradient(135deg, var(--orange), #C2410C); border-color: rgba(253, 186, 116, 0.45); }
+    .btn-green { background: linear-gradient(135deg, var(--green), #059669); border-color: rgba(74, 222, 128, 0.45); }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+    .pill-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .pill-btn:hover { border-color: var(--blue-lt); }
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.34), rgba(249, 115, 22, 0.28));
+      border-color: var(--orange);
+      color: var(--white);
+      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.2);
+    }
+
+    .slider-group { margin-bottom: 10px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.81rem; font-weight: 700; margin-bottom: 3px; }
+    .slider-val { font-family: var(--font-mono); color: var(--orange-lt); }
+    input[type="range"].range { width: 100%; accent-color: var(--orange); cursor: pointer; height: 5px; }
+
+    .readout-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
+    .readout-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+    .readout-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
+    .readout {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .readout-lbl { font-size: 0.67rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .readout-num { font-family: var(--font-mono); font-size: 1.08rem; font-weight: 800; color: var(--white); margin-top: 2px; }
+
+    .callout-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 3.5px solid var(--blue-lt);
+      font-size: 0.84rem;
+      color: #E0F2FE;
+      margin-top: 12px;
+    }
+
+    /* Reference Cards Grid */
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .ref-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .ref-card h4 { color: var(--white); font-size: 0.95rem; margin: 6px 0 6px; }
+    .ref-card p, .ref-card li { font-size: 0.82rem; color: var(--muted); }
+    .ref-card ul { padding-left: 16px; margin-top: 4px; }
+
+    /* ==========================================================================
+       5. TAB 2: GEAR CLASSIFICATION CARDS
+       ========================================================================== */
+    .gear-type-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .gt-card {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 13px;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+      text-align: left;
+      color: var(--text);
+    }
+    .gt-card:hover { border-color: var(--blue-lt); transform: translateY(-2px); }
+    .gt-card.active {
+      border-color: var(--green-lt);
+      background: rgba(16, 185, 129, 0.14);
+      box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.2);
+    }
+    .gt-card h4 { color: var(--white); font-size: 0.9rem; margin: 5px 0 3px; }
+    .gt-card span { font-size: 0.75rem; color: var(--muted); display: block; }
+
+    /* ==========================================================================
+       6. TAB 4: SOLVED NUMERICALS
+       ========================================================================== */
+    .num-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .num-field label { display: block; font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .num-field input {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(7, 14, 28, 0.9); color: var(--white); font-family: var(--font-mono);
+      font-size: 0.86rem; font-weight: 700; outline: none;
+    }
+    .num-field input:focus { border-color: var(--blue-lt); }
+
+    .step-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .step-item {
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 3.5px solid var(--green-lt);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 0.86rem;
+      animation: fadeSlide 0.25s var(--ease);
+    }
+    .step-item code {
+      display: block;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      color: var(--orange-lt);
+      font-size: 0.83rem;
+    }
+
+    /* ==========================================================================
+       7. TAB 5: MASTERY QUIZ (8 QS)
+       ========================================================================== */
+    .quiz-prog-bg { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.09); border-radius: 999px; overflow: hidden; margin: 12px 0 18px; }
+    .quiz-prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue-lt), var(--green-lt)); transition: width 0.35s var(--ease); }
+    .quiz-q { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 14px; }
+    .quiz-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+    .q-opt {
+      text-align: left; background: rgba(255, 255, 255, 0.06); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 10px 13px; color: var(--text); font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .q-opt:hover:not(:disabled) { border-color: var(--blue-lt); background: rgba(56, 189, 248, 0.14); }
+    .q-opt.ok { background: rgba(16, 185, 129, 0.22); border-color: var(--green-lt); color: #FFF; }
+    .q-opt.no { background: rgba(248, 113, 113, 0.22); border-color: var(--red); color: #FFF; }
+    .q-fb { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 0.84rem; }
+    .q-fb.show { display: block; }
+    .q-fb.ok { background: rgba(16, 185, 129, 0.14); border-left: 3px solid var(--green-lt); color: #DCFCE7; }
+    .q-fb.no { background: rgba(248, 113, 113, 0.14); border-left: 3px solid var(--red); color: #FEE2E2; }
+
+    @media (max-width: 920px) {
+      .split-2, .split-eq { grid-template-columns: 1fr; }
+      .readout-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .lab-header { padding: 10px 12px; }
+      .lab-main { padding: 0 12px; }
+      .card { padding: 15px; }
+      .readout-3, .readout-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="lab-app">
+    <div class="lab-grid-bg" aria-hidden="true"></div>
+
+    <!-- ====================================================================
+         STICKY HEADER & 5-TAB BAR
+         ==================================================================== -->
+    <header class="lab-header">
+      <div class="lab-header-inner">
+        <div class="lab-top-row">
+          <div class="lab-brand">
+            <div class="lab-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="lab-pills-top">
+                <span class="lab-course-pill">PES University • UE25ME141A/B</span>
+                <span class="lab-page-pill">Unit 2 Lab 3 • Power Transmission</span>
+              </div>
+              <div class="lab-title">Unit 2 Lab 3: Power Transmission — Belt Drives &amp; Gear Trains</div>
+              <div class="lab-faculty">Prof. Ravishankar M K • Department of Mechanical Engineering</div>
+            </div>
+          </div>
+
+          <span class="live-badge" id="topQuizBadge">Quiz: 0 / 8</span>
+        </div>
+
+        <nav class="lab-tabs-wrap" aria-label="Lab Modules">
+          <div class="lab-tabs" id="mainTabs">
+            <button class="lab-tab active" data-tab="0">1. Belt Drive Simulator</button>
+            <button class="lab-tab" data-tab="1">2. Gear Classification &amp; Pitch</button>
+            <button class="lab-tab" data-tab="2">3. Gear Train Animator</button>
+            <button class="lab-tab" data-tab="3">4. Solved Numericals (6)</button>
+            <button class="lab-tab" data-tab="4">5. Mastery Quiz (8 Qs)</button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="lab-main">
+
+      <!-- ==================================================================
+           TAB 1: BELT DRIVE SIMULATOR
+           ================================================================== -->
+      <section class="lab-panel active" id="tab-0">
+        <div class="card">
+          <span class="badge badge-orange">Flexible Power Transmission • Open vs. Crossed &amp; Flat vs. V-Belt</span>
+          <h2 class="sec-title">Interactive Belt Drive Simulator &amp; Power Calculator</h2>
+
+          <div class="split-2" style="margin-top:14px;">
+            <!-- Left: Live Canvas + Readouts -->
+            <div>
+              <div class="canvas-box" id="beltWrap" style="height:320px;">
+                <canvas id="beltCanvas"></canvas>
+              </div>
+
+              <div class="readout-4">
+                <div class="readout"><div class="readout-lbl">Velocity Ratio (N<sub>2</sub>/N<sub>1</sub>)</div><div class="readout-num" id="bVR" style="color:var(--blue-lt);">1.500</div></div>
+                <div class="readout"><div class="readout-lbl">Driven Speed N<sub>2</sub></div><div class="readout-num" id="bN2" style="color:var(--green-lt);">300 rpm</div></div>
+                <div class="readout"><div class="readout-lbl">Belt Velocity v</div><div class="readout-num" id="bVel">6.28 m/s</div></div>
+                <div class="readout"><div class="readout-lbl">Belt Length L</div><div class="readout-num" id="bLen">5575 mm</div></div>
+                <div class="readout"><div class="readout-lbl">Contact Angle &theta;</div><div class="readout-num" id="bTheta" style="color:var(--orange-lt);">174.3&deg; (3.04 rad)</div></div>
+                <div class="readout"><div class="readout-lbl">Tension Ratio T<sub>1</sub>/T<sub>2</sub></div><div class="readout-num" id="bTR">2.14</div></div>
+                <div class="readout"><div class="readout-lbl">Slack Tension T<sub>2</sub></div><div class="readout-num" id="bT2">420.6 N</div></div>
+                <div class="readout"><div class="readout-lbl">Power Transmitted P</div><div class="readout-num" id="bPow" style="color:var(--green-lt);">3.01 kW</div></div>
+              </div>
+            </div>
+
+            <!-- Right: Toggles & Sliders -->
+            <div class="card-dark">
+              <div class="pill-row" id="beltConfigBtns" style="margin-top:0; margin-bottom:8px;">
+                <button class="pill-btn active" data-cfg="open">Open Belt (Same Dir)</button>
+                <button class="pill-btn" data-cfg="crossed">Crossed Belt (Opp Dir)</button>
+              </div>
+              <div class="pill-row" id="beltProfileBtns" style="margin-top:0;">
+                <button class="pill-btn active" data-prof="flat">Flat Belt (e<sup>&mu;&theta;</sup>)</button>
+                <button class="pill-btn" data-prof="v">V-Belt (e<sup>&mu;&theta;/sin&alpha;</sup>)</button>
+              </div>
+
+              <div class="slider-group" id="grpAlpha" style="display:none;">
+                <div class="slider-head"><span>V-Groove Semi-Angle (&alpha;)</span><span class="slider-val" id="oAlpha">20&deg;</span></div>
+                <input type="range" class="range" id="iAlpha" min="15" max="25" step="1" value="20" />
+              </div>
+
+              <div class="slider-group"><div class="slider-head"><span>Driver Dia d<sub>1</sub></span><span class="slider-val" id="oD1">600 mm</span></div><input type="range" class="range" id="iD1" min="100" max="800" step="20" value="600" /></div>
+              <div class="slider-group"><div class="slider-head"><span>Driven Dia d<sub>2</sub></span><span class="slider-val" id="oD2">400 mm</span></div><input type="range" class="range" id="iD2" min="100" max="800" step="20" value="400" /></div>
+              <div class="slider-group"><div class="slider-head"><span>Centre Distance x</span><span class="slider-val" id="oX">2000 mm</span></div><input type="range" class="range" id="iX" min="1000" max="4000" step="100" value="2000" /></div>
+              <div class="slider-group"><div class="slider-head"><span>Driver Speed N<sub>1</sub></span><span class="slider-val" id="oN1">200 rpm</span></div><input type="range" class="range" id="iN1" min="60" max="1200" step="20" value="200" /></div>
+              <div class="slider-group"><div class="slider-head"><span>Belt Thickness t / Slip s</span><span class="slider-val" id="oTS">0 mm | 0%</span></div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                  <input type="range" class="range" id="iT" min="0" max="10" step="1" value="0" />
+                  <input type="range" class="range" id="iS" min="0" max="8" step="0.5" value="0" />
+                </div>
+              </div>
+              <div class="slider-group"><div class="slider-head"><span>Friction &mu; / Max Tension T<sub>1</sub></span><span class="slider-val" id="oMuT1">0.25 | 900 N</span></div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                  <input type="range" class="range" id="iMu" min="0.15" max="0.45" step="0.01" value="0.25" />
+                  <input type="range" class="range" id="iT1" min="200" max="3500" step="50" value="900" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Reference Cards -->
+          <div class="ref-grid">
+            <div class="ref-card">
+              <span class="badge badge-blue">Belt Profiles</span>
+              <h4>Flat, V-Belt &amp; Round Belts</h4>
+              <ul>
+                <li><strong>Flat Belt:</strong> Rectangular section, crowned pulley, large centre distances.</li>
+                <li><strong>V-Belt:</strong> Trapezoidal wedge action (&mu;/sin&alpha;), negligible slip, higher power, shorter centres.</li>
+                <li><strong>Round Belt:</strong> Light duty (sewing machines, vacuum cleaners), 90&deg; twists.</li>
+              </ul>
+            </div>
+            <div class="ref-card">
+              <span class="badge badge-orange">Drive Types</span>
+              <h4>Flexible vs. Rigid Drives</h4>
+              <ul>
+                <li><strong>Flexible (Belt/Rope/Chain):</strong> Intermediate flexible link; rotary &rarr; translatory &rarr; rotary.</li>
+                <li><strong>Rigid (Gears):</strong> Direct positive tooth contact; constant velocity ratio, compact, high power.</li>
+              </ul>
+            </div>
+            <div class="ref-card">
+              <span class="badge badge-green">Belt Pros &amp; Cons</span>
+              <h4>Advantages &amp; Limitations</h4>
+              <ul>
+                <li><strong>Pros:</strong> Smooth/silent, absorbs shock, overload slip protection, low cost, long distance.</li>
+                <li><strong>Cons:</strong> Non-constant VR (slip), large space, heavy bearing loads, shorter life.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 2: GEAR CLASSIFICATION & PITCH CALCULATOR
+           ================================================================== -->
+      <section class="lab-panel" id="tab-1">
+        <!-- Interactive Gear Classification -->
+        <div class="card">
+          <span class="badge badge-blue">Shaft Axis Classification • Parallel, Intersecting, Skew &amp; Linear</span>
+          <h2 class="sec-title">Gear Classification Explorer</h2>
+          <p class="muted">Click any gear type to inspect its shaft orientation, tooth geometry, axial thrust status, and industrial applications:</p>
+
+          <div class="gear-type-grid" id="gearTypeGrid"></div>
+          <div class="callout-box" id="gearTypeDetail" style="margin-top:14px; border-left-color:var(--green-lt);"></div>
+        </div>
+
+        <!-- Live Meshing Spur Gear Pair & Pitch Calculator -->
+        <div class="card">
+          <span class="badge badge-orange">Live Involute Meshing Canvas • SI Module m = d / T</span>
+          <h2 class="sec-title">Gear Geometry &amp; Pitch Calculator</h2>
+
+          <div class="split-2" style="margin-top:14px;">
+            <div>
+              <div class="canvas-box" id="meshWrap" style="height:310px;">
+                <canvas id="meshCanvas"></canvas>
+              </div>
+              <div class="readout-3">
+                <div class="readout"><div class="readout-lbl">Pitch Dia d<sub>1</sub> = m&middot;T<sub>1</sub></div><div class="readout-num" id="gD1" style="color:var(--blue-lt);">80 mm</div></div>
+                <div class="readout"><div class="readout-lbl">Pitch Dia d<sub>2</sub> = m&middot;T<sub>2</sub></div><div class="readout-num" id="gD2" style="color:var(--orange-lt);">240 mm</div></div>
+                <div class="readout"><div class="readout-lbl">Circular Pitch p = &pi;&middot;m</div><div class="readout-num" id="gCp">12.57 mm</div></div>
+                <div class="readout"><div class="readout-lbl">Centre Dist C = m(T<sub>1</sub>+T<sub>2</sub>)/2</div><div class="readout-num" id="gC" style="color:var(--green-lt);">160 mm</div></div>
+                <div class="readout"><div class="readout-lbl">VR (T<sub>1</sub>/T<sub>2</sub>) &amp; Gear Ratio</div><div class="readout-num" id="gVR">0.333 | 3.00</div></div>
+                <div class="readout"><div class="readout-lbl">Output Speed N<sub>2</sub></div><div class="readout-num" id="gN2" style="color:var(--green-lt);">200 rpm</div></div>
+              </div>
+            </div>
+
+            <div class="card-dark">
+              <div class="slider-group"><div class="slider-head"><span>Module (m)</span><span class="slider-val" id="oGm">4 mm</span></div><input type="range" class="range" id="iGm" min="1" max="12" step="0.5" value="4" /></div>
+              <div class="slider-group"><div class="slider-head"><span>Pinion Teeth (T<sub>1</sub>)</span><span class="slider-val" id="oGT1">20</span></div><input type="range" class="range" id="iGT1" min="12" max="50" step="1" value="20" /></div>
+              <div class="slider-group"><div class="slider-head"><span>Gear Teeth (T<sub>2</sub>)</span><span class="slider-val" id="oGT2">60</span></div><input type="range" class="range" id="iGT2" min="20" max="140" step="2" value="60" /></div>
+              <div class="slider-group"><div class="slider-head"><span>Input Speed (N<sub>1</sub>)</span><span class="slider-val" id="oGN1">600 rpm</span></div><input type="range" class="range" id="iGN1" min="100" max="2000" step="50" value="600" /></div>
+
+              <div class="callout-box" style="margin-top:12px;">
+                <strong>Key Law of Gearing:</strong> Two mating gears must have the <strong>same module (m)</strong> and circular pitch (<em>p = &pi;m</em>). External meshing gears rotate in <strong>opposite</strong> directions.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 3: GEAR TRAIN ANIMATOR (SIMPLE, COMPOUND, PLANETARY)
+           ================================================================== -->
+      <section class="lab-panel" id="tab-2">
+        <div class="card">
+          <span class="badge badge-green">Live Multi-Gear Kinematics</span>
+          <h2 class="sec-title">Gear Train Animator (Simple, Compound &amp; Planetary)</h2>
+
+          <div class="pill-row" id="trainModeBtns">
+            <button class="pill-btn active" data-tm="simple">1. Simple Gear Train (Idlers)</button>
+            <button class="pill-btn" data-tm="compound">2. Compound Gear Train (4-Gear)</button>
+            <button class="pill-btn" data-tm="planetary">3. Planetary (Epicyclic) Train</button>
+          </div>
+
+          <div class="split-2">
+            <div>
+              <div class="canvas-box" id="trainWrap" style="height:340px;">
+                <canvas id="trainCanvas"></canvas>
+              </div>
+            </div>
+
+            <div class="card-dark">
+              <!-- Simple Controls -->
+              <div id="ctrlSimple">
+                <span class="badge badge-blue">Simple Gear Train</span>
+                <div class="pill-row" id="idlerCountBtns" style="margin:10px 0;">
+                  <button class="pill-btn" data-ic="0">0 Idlers</button>
+                  <button class="pill-btn active" data-ic="1">1 Idler</button>
+                  <button class="pill-btn" data-ic="2">2 Idlers</button>
+                </div>
+                <div class="slider-group"><div class="slider-head"><span>Driver Teeth (T<sub>1</sub>)</span><span class="slider-val" id="oST1">16</span></div><input type="range" class="range" id="iST1" min="12" max="40" value="16" /></div>
+                <div class="slider-group"><div class="slider-head"><span>Idler Teeth (T<sub>id</sub>)</span><span class="slider-val" id="oSTi">24</span></div><input type="range" class="range" id="iSTi" min="12" max="40" value="24" /></div>
+                <div class="slider-group"><div class="slider-head"><span>Driven Teeth (T<sub>out</sub>)</span><span class="slider-val" id="oSTo">32</span></div><input type="range" class="range" id="iSTo" min="12" max="48" value="32" /></div>
+                <div class="readout-2">
+                  <div class="readout"><div class="readout-lbl">Speed Ratio N<sub>1</sub>/N<sub>out</sub></div><div class="readout-num" id="rSimSR" style="color:var(--green-lt);">2.00</div></div>
+                  <div class="readout"><div class="readout-lbl">Output Direction</div><div class="readout-num" id="rSimDir" style="color:var(--orange-lt);">CW (Same)</div></div>
+                </div>
+                <div class="callout-box"><strong>Notice:</strong> Changing <em>T<sub>id</sub></em> or adding idlers does <strong>not</strong> change Speed Ratio (<em>T<sub>out</sub>/T<sub>1</sub></em>)—idlers only control rotation direction and span distance!</div>
+              </div>
+
+              <!-- Compound Controls -->
+              <div id="ctrlCompound" style="display:none;">
+                <span class="badge badge-orange">4-Gear Compound Train (B &amp; C on Same Shaft)</span>
+                <div class="slider-group" style="margin-top:10px;"><div class="slider-head"><span>Input Speed N<sub>A</sub> (CW)</span><span class="slider-val" id="oCNA">600 rpm</span></div><input type="range" class="range" id="iCNA" min="100" max="1200" step="50" value="600" /></div>
+                <div class="slider-group"><div class="slider-head"><span>T<sub>A</sub> (Driver) / T<sub>B</sub> (Driven)</span><span class="slider-val" id="oCTAB">20 / 40</span></div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <input type="range" class="range" id="iCTA" min="12" max="40" value="20" />
+                    <input type="range" class="range" id="iCTB" min="16" max="60" value="40" />
+                  </div>
+                </div>
+                <div class="slider-group"><div class="slider-head"><span>T<sub>C</sub> (Co-axial) / T<sub>D</sub> (Output)</span><span class="slider-val" id="oCTCD">20 / 60</span></div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <input type="range" class="range" id="iCTC" min="12" max="40" value="20" />
+                    <input type="range" class="range" id="iCTD" min="16" max="80" value="60" />
+                  </div>
+                </div>
+                <div class="readout-2">
+                  <div class="readout"><div class="readout-lbl">Output Speed N<sub>D</sub></div><div class="readout-num" id="rCmpND" style="color:var(--green-lt);">100.0 rpm</div></div>
+                  <div class="readout"><div class="readout-lbl">Direction of D</div><div class="readout-num" style="color:var(--orange-lt);">CW</div></div>
+                </div>
+                <div class="callout-box"><strong>Formula:</strong> N<sub>D</sub> = N<sub>A</sub> &times; (T<sub>A</sub> &times; T<sub>C</sub>) / (T<sub>B</sub> &times; T<sub>D</sub>). Since B &amp; C share a shaft, N<sub>B</sub> = N<sub>C</sub> (CCW) &rArr; D rotates CW.</div>
+              </div>
+
+              <!-- Planetary Info -->
+              <div id="ctrlPlanetary" style="display:none;">
+                <span class="badge badge-green">Epicyclic / Planetary Gear Train</span>
+                <div class="slider-group" style="margin-top:12px;"><div class="slider-head"><span>Sun Gear Input Speed</span><span class="slider-val" id="oPSpd">4x</span></div><input type="range" class="range" id="iPSpd" min="1" max="10" value="4" /></div>
+                <div class="callout-box" style="margin-top:12px;">
+                  <strong>How It Works:</strong> Three <strong>Planet Gears</strong> orbit around the central <strong>Sun Gear</strong> via a rotating <strong>Carrier Arm</strong> inside a stationary outer <strong>Ring Gear</strong>.<br><br>
+                  <strong>Why Engineers Love It:</strong> Delivers <strong>very high torque</strong>, <strong>compact coaxial packaging</strong>, and <strong>variable speed ratios</strong> (used in automatic transmissions &amp; Series-Parallel HEVs).
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 4: SOLVED NUMERICALS (6 PESU PROBLEMS)
+           ================================================================== -->
+      <section class="lab-panel" id="tab-3">
+        <div class="card">
+          <span class="badge badge-blue">PESU Unit 2 Exam Problems • Step-by-Step + What-If Mode</span>
+          <h2 class="sec-title">Interactive Solved Numericals (All 6 Problems)</h2>
+
+          <div class="pill-row" id="numTabs">
+            <button class="pill-btn active" data-n="0">1. Belt VR, Thick &amp; Slip</button>
+            <button class="pill-btn" data-n="1">2. Crossed-to-Open Length</button>
+            <button class="pill-btn" data-n="2">3. Crossed Belt Power</button>
+            <button class="pill-btn" data-n="3">4. V-Belt Power</button>
+            <button class="pill-btn" data-n="4">5. Meshing Spur Gears</button>
+            <button class="pill-btn" data-n="5">6. 6-Gear Compound Train</button>
+          </div>
+
+          <div class="card-dark">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+              <span class="badge badge-orange" id="numTag">Problem 1</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-green" id="numNextStepBtn" style="padding:6px 12px; font-size:0.78rem;">Reveal Next Step</button>
+                <button class="btn btn-blue" id="numAllStepsBtn" style="padding:6px 12px; font-size:0.78rem;">Show All Steps</button>
+                <button class="btn" id="numResetBtn" style="padding:6px 12px; font-size:0.78rem;">Reset Values</button>
+              </div>
+            </div>
+
+            <p id="numStmt" style="font-size:0.92rem; color:#FFF; font-weight:600; margin-bottom:12px;"></p>
+            <div class="num-inputs" id="numInputs"></div>
+            <div class="step-list" id="numSteps"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 5: MASTERY QUIZ (8 QUESTIONS)
+           ================================================================== -->
+      <section class="lab-panel" id="tab-4">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <span class="badge badge-green">Unit 2 Lab 3 Assessment</span>
+              <h2 class="sec-title" style="margin-bottom:0;">Power Transmission Mastery Quiz (8 Questions)</h2>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="badge badge-blue" id="quizScore" style="font-size:0.86rem; padding:7px 14px;">Score: 0 / 8</span>
+              <button class="btn" id="quizResetBtn">Reset Quiz</button>
+            </div>
+          </div>
+          <div class="quiz-prog-bg"><div class="quiz-prog-fill" id="quizProg"></div></div>
+          <div id="quizBox"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. TAB NAVIGATION & RESPONSIVE CANVAS HELPER
+         ---------------------------------------------------------------------- */
+      let activeTab = 0;
+      function fitCanvas(canvas, wrapId) {
+        const wrap = document.getElementById(wrapId);
+        if (!wrap || wrap.clientWidth === 0) return false;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(wrap.clientWidth * dpr);
+        canvas.height = Math.round(wrap.clientHeight * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { w: wrap.clientWidth, h: wrap.clientHeight, ctx };
+      }
+
+      document.getElementById("mainTabs").addEventListener("click", (e) => {
+        const b = e.target.closest(".lab-tab");
+        if (!b) return;
+        activeTab = Number(b.dataset.tab);
+        document.querySelectorAll(".lab-tab").forEach((el) => el.classList.toggle("active", Number(el.dataset.tab) === activeTab));
+        document.querySelectorAll(".lab-panel").forEach((el) => el.classList.toggle("active", el.id === "tab-" + activeTab));
+      });
+
+      /* ----------------------------------------------------------------------
+         2. TAB 1: BELT DRIVE SIMULATOR
+         ---------------------------------------------------------------------- */
+      let beltCfg = "open";   // open | crossed
+      let beltProf = "flat";  // flat | v
+      let beltAng1 = 0, beltAng2 = 0, beltDash = 0;
+      const beltCanvas = document.getElementById("beltCanvas");
+
+      function calcBelt() {
+        const d1 = Number(document.getElementById("iD1").value);
+        const d2 = Number(document.getElementById("iD2").value);
+        const x = Number(document.getElementById("iX").value);
+        const N1 = Number(document.getElementById("iN1").value);
+        const t = Number(document.getElementById("iT").value);
+        const s = Number(document.getElementById("iS").value);
+        const mu = Number(document.getElementById("iMu").value);
+        const T1 = Number(document.getElementById("iT1").value);
+        const alphaDeg = Number(document.getElementById("iAlpha").value);
+
+        document.getElementById("oD1").textContent = d1 + " mm";
+        document.getElementById("oD2").textContent = d2 + " mm";
+        document.getElementById("oX").textContent = x + " mm";
+        document.getElementById("oN1").textContent = N1 + " rpm";
+        document.getElementById("oTS").textContent = `${t} mm | ${s}%`;
+        document.getElementById("oMuT1").textContent = `${mu.toFixed(2)} | ${T1} N`;
+        document.getElementById("oAlpha").textContent = alphaDeg + "\u00B0";
+
+        const VR = ((d1 + t) / (d2 + t)) * (1 - s / 100);
+        const N2 = N1 * VR;
+        const v = (Math.PI * (d1 / 1000) * N1) / 60;
+        const r1 = d1 / 2, r2 = d2 / 2;
+
+        let L, thetaRad;
+        if (beltCfg === "open") {
+          L = Math.PI * (r1 + r2) + 2 * x + Math.pow(r1 - r2, 2) / x;
+          const sinA = Math.min(0.95, Math.abs(r1 - r2) / x);
+          thetaRad = Math.PI - 2 * Math.asin(sinA);
+        } else {
+          L = Math.PI * (r1 + r2) + 2 * x + Math.pow(r1 + r2, 2) / x;
+          const sinA = Math.min(0.95, (r1 + r2) / x);
+          thetaRad = Math.PI + 2 * Math.asin(sinA);
+        }
+        const thetaDeg = (thetaRad * 180) / Math.PI;
+        const muEff = beltProf === "v" ? mu / Math.sin((alphaDeg * Math.PI) / 180) : mu;
+        const tr = Math.exp(muEff * thetaRad);
+        const T2 = T1 / tr;
+        const P_kW = ((T1 - T2) * v) / 1000;
+
+        document.getElementById("bVR").textContent = VR.toFixed(3);
+        document.getElementById("bN2").textContent = N2.toFixed(1) + " rpm";
+        document.getElementById("bVel").textContent = v.toFixed(2) + " m/s";
+        document.getElementById("bLen").textContent = L.toFixed(1) + " mm";
+        document.getElementById("bTheta").textContent = `${thetaDeg.toFixed(1)}\u00B0 (${thetaRad.toFixed(2)} rad)`;
+        document.getElementById("bTR").textContent = tr.toFixed(2);
+        document.getElementById("bT2").textContent = T2.toFixed(1) + " N";
+        document.getElementById("bPow").textContent = P_kW.toFixed(2) + " kW";
+
+        return { d1, d2, VR, thetaRad };
+      }
+
+      function drawBelt() {
+        const res = fitCanvas(beltCanvas, "beltWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        const b = calcBelt();
+        ctx.clearRect(0, 0, w, h);
+
+        const cy = h / 2 + 8;
+        const x1 = w * 0.25, x2 = w * 0.75;
+        const r1 = 30 + (b.d1 / 800) * 44;
+        const r2 = 30 + (b.d2 / 800) * 44;
+
+        // Shaded Angle of Contact on smaller pulley
+        const smX = r1 <= r2 ? x1 : x2;
+        const smR = Math.min(r1, r2);
+        ctx.fillStyle = "rgba(249, 115, 22, 0.2)";
+        ctx.beginPath();
+        ctx.moveTo(smX, cy);
+        const startA = smX === x1 ? (Math.PI - b.thetaRad / 2) : (-b.thetaRad / 2);
+        ctx.arc(smX, cy, smR + 14, startA, startA + b.thetaRad);
+        ctx.closePath();
+        ctx.fill();
+
+        // Draw Belt Strands
+        ctx.lineWidth = 6;
+        ctx.lineCap = "round";
+
+        if (beltCfg === "open") {
+          // Slack Side (Top, Blue with slight realistic sag)
+          ctx.strokeStyle = "#38BDF8";
+          ctx.beginPath();
+          ctx.moveTo(x1, cy - r1);
+          ctx.quadraticCurveTo((x1 + x2) / 2, cy - (r1 + r2) / 2 + 12, x2, cy - r2);
+          ctx.stroke();
+
+          // Tight Side (Bottom, Glowing Orange/Red)
+          ctx.strokeStyle = "#F97316";
+          ctx.shadowColor = "#F97316";
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.moveTo(x1, cy + r1);
+          ctx.lineTo(x2, cy + r2);
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          // Moving dashes along belt
+          ctx.strokeStyle = "#FFFFFF";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([8, 18]);
+          ctx.lineDashOffset = -beltDash;
+          ctx.beginPath(); ctx.moveTo(x1, cy - r1); ctx.quadraticCurveTo((x1 + x2) / 2, cy - (r1 + r2) / 2 + 12, x2, cy - r2); ctx.stroke();
+          ctx.lineDashOffset = beltDash;
+          ctx.beginPath(); ctx.moveTo(x1, cy + r1); ctx.lineTo(x2, cy + r2); ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = "#38BDF8"; ctx.font = "bold 11.5px 'Plus Jakarta Sans'"; ctx.textAlign = "center";
+          ctx.fillText("SLACK SIDE (T2) — Slight Sag on Top", (x1 + x2) / 2, cy - Math.max(r1, r2) - 10);
+          ctx.fillStyle = "#FDBA74";
+          ctx.fillText("TIGHT SIDE (T1) — Bottom", (x1 + x2) / 2, cy + Math.max(r1, r2) + 22);
+        } else {
+          // Crossed Belt: Tight & Slack cross in center
+          ctx.strokeStyle = "#38BDF8";
+          ctx.beginPath(); ctx.moveTo(x1, cy - r1); ctx.lineTo(x2, cy + r2); ctx.stroke();
+          ctx.strokeStyle = "#F97316";
+          ctx.shadowColor = "#F97316"; ctx.shadowBlur = 10;
+          ctx.beginPath(); ctx.moveTo(x1, cy + r1); ctx.lineTo(x2, cy - r2); ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 2; ctx.setLineDash([8, 18]);
+          ctx.lineDashOffset = -beltDash;
+          ctx.beginPath(); ctx.moveTo(x1, cy - r1); ctx.lineTo(x2, cy + r2); ctx.stroke();
+          ctx.lineDashOffset = beltDash;
+          ctx.beginPath(); ctx.moveTo(x1, cy + r1); ctx.lineTo(x2, cy - r2); ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = "#FDBA74"; ctx.font = "bold 11.5px 'Plus Jakarta Sans'"; ctx.textAlign = "center";
+          ctx.fillText("CROSSED BELT: Opposite Rotation • Higher Wrap Angle θ", (x1 + x2) / 2, 22);
+        }
+
+        // Draw Pulleys
+        drawPulley(ctx, x1, cy, r1, beltAng1, "DRIVER (1)", "#2563EB");
+        drawPulley(ctx, x2, cy, r2, beltAng2, "DRIVEN (2)", "#10B981");
+      }
+
+      function drawPulley(ctx, x, y, r, ang, lbl, col) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(ang);
+        ctx.fillStyle = "#13203B";
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "#94A3B8"; ctx.lineWidth = 3;
+        for (let i = 0; i < 4; i++) {
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(r - 4, 0); ctx.stroke();
+          ctx.rotate(Math.PI / 2);
+        }
+        ctx.fillStyle = "#FFF"; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = "#E2E8F0"; ctx.font = "bold 11px 'Space Grotesk'"; ctx.textAlign = "center";
+        ctx.fillText(lbl, x, y + r + 38);
+      }
+
+      document.getElementById("beltConfigBtns").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (!b) return;
+        beltCfg = b.dataset.cfg;
+        document.querySelectorAll("#beltConfigBtns .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        calcBelt();
+      });
+      document.getElementById("beltProfileBtns").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (!b) return;
+        beltProf = b.dataset.prof;
+        document.querySelectorAll("#beltProfileBtns .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        document.getElementById("grpAlpha").style.display = beltProf === "v" ? "block" : "none";
+        calcBelt();
+      });
+      ["iD1", "iD2", "iX", "iN1", "iT", "iS", "iMu", "iT1", "iAlpha"].forEach((id) => document.getElementById(id).addEventListener("input", calcBelt));
+
+      /* ----------------------------------------------------------------------
+         3. TAB 2: GEAR CLASSIFICATION & LIVE MESHING SPUR GEARS
+         ---------------------------------------------------------------------- */
+      const GEAR_TYPES = [
+        { axis: "Parallel Shafts", name: "Spur Gear", sub: "Straight teeth • External/Internal", desc: "Straight teeth parallel to shaft axes. Sudden line contact causes high impact noise at high speed. External meshing = opposite rotation; Internal meshing = same rotation. Zero axial thrust." },
+        { axis: "Parallel Shafts", name: "Helical Gear", sub: "Curved helical teeth • Quiet", desc: "Teeth are inclined at a helix angle (opposite hands for mating pair). Gradual diagonal engagement gives low noise and higher load capacity, but produces axial end thrust." },
+        { axis: "Parallel Shafts", name: "Double Helical / Herringbone", sub: "Zero axial thrust • High speed", desc: "Combines right-hand and left-hand helical teeth so axial thrusts cancel out completely. Herringbone gears meet at a common apex with no central groove." },
+        { axis: "Intersecting Shafts", name: "Straight Bevel & Mitre", sub: "90° intersecting • Radial teeth", desc: "Conical gears with straight radial teeth for intersecting shafts (usually 90°). Equal-sized bevel gears connecting 90° shafts are called Mitre Gears." },
+        { axis: "Intersecting Shafts", name: "Spiral Bevel Gear", sub: "Car Differential • Smooth", desc: "Curved inclined bevel teeth provide gradual, quieter load transfer than straight bevels. Widely used in automobile rear-axle differentials." },
+        { axis: "Skew Shafts", name: "Worm & Worm Wheel", sub: "Non-parallel, non-intersecting", desc: "Connects skew shafts (neither parallel nor intersecting) at 90° for very high speed reduction in a compact space." },
+        { axis: "Rotary-to-Linear", name: "Spur Rack & Pinion", sub: "Infinite diameter • Lathe saddle", desc: "A rack is a spur gear of infinite pitch diameter. Converts rotary motion into linear translatory motion (e.g., lathe saddle & car steering)." }
+      ];
+
+      const gtGrid = document.getElementById("gearTypeGrid");
+      gtGrid.innerHTML = GEAR_TYPES.map((g, i) =>
+        `<button class="gt-card${i === 0 ? " active" : ""}" data-g="${i}"><span class="badge badge-blue">${g.axis}</span><h4>${g.name}</h4><span>${g.sub}</span></button>`
+      ).join("");
+
+      function showGearType(i) {
+        document.querySelectorAll(".gt-card").forEach((c) => c.classList.toggle("active", Number(c.dataset.g) === i));
+        document.getElementById("gearTypeDetail").innerHTML = `<strong style="color:var(--green-lt); font-size:0.98rem;">${GEAR_TYPES[i].name} (${GEAR_TYPES[i].axis})</strong><br>${GEAR_TYPES[i].desc}`;
+      }
+      gtGrid.addEventListener("click", (e) => { const c = e.target.closest(".gt-card"); if (c) showGearType(Number(c.dataset.g)); });
+      showGearType(0);
+
+      // Helper to draw a realistic toothed spur gear on Canvas
+      function drawSpurGear(ctx, cx, cy, pitchR, teeth, angle, fillCol, strokeCol, label, dirTxt) {
+        const addendum = Math.max(4, Math.min(9, pitchR * 0.14));
+        const dedendum = addendum * 1.15;
+        const outerR = pitchR + addendum;
+        const rootR = Math.max(8, pitchR - dedendum);
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+
+        ctx.beginPath();
+        const step = (Math.PI * 2) / teeth;
+        for (let i = 0; i < teeth; i++) {
+          const a0 = i * step;
+          const a1 = a0 + step * 0.22;
+          const a2 = a0 + step * 0.34;
+          const a3 = a0 + step * 0.62;
+          const a4 = a0 + step * 0.74;
+          if (i === 0) ctx.moveTo(Math.cos(a0) * rootR, Math.sin(a0) * rootR);
+          else ctx.lineTo(Math.cos(a0) * rootR, Math.sin(a0) * rootR);
+          ctx.lineTo(Math.cos(a1) * rootR, Math.sin(a1) * rootR);
+          ctx.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
+          ctx.lineTo(Math.cos(a3) * outerR, Math.sin(a3) * outerR);
+          ctx.lineTo(Math.cos(a4) * rootR, Math.sin(a4) * rootR);
+        }
+        ctx.closePath();
+        ctx.fillStyle = fillCol;
+        ctx.fill();
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        // Inner hub
+        ctx.fillStyle = "#0B1324";
+        ctx.beginPath(); ctx.arc(0, 0, Math.max(7, rootR * 0.3), 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = strokeCol; ctx.stroke();
+        ctx.restore();
+
+        // Dashed Pitch Circle
+        ctx.strokeStyle = "#F97316";
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, pitchR, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (label) {
+          ctx.fillStyle = "#FFF"; ctx.font = "bold 11px 'Space Grotesk'"; ctx.textAlign = "center";
+          ctx.fillText(label, cx, cy + pitchR + 22);
+        }
+        if (dirTxt) {
+          ctx.fillStyle = "#FDBA74"; ctx.font = "bold 10.5px 'Plus Jakarta Sans'"; ctx.textAlign = "center";
+          ctx.fillText(dirTxt, cx, cy - pitchR - 12);
+        }
+      }
+
+      const meshCanvas = document.getElementById("meshCanvas");
+      let meshAng1 = 0;
+
+      function calcMesh() {
+        const m = Number(document.getElementById("iGm").value);
+        const T1 = Number(document.getElementById("iGT1").value);
+        const T2 = Number(document.getElementById("iGT2").value);
+        const N1 = Number(document.getElementById("iGN1").value);
+
+        document.getElementById("oGm").textContent = m + " mm";
+        document.getElementById("oGT1").textContent = T1;
+        document.getElementById("oGT2").textContent = T2;
+        document.getElementById("oGN1").textContent = N1 + " rpm";
+
+        const d1 = m * T1, d2 = m * T2;
+        const cp = Math.PI * m;
+        const C = (d1 + d2) / 2;
+        const vr = T1 / T2, gr = T2 / T1;
+        const N2 = N1 * vr;
+
+        document.getElementById("gD1").textContent = d1.toFixed(1) + " mm";
+        document.getElementById("gD2").textContent = d2.toFixed(1) + " mm";
+        document.getElementById("gCp").textContent = cp.toFixed(2) + " mm";
+        document.getElementById("gC").textContent = C.toFixed(1) + " mm";
+        document.getElementById("gVR").textContent = `${vr.toFixed(3)} | ${gr.toFixed(2)}`;
+        document.getElementById("gN2").textContent = N2.toFixed(1) + " rpm";
+        return { T1, T2, vr };
+      }
+
+      function drawMesh() {
+        const res = fitCanvas(meshCanvas, "meshWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        const g = calcMesh();
+        ctx.clearRect(0, 0, w, h);
+
+        const maxSpan = w * 0.72;
+        const scale = Math.min(2.6, maxSpan / (g.T1 + g.T2));
+        const r1 = Math.max(24, g.T1 * scale * 0.5);
+        const r2 = Math.max(30, g.T2 * scale * 0.5);
+        const cx1 = w / 2 - r2 * 0.5 - 6;
+        const cx2 = cx1 + r1 + r2;
+        const cy = h / 2 + 4;
+
+        const meshAng2 = -meshAng1 * (g.T1 / g.T2) + Math.PI / g.T2;
+        drawSpurGear(ctx, cx1, cy, r1, Math.min(36, g.T1), meshAng1, "rgba(37,99,235,0.45)", "#38BDF8", `Pinion (${g.T1}T)`, "CW");
+        drawSpurGear(ctx, cx2, cy, r2, Math.min(48, g.T2), meshAng2, "rgba(16,185,129,0.38)", "#4ADE80", `Gear (${g.T2}T)`, "CCW");
+      }
+
+      ["iGm", "iGT1", "iGT2", "iGN1"].forEach((id) => document.getElementById(id).addEventListener("input", calcMesh));
+
+      /* ----------------------------------------------------------------------
+         4. TAB 3: GEAR TRAIN ANIMATOR (SIMPLE, COMPOUND, PLANETARY)
+         ---------------------------------------------------------------------- */
+      let trainMode = "simple";
+      let idlerCount = 1;
+      let trainAng = 0;
+      const trainCanvas = document.getElementById("trainCanvas");
+
+      function updateTrainCalc() {
+        // Simple
+        const sT1 = Number(document.getElementById("iST1").value);
+        const sTi = Number(document.getElementById("iSTi").value);
+        const sTo = Number(document.getElementById("iSTo").value);
+        document.getElementById("oST1").textContent = sT1;
+        document.getElementById("oSTi").textContent = sTi;
+        document.getElementById("oSTo").textContent = sTo;
+        document.getElementById("rSimSR").textContent = (sTo / sT1).toFixed(2);
+        const sameDir = idlerCount % 2 === 1;
+        document.getElementById("rSimDir").textContent = sameDir ? "CW (Same)" : "CCW (Opposite)";
+
+        // Compound
+        const NA = Number(document.getElementById("iCNA").value);
+        const TA = Number(document.getElementById("iCTA").value);
+        const TB = Number(document.getElementById("iCTB").value);
+        const TC = Number(document.getElementById("iCTC").value);
+        const TD = Number(document.getElementById("iCTD").value);
+        document.getElementById("oCNA").textContent = NA + " rpm";
+        document.getElementById("oCTAB").textContent = `${TA} / ${TB}`;
+        document.getElementById("oCTCD").textContent = `${TC} / ${TD}`;
+        const ND = NA * ((TA * TC) / (TB * TD));
+        document.getElementById("rCmpND").textContent = ND.toFixed(1) + " rpm";
+
+        // Planetary
+        document.getElementById("oPSpd").textContent = document.getElementById("iPSpd").value + "x";
+        return { sT1, sTi, sTo, TA, TB, TC, TD };
+      }
+
+      function drawTrain() {
+        const res = fitCanvas(trainCanvas, "trainWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        const t = updateTrainCalc();
+        ctx.clearRect(0, 0, w, h);
+        const cy = h / 2 + 4;
+
+        if (trainMode === "simple") {
+          const gears = [{ teeth: t.sT1, col: "rgba(37,99,235,0.45)", str: "#38BDF8", lbl: `Driver (${t.sT1}T)` }];
+          for (let i = 0; i < idlerCount; i++) {
+            gears.push({ teeth: t.sTi, col: "rgba(249,115,22,0.35)", str: "#FDBA74", lbl: `Idler ${i + 1} (${t.sTi}T)` });
+          }
+          gears.push({ teeth: t.sTo, col: "rgba(16,185,129,0.4)", str: "#4ADE80", lbl: `Driven (${t.sTo}T)` });
+
+          const sumT = gears.reduce((a, g) => a + g.teeth, 0);
+          const sc = Math.min(2.2, (w * 0.78) / sumT);
+          let curX = w / 2 - (sumT * sc) / 2 + (gears[0].teeth * sc) / 2;
+
+          gears.forEach((g, idx) => {
+            const r = Math.max(18, (g.teeth * sc) / 2);
+            const dir = idx % 2 === 0 ? 1 : -1;
+            const ang = dir * trainAng * (t.sT1 / g.teeth);
+            drawSpurGear(ctx, curX, cy, r, Math.min(34, g.teeth), ang, g.col, g.str, g.lbl, dir === 1 ? "CW" : "CCW");
+            if (idx < gears.length - 1) {
+              const nextR = Math.max(18, (gears[idx + 1].teeth * sc) / 2);
+              curX += r + nextR;
+            }
+          });
+        } else if (trainMode === "compound") {
+          const rA = 28 + t.TA * 0.65;
+          const rB = 34 + t.TB * 0.75;
+          const rC = 24 + t.TC * 0.55;
+          const rD = 34 + t.TD * 0.72;
+          const xA = w * 0.22;
+          const xBC = xA + rA + rB;
+          const xD = Math.min(w - rD - 16, xBC + rC + rD);
+
+          const angA = trainAng;
+          const angBC = -trainAng * (t.TA / t.TB);
+          const angD = -angBC * (t.TC / t.TD);
+
+          drawSpurGear(ctx, xA, cy, rA, Math.min(30, t.TA), angA, "rgba(37,99,235,0.45)", "#38BDF8", `A (${t.TA}T)`, "CW");
+          drawSpurGear(ctx, xBC, cy, rB, Math.min(40, t.TB), angBC, "rgba(249,115,22,0.32)", "#FDBA74", `B (${t.TB}T) + C (${t.TC}T)`, "CCW (Co-axial)");
+          drawSpurGear(ctx, xBC, cy, rC, Math.min(26, t.TC), angBC, "rgba(192,132,252,0.48)", "#C084FC", "", "");
+          drawSpurGear(ctx, xD, cy, rD, Math.min(42, t.TD), angD, "rgba(16,185,129,0.42)", "#4ADE80", `D (${t.TD}T)`, "CW");
+        } else {
+          // Planetary (Epicyclic) Gear Train
+          const cx = w / 2, rSun = 32, rPlan = 26, rRing = rSun + 2 * rPlan;
+          const carrierAng = trainAng * 0.35;
+
+          // Outer Stationary Ring Gear
+          ctx.strokeStyle = "#64748B";
+          ctx.lineWidth = 14;
+          ctx.beginPath(); ctx.arc(cx, cy, rRing + 8, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = "#38BDF8"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+          ctx.beginPath(); ctx.arc(cx, cy, rRing, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Carrier Arm
+          ctx.strokeStyle = "#FDBA74"; ctx.lineWidth = 4;
+          for (let i = 0; i < 3; i++) {
+            const a = carrierAng + (i * Math.PI * 2) / 3;
+            const px = cx + (rSun + rPlan) * Math.cos(a);
+            const py = cy + (rSun + rPlan) * Math.sin(a);
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+            drawSpurGear(ctx, px, py, rPlan, 16, -trainAng * 0.8, "rgba(16,185,129,0.42)", "#4ADE80", "", "");
+          }
+
+          // Central Sun Gear
+          drawSpurGear(ctx, cx, cy, rSun, 18, trainAng, "rgba(249,115,22,0.5)", "#F97316", "", "");
+          ctx.fillStyle = "#E2E8F0"; ctx.font = "bold 11.5px 'Space Grotesk'"; ctx.textAlign = "center";
+          ctx.fillText("Sun (Orange) • 3 Orbiting Planets (Green) • Carrier Arm • Outer Ring", cx, h - 14);
+        }
+      }
+
+      document.getElementById("trainModeBtns").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (!b) return;
+        trainMode = b.dataset.tm;
+        document.querySelectorAll("#trainModeBtns .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        document.getElementById("ctrlSimple").style.display = trainMode === "simple" ? "block" : "none";
+        document.getElementById("ctrlCompound").style.display = trainMode === "compound" ? "block" : "none";
+        document.getElementById("ctrlPlanetary").style.display = trainMode === "planetary" ? "block" : "none";
+      });
+      document.getElementById("idlerCountBtns").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (!b) return;
+        idlerCount = Number(b.dataset.ic);
+        document.querySelectorAll("#idlerCountBtns .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        updateTrainCalc();
+      });
+      ["iST1", "iSTi", "iSTo", "iCNA", "iCTA", "iCTB", "iCTC", "iCTD", "iPSpd"].forEach((id) => document.getElementById(id).addEventListener("input", updateTrainCalc));
+
+      /* ----------------------------------------------------------------------
+         5. TAB 4: SOLVED NUMERICALS (6 PESU EXAM PROBLEMS)
+         ---------------------------------------------------------------------- */
+      const NUMS = [
+        {
+          tag: "Problem 1 • Belt Velocity Ratio (Thickness & Slip)",
+          stmt: "A shaft runs at N1 and drives another shaft at N2 through a belt drive (d1). Find driven pulley diameter d2 for: (i) neglecting thickness, (ii) thickness t, (iii) thickness t + total slip s%.",
+          defaults: { N1: 80, N2: 150, d1: 600, t: 5, s: 4 },
+          fields: [
+            { k: "N1", lbl: "N1 (rpm)", step: 5 }, { k: "N2", lbl: "N2 (rpm)", step: 5 },
+            { k: "d1", lbl: "d1 (mm)", step: 10 }, { k: "t", lbl: "Thick t (mm)", step: 1 }, { k: "s", lbl: "Slip s (%)", step: 0.5 }
+          ],
+          solve(v) {
+            const d2_i = (v.N1 * v.d1) / v.N2;
+            const d2_ii = ((v.d1 + v.t) * v.N1) / v.N2 - v.t;
+            const d2_iii = ((v.d1 + v.t) * v.N1 * (1 - v.s / 100)) / v.N2 - v.t;
+            return [
+              { t: "Case (i): Neglecting Belt Thickness", c: `d2 = (N1 \u00D7 d1) / N2 = (${v.N1} \u00D7 ${v.d1}) / ${v.N2} = ${d2_i.toFixed(2)} mm` },
+              { t: "Case (ii): Considering Belt Thickness t", c: `(d2 + t) = (d1 + t)(N1/N2) \u21D2 d2 = ${d2_ii.toFixed(2)} mm` },
+              { t: "Case (iii): Considering Thickness t & Slip s%", c: `d2 = [(d1 + t)(N1/N2)(1 \u2212 s/100)] \u2212 t = ${d2_iii.toFixed(2)} mm` }
+            ];
+          }
+        },
+        {
+          tag: "Problem 2 • Crossed-to-Open Belt Length Change",
+          stmt: "Two parallel shafts (centre distance x) connected by a crossed belt have pulleys d1 and d2. Find how much belt length must change to convert to an open belt drive.",
+          defaults: { d1: 640, d2: 480, x: 3000 },
+          fields: [{ k: "d1", lbl: "d1 (mm)", step: 10 }, { k: "d2", lbl: "d2 (mm)", step: 10 }, { k: "x", lbl: "Centre x (mm)", step: 100 }],
+          solve(v) {
+            const r1 = v.d1 / 2, r2 = v.d2 / 2;
+            const Lc = Math.PI * (r1 + r2) + 2 * v.x + Math.pow(r1 + r2, 2) / v.x;
+            const Lo = Math.PI * (r1 + r2) + 2 * v.x + Math.pow(r1 - r2, 2) / v.x;
+            return [
+              { t: "1. Crossed Belt Length Lc", c: `Lc = \u03C0(${r1}+${r2}) + 2(${v.x}) + (${r1}+${r2})\u00B2/${v.x} = ${Lc.toFixed(2)} mm` },
+              { t: "2. Open Belt Length Lo", c: `Lo = \u03C0(${r1}+${r2}) + 2(${v.x}) + (${r1}\u2212${r2})\u00B2/${v.x} = ${Lo.toFixed(2)} mm` },
+              { t: "3. Required Change in Length", c: `\u0394L = Lc \u2212 Lo = ${(Lc - Lo).toFixed(2)} mm (Shorten belt by ${(Lc - Lo).toFixed(1)} mm)` }
+            ];
+          }
+        },
+        {
+          tag: "Problem 3 • Crossed Belt Power Transmission",
+          stmt: "Two pulleys (d1, d2) at centre distance x are connected by a crossed belt. Larger pulley runs at N1 with max tension T1 and friction \u03BC. Find power transmitted.",
+          defaults: { d1: 500, d2: 240, x: 2000, N1: 180, T1: 900, mu: 0.28 },
+          fields: [
+            { k: "d1", lbl: "d1 (mm)", step: 10 }, { k: "d2", lbl: "d2 (mm)", step: 10 }, { k: "x", lbl: "x (mm)", step: 100 },
+            { k: "N1", lbl: "N1 (rpm)", step: 10 }, { k: "T1", lbl: "T1 (N)", step: 50 }, { k: "mu", lbl: "Friction \u03BC", step: 0.01 }
+          ],
+          solve(v) {
+            const r1 = v.d1 / 2, r2 = v.d2 / 2;
+            const alpha = Math.asin((r1 + r2) / v.x);
+            const theta = Math.PI + 2 * alpha;
+            const thetaDeg = (theta * 180) / Math.PI;
+            const tr = Math.exp(v.mu * theta);
+            const T2 = v.T1 / tr;
+            const vel = (Math.PI * (v.d1 / 1000) * v.N1) / 60;
+            const P = ((v.T1 - T2) * vel) / 1000;
+            return [
+              { t: "1. Angle of Contact \u03B8 (Crossed)", c: `\u03B1 = sin\u207B\u00B9((${r1}+${r2})/${v.x}) = ${(alpha * 180 / Math.PI).toFixed(2)}\u00B0 \u21D2 \u03B8 = ${thetaDeg.toFixed(1)}\u00B0 = ${theta.toFixed(2)} rad` },
+              { t: "2. Slack Side Tension T2", c: `T1 / T2 = e^(${v.mu} \u00D7 ${theta.toFixed(2)}) = ${tr.toFixed(2)} \u21D2 T2 = ${v.T1} / ${tr.toFixed(2)} = ${T2.toFixed(1)} N` },
+              { t: "3. Belt Velocity v & Power Transmitted P", c: `v = ${vel.toFixed(2)} m/s  |  P = (${v.T1} \u2212 ${T2.toFixed(1)}) \u00D7 ${vel.toFixed(2)} = ${(P * 1000).toFixed(1)} W = ${P.toFixed(2)} kW` }
+            ];
+          }
+        },
+        {
+          tag: "Problem 4 • V-Belt Power Calculation",
+          stmt: "A V-belt drive has max tension T1, angle of contact \u03B8, groove angle 2\u03B1, friction \u03BC, and belt speed v. Calculate the power transmitted.",
+          defaults: { T1: 880, theta: 170, groove: 40, mu: 0.25, v: 20 },
+          fields: [
+            { k: "T1", lbl: "Max T1 (N)", step: 20 }, { k: "theta", lbl: "Angle \u03B8 (\u00B0)", step: 5 },
+            { k: "groove", lbl: "Groove 2\u03B1 (\u00B0)", step: 2 }, { k: "mu", lbl: "Friction \u03BC", step: 0.01 }, { k: "v", lbl: "Speed v (m/s)", step: 1 }
+          ],
+          solve(v) {
+            const alpha = (v.groove / 2) * (Math.PI / 180);
+            const thetaRad = (v.theta * Math.PI) / 180;
+            const tr = Math.exp((v.mu * thetaRad) / Math.sin(alpha));
+            const T2 = v.T1 / tr;
+            const P = ((v.T1 - T2) * v.v) / 1000;
+            return [
+              { t: "1. Semi-Groove Angle \u03B1 & Contact Angle \u03B8", c: `\u03B1 = ${v.groove / 2}\u00B0 (sin \u03B1 = ${Math.sin(alpha).toFixed(3)})  |  \u03B8 = ${thetaRad.toFixed(3)} rad` },
+              { t: "2. V-Belt Tension Ratio (e^(\u03BC\u03B8 / sin\u03B1))", c: `T1 / T2 = ${tr.toFixed(2)} \u21D2 T2 = ${v.T1} / ${tr.toFixed(2)} = ${T2.toFixed(2)} N` },
+              { t: "3. Power Transmitted P = (T1 \u2212 T2) \u00B7 v", c: `P = (${v.T1} \u2212 ${T2.toFixed(2)}) \u00D7 ${v.v} = ${(P * 1000).toFixed(0)} W = ${P.toFixed(2)} kW` }
+            ];
+          }
+        },
+        {
+          tag: "Problem 5 • Meshing Spur Gears (Teeth & Centre Distance)",
+          stmt: "Two meshing spur gears have Velocity Ratio VR (1/3), Module m = 4 mm, and Centre Distance C = 200 mm. Find T1 & T2. (Also checks 20T & 120T pair).",
+          defaults: { gr: 3, m: 4, C: 200 },
+          fields: [{ k: "gr", lbl: "Gear Ratio T2/T1", step: 0.5 }, { k: "m", lbl: "Module m (mm)", step: 1 }, { k: "C", lbl: "Centre C (mm)", step: 10 }],
+          solve(v) {
+            const sumT = (2 * v.C) / v.m;
+            const T1 = sumT / (1 + v.gr);
+            const T2 = T1 * v.gr;
+            return [
+              { t: "1. Sum of Teeth from Centre Distance C = m(T1+T2)/2", c: `T1 + T2 = (2 \u00D7 ${v.C}) / ${v.m} = ${sumT.toFixed(1)}` },
+              { t: "2. Solve using T2 = Gear Ratio \u00D7 T1", c: `T1 = ${T1.toFixed(1)} teeth  |  T2 = ${T2.toFixed(1)} teeth (d1 = ${(T1 * v.m).toFixed(0)} mm, d2 = ${(T2 * v.m).toFixed(0)} mm)` },
+              { t: "Bonus Slide Pair (T1=20, T2=120, m=4 mm)", c: `d1 = 80 mm, d2 = 480 mm, Centre Distance C = (80+480)/2 = 280 mm, Gear Ratio = 6` }
+            ];
+          }
+        },
+        {
+          tag: "Problem 6 • 6-Gear Compound Train Speed",
+          stmt: "A 6-gear compound train (B-C and D-E co-axial) has motor shaft A at NA = 800 rpm. Given teeth TA, TB, TC, TD, TE, TF, find output speed NF.",
+          defaults: { NA: 800, TA: 24, TB: 56, TC: 30, TD: 80, TE: 32, TF: 72 },
+          fields: [
+            { k: "NA", lbl: "NA (rpm)", step: 50 }, { k: "TA", lbl: "TA", step: 2 }, { k: "TB", lbl: "TB", step: 2 },
+            { k: "TC", lbl: "TC", step: 2 }, { k: "TD", lbl: "TD", step: 2 }, { k: "TE", lbl: "TE", step: 2 }, { k: "TF", lbl: "TF", step: 2 }
+          ],
+          solve(v) {
+            const num = v.TA * v.TC * v.TE;
+            const den = v.TB * v.TD * v.TF;
+            const NF = v.NA * (num / den);
+            return [
+              { t: "1. Compound Train Formula (Drivers / Driven)", c: `NF / NA = (TA \u00D7 TC \u00D7 TE) / (TB \u00D7 TD \u00D7 TF) = (${v.TA}\u00D7${v.TC}\u00D7${v.TE}) / (${v.TB}\u00D7${v.TD}\u00D7${v.TF}) = ${(num / den).toFixed(5)}` },
+              { t: "2. Output Shaft Speed NF", c: `NF = ${v.NA} \u00D7 ${(num / den).toFixed(5)} = ${NF.toFixed(2)} rpm` },
+              { t: "3. 4-Gear Direction Rule Check", c: `A (CW) \u2192 B (CCW) = C (CCW, same shaft) \u2192 D (CW)` }
+            ];
+          }
+        }
+      ];
+
+      let curNum = 0, numVals = {}, revealedCount = 1;
+      function loadNum(idx) {
+        curNum = idx;
+        const item = NUMS[idx];
+        numVals = { ...item.defaults };
+        revealedCount = 1;
+        document.querySelectorAll("#numTabs .pill-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.n) === idx));
+        document.getElementById("numTag").textContent = item.tag;
+        document.getElementById("numStmt").textContent = item.stmt;
+        document.getElementById("numInputs").innerHTML = item.fields.map((f) =>
+          `<div class="num-field"><label>${f.lbl}</label><input type="number" step="${f.step}" data-k="${f.k}" value="${numVals[f.k]}" /></div>`
+        ).join("");
+        renderNumSteps();
+      }
+      function renderNumSteps() {
+        const allSteps = NUMS[curNum].solve(numVals);
+        const shown = allSteps.slice(0, revealedCount);
+        document.getElementById("numSteps").innerHTML = shown.map((s) => `<div class="step-item"><strong>${s.t}</strong><code>${s.c}</code></div>`).join("");
+      }
+
+      document.getElementById("numTabs").addEventListener("click", (e) => { const b = e.target.closest(".pill-btn"); if (b) loadNum(Number(b.dataset.n)); });
+      document.getElementById("numInputs").addEventListener("input", (e) => {
+        if (e.target.dataset.k) {
+          const val = parseFloat(e.target.value);
+          if (!isNaN(val) && val > 0) { numVals[e.target.dataset.k] = val; renderNumSteps(); }
+        }
+      });
+      document.getElementById("numNextStepBtn").addEventListener("click", () => {
+        const total = NUMS[curNum].solve(numVals).length;
+        if (revealedCount < total) { revealedCount++; renderNumSteps(); }
+      });
+      document.getElementById("numAllStepsBtn").addEventListener("click", () => {
+        revealedCount = NUMS[curNum].solve(numVals).length;
+        renderNumSteps();
+      });
+      document.getElementById("numResetBtn").addEventListener("click", () => loadNum(curNum));
+      loadNum(0);
+
+      /* ----------------------------------------------------------------------
+         6. TAB 5: MASTERY QUIZ (8 QUESTIONS)
+         ---------------------------------------------------------------------- */
+      const QUIZ = [
+        { q: "1. Which of the following is classified as a RIGID (positive) power transmission drive?", opts: ["Flat Belt Drive", "V-Belt Drive", "Gear Drive", "Rope Drive"], ans: 2, exp: "Gear drives have direct positive tooth contact (rigid drive), whereas belts, ropes, and chains are flexible drives." },
+        { q: "2. In a horizontal open belt drive, why is the TIGHT side always placed at the bottom?", opts: ["To reduce belt length", "Because upper slack side sag slightly increases the angle of wrap", "To reverse rotation direction", "To eliminate centrifugal tension"], ans: 1, exp: "Placing the slack side on top allows natural sag to slightly increase the angle of wrap on both pulleys, boosting grip." },
+        { q: "3. Why do V-belts transmit significantly more power than flat belts of the same material?", opts: ["They are longer", "Wedge action increases effective friction from \u03BC to \u03BC / sin(\u03B1)", "They have zero tension", "They rotate in opposite directions"], ans: 1, exp: "The trapezoidal wedge in the grooved pulley increases effective friction by 1 / sin(\u03B1), raising T1/T2 and reducing slip." },
+        { q: "4. What is the effect of belt slip (s%) on the velocity ratio of a belt drive?", opts: ["Increases velocity ratio", "Reduces velocity ratio by factor (1 \u2212 s/100)", "Has no effect", "Reverses driven pulley direction"], ans: 1, exp: "Belt slip reduces the driven pulley speed, lowering velocity ratio: N2/N1 = (d1/d2)(1 \u2212 s/100)." },
+        { q: "5. Which parallel-shaft gear type eliminates axial end thrust completely?", opts: ["Single Helical Gear", "Double Helical / Herringbone Gear", "Spiral Bevel Gear", "Worm Gear"], ans: 1, exp: "Double helical and herringbone gears have opposing right-hand and left-hand helices whose axial thrusts cancel out." },
+        { q: "6. Equal-sized bevel gears connecting two intersecting shafts at right angles (90\u00B0) are called:", opts: ["Spur Gears", "Mitre Gears", "Idler Gears", "Sun Gears"], ans: 1, exp: "Bevel gears of the same size connecting two shafts at 90\u00B0 are specifically known as Mitre Gears." },
+        { q: "7. In SI units, the Module (m) of a gear is defined as:", opts: ["m = T / d", "m = d / T (Pitch Diameter / Number of Teeth)", "m = \u03C0 \u00D7 d", "m = N1 / N2"], ans: 1, exp: "Module m = d / T (in mm). Two mating gears must always have the same module." },
+        { q: "8. In a Simple Gear Train, what is the effect of adding an intermediate IDLER gear?", opts: ["Halves the speed ratio", "Doubles the torque", "Changes output rotation direction without changing speed ratio", "Locks the shafts together"], ans: 2, exp: "Intermediate idler gears cancel out in the speed ratio equation (N1/Nout = Tout/T1), so they only affect rotation direction." }
+      ];
+
+      let qScore = 0, qDone = 0;
+      const quizBox = document.getElementById("quizBox");
+
+      function renderQuiz() {
+        qScore = 0; qDone = 0;
+        document.getElementById("quizScore").textContent = "Score: 0 / 8";
+        document.getElementById("topQuizBadge").textContent = "Quiz: 0 / 8";
+        document.getElementById("quizProg").style.width = "0%";
+        quizBox.innerHTML = QUIZ.map((item, qi) =>
+          `<div class="quiz-q"><div style="font-weight:700; color:#FFF;">${item.q}</div>` +
+          `<div class="quiz-opts">${item.opts.map((o, oi) => `<button class="q-opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join("")}</div>` +
+          `<div class="q-fb" id="qfb-${qi}"></div></div>`
+        ).join("");
+      }
+
+      quizBox.addEventListener("click", (e) => {
+        const b = e.target.closest(".q-opt");
+        if (!b || b.disabled) return;
+        const qi = Number(b.dataset.q), oi = Number(b.dataset.o);
+        const item = QUIZ[qi];
+        const all = b.closest(".quiz-q").querySelectorAll(".q-opt");
+        const fb = document.getElementById("qfb-" + qi);
+        all.forEach((el) => (el.disabled = true));
+        qDone++;
+        document.getElementById("quizProg").style.width = Math.round((qDone / QUIZ.length) * 100) + "%";
+
+        if (oi === item.ans) {
+          b.classList.add("ok");
+          qScore++;
+          document.getElementById("quizScore").textContent = `Score: ${qScore} / ${QUIZ.length}`;
+          document.getElementById("topQuizBadge").textContent = `Quiz: ${qScore} / ${QUIZ.length}`;
+          fb.className = "q-fb show ok";
+          fb.textContent = "Correct! " + item.exp;
+        } else {
+          b.classList.add("no");
+          all[item.ans].classList.add("ok");
+          fb.className = "q-fb show no";
+          fb.textContent = "Not quite. " + item.exp;
+        }
+      });
+
+      document.getElementById("quizResetBtn").addEventListener("click", renderQuiz);
+      renderQuiz();
+
+      /* ----------------------------------------------------------------------
+         7. UNIFIED ANIMATION LOOP
+         ---------------------------------------------------------------------- */
+      function loop() {
+        if (activeTab === 0) {
+          const N1 = Number(document.getElementById("iN1").value);
+          const d1 = Number(document.getElementById("iD1").value);
+          const d2 = Number(document.getElementById("iD2").value);
+          const step = (N1 / 600) * 0.04;
+          beltAng1 += step;
+          beltAng2 += (beltCfg === "open" ? 1 : -1) * step * (d1 / d2);
+          beltDash = (beltDash + step * 38) % 26;
+          drawBelt();
+        } else if (activeTab === 1) {
+          const N1 = Number(document.getElementById("iGN1").value);
+          meshAng1 += (N1 / 1200) * 0.025;
+          drawMesh();
+        } else if (activeTab === 2) {
+          const pSpd = trainMode === "planetary" ? Number(document.getElementById("iPSpd").value) * 0.008 : 0.025;
+          trainAng += pSpd;
+          drawTrain();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        calcBelt();
+        calcMesh();
+        updateTrainCalc();
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
