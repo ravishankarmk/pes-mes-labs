@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thermodynamics Fundamentals Interactive Lab (Unit 1: Pages 1–18) — UE25ME141A/B</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET (Zero External Dependencies)
+       ========================================================================== */
+    :root {
+      --bg-deep: #0B1324;
+      --bg-card: #13203B;
+      --bg-card-glass: rgba(19, 32, 59, 0.78);
+      --bg-elevated: #1A2B4C;
+      --orange: #D97724;
+      --gold: #FDBA74;
+      --green: #2E7D32;
+      --green-glow: #4ADE80;
+      --cyan: #38BDF8;
+      --red: #F87171;
+      --white: #F8FAFC;
+      --text-main: #E2E8F0;
+      --text-muted: #94A3B8;
+      --border: rgba(255, 255, 255, 0.11);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: var(--font-sans);
+      background: var(--bg-deep);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. APP SHELL, BLUEPRINT GRID & PROJECTOR MODE
+       ========================================================================== */
+    .td-app {
+      position: relative;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(46, 125, 50, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 88% 85%, rgba(217, 119, 36, 0.22) 0%, transparent 45%),
+        linear-gradient(180deg, #0B1324 0%, #09101E 100%);
+      padding-bottom: 56px;
+    }
+
+    .td-grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* Projector Mode: High Contrast & Larger Typography */
+    .td-app.projector-mode {
+      font-size: 1.16rem;
+      background: #050914;
+    }
+    .td-app.projector-mode .td-main { max-width: 1440px; }
+    .td-app.projector-mode .td-card {
+      background: #0F1A30;
+      border-color: rgba(253, 186, 116, 0.35);
+    }
+    .td-app.projector-mode .td-muted { color: #CBD5E1; }
+
+    /* ==========================================================================
+       3. STICKY TOP NAVIGATION BAR
+       ========================================================================== */
+    .td-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 19, 36, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      padding: 12px 20px;
+    }
+
+    .td-topbar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .td-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .td-brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--orange), #B45309);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(217, 119, 36, 0.4);
+      flex-shrink: 0;
+    }
+
+    .td-brand-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--white);
+      letter-spacing: -0.01em;
+      display: block;
+    }
+
+    .td-brand-sub {
+      font-size: 0.75rem;
+      color: var(--gold);
+      font-weight: 600;
+      display: block;
+    }
+
+    .td-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .td-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+
+    .td-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .td-btn-orange {
+      background: linear-gradient(135deg, var(--orange), #B45309);
+      border-color: rgba(253, 186, 116, 0.4);
+      box-shadow: 0 6px 16px -4px rgba(217, 119, 36, 0.5);
+    }
+
+    .td-btn-green {
+      background: linear-gradient(135deg, var(--green), #1B5E20);
+      border-color: rgba(74, 222, 128, 0.4);
+      box-shadow: 0 6px 16px -4px rgba(46, 125, 50, 0.5);
+    }
+
+    /* Module Tabs */
+    .td-tabs-wrap {
+      width: 100%;
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .td-tabs-wrap::-webkit-scrollbar { display: none; }
+
+    .td-tabs {
+      display: flex;
+      gap: 8px;
+      min-width: max-content;
+    }
+
+    .td-tab {
+      background: rgba(255, 255, 255, 0.06);
+      color: #CBD5E1;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+      white-space: nowrap;
+    }
+
+    .td-tab:hover { background: rgba(255, 255, 255, 0.14); color: var(--white); }
+    .td-tab.active {
+      background: linear-gradient(135deg, var(--orange), #B45309);
+      color: var(--white);
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(217, 119, 36, 0.45);
+    }
+
+    /* ==========================================================================
+       4. MAIN WORKSPACE & GLASSMORPHISM CARDS
+       ========================================================================== */
+    .td-main {
+      position: relative;
+      z-index: 1;
+      max-width: 1260px;
+      margin: 24px auto 0;
+      padding: 0 20px;
+      transition: max-width 0.25s var(--ease);
+    }
+
+    .td-panel {
+      display: none;
+      animation: tdFade 0.32s var(--ease);
+    }
+    .td-panel.active { display: block; }
+
+    @keyframes tdFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .td-card {
+      background: var(--bg-card-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 22px;
+    }
+
+    .td-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .td-badge-orange { background: rgba(217, 119, 36, 0.18); color: var(--gold); border: 1px solid rgba(253, 186, 116, 0.35); }
+    .td-badge-green { background: rgba(46, 125, 50, 0.24); color: var(--green-glow); border: 1px solid rgba(74, 222, 128, 0.35); }
+    .td-badge-cyan { background: rgba(56, 189, 248, 0.16); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.35); }
+
+    .td-h2 {
+      font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+      font-weight: 800;
+      color: var(--white);
+      margin: 8px 0 10px;
+      line-height: 1.2;
+    }
+
+    .td-muted { color: var(--text-muted); font-size: 0.94rem; }
+
+    .td-split {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .td-stage {
+      background: linear-gradient(180deg, #091120 0%, #0F1C34 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    .td-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* ==========================================================================
+       5. MODULE 1: SYSTEM, BOUNDARY & TYPES
+       ========================================================================== */
+    .td-sys-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0 20px;
+    }
+
+    .td-sys-btn {
+      flex: 1 1 170px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+      text-align: left;
+    }
+    .td-sys-btn span { display: block; font-size: 0.76rem; color: var(--text-muted); font-weight: 500; margin-top: 2px; }
+    .td-sys-btn.active {
+      background: linear-gradient(135deg, rgba(217, 119, 36, 0.25), rgba(46, 125, 50, 0.2));
+      border-color: var(--gold);
+      color: var(--white);
+      box-shadow: 0 0 0 2px rgba(253, 186, 116, 0.25);
+    }
+
+    .td-prop-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .td-prop-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .td-prop-pill strong { display: block; font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); }
+    .td-prop-pill span { font-size: 1rem; font-weight: 800; }
+
+    /* ==========================================================================
+       6. MODULE 2: 8-CARD CLASSIFICATION CHALLENGE
+       ========================================================================== */
+    .td-cls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 16px;
+    }
+
+    .td-cls-card {
+      background: rgba(11, 19, 36, 0.72);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.22s var(--ease);
+    }
+    .td-cls-card.is-correct { border-color: var(--green-glow); background: rgba(46, 125, 50, 0.14); }
+    .td-cls-card.is-wrong { border-color: var(--red); background: rgba(248, 113, 113, 0.1); }
+
+    .td-cls-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      margin-bottom: 10px;
+    }
+
+    .td-cls-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .td-cls-opt {
+      padding: 7px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .td-cls-opt:hover { border-color: var(--gold); background: rgba(217, 119, 36, 0.2); }
+    .td-cls-opt.picked-ok { background: var(--green); border-color: var(--green-glow); color: #FFF; }
+    .td-cls-opt.picked-no { background: #B91C1C; border-color: var(--red); color: #FFF; }
+
+    .td-cls-fb {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: #CBD5E1;
+      display: none;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.14);
+    }
+    .td-cls-fb.show { display: block; }
+
+    /* ==========================================================================
+       7. MODULE 3: MACROSCOPIC VS MICROSCOPIC
+       ========================================================================== */
+    .td-slider-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+    }
+    input[type="range"].td-range {
+      width: 100%;
+      accent-color: var(--orange);
+      cursor: pointer;
+      height: 6px;
+      margin-top: 8px;
+    }
+    .td-gauge-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .td-gauge {
+      background: rgba(11, 19, 36, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+    .td-gauge-val {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .td-gauge-lbl { font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; }
+
+    /* ==========================================================================
+       8. MODULE 4: SPLIT-THE-SYSTEM (INTENSIVE VS EXTENSIVE)
+       ========================================================================== */
+    .td-chamber-wrap {
+      position: relative;
+      background: linear-gradient(180deg, #0D182D 0%, #152646 100%);
+      border: 2px solid var(--cyan);
+      border-radius: 16px;
+      min-height: 240px;
+      display: flex;
+      align-items: stretch;
+      overflow: hidden;
+      margin: 18px 0;
+    }
+
+    .td-chamber-half {
+      flex: 1;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.45s var(--ease);
+    }
+
+    .td-partition-wall {
+      width: 0;
+      background: linear-gradient(180deg, var(--gold), var(--orange));
+      box-shadow: 0 0 22px rgba(253, 186, 116, 0.8);
+      transition: width 0.45s var(--ease);
+      position: relative;
+    }
+    .td-chamber-wrap.is-split .td-partition-wall { width: 10px; }
+
+    .td-val-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 240px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+    }
+    .td-val-chip.ext { border-left: 4px solid var(--gold); }
+    .td-val-chip.int { border-left: 4px solid var(--green-glow); }
+
+    /* ==========================================================================
+       9. MODULE 5: EQUILIBRIUM & PROCESSES
+       ========================================================================== */
+    .td-eq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .td-eq-toggle {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid var(--green-glow);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+      text-align: left;
+      color: var(--white);
+    }
+    .td-eq-toggle.is-off {
+      border-color: var(--red);
+      background: rgba(248, 113, 113, 0.12);
+    }
+
+    .td-eq-banner {
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 0.03em;
+      background: rgba(46, 125, 50, 0.24);
+      border: 1.5px solid var(--green-glow);
+      color: var(--green-glow);
+      transition: all 0.25s ease;
+    }
+    .td-eq-banner.unbalanced {
+      background: rgba(220, 38, 38, 0.2);
+      border-color: var(--red);
+      color: #FCA5A5;
+    }
+
+    .td-proc-btns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .td-proc-btn {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .td-proc-btn.active {
+      background: linear-gradient(135deg, var(--orange), #B45309);
+      border-color: var(--gold);
+      color: #FFF;
+    }
+
+    /* ==========================================================================
+       10. MODULE 6: CLASSROOM QUIZ
+       ========================================================================== */
+    .td-quiz-item {
+      background: rgba(11, 19, 36, 0.72);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .td-quiz-opts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .td-opt-btn {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .td-opt-btn:hover:not(:disabled) { border-color: var(--gold); background: rgba(217, 119, 36, 0.16); }
+    .td-opt-btn.correct { background: rgba(46, 125, 50, 0.35); border-color: var(--green-glow); color: #FFF; }
+    .td-opt-btn.wrong { background: rgba(220, 38, 38, 0.3); border-color: var(--red); color: #FFF; }
+    .td-quiz-fb {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      display: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+    .td-quiz-fb.show { display: block; }
+    .td-quiz-fb.ok { background: rgba(46, 125, 50, 0.2); border-left: 3px solid var(--green-glow); color: #BBF7D0; }
+    .td-quiz-fb.err { background: rgba(220, 38, 38, 0.18); border-left: 3px solid var(--red); color: #FECACA; }
+
+    /* ==========================================================================
+       11. RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 860px) {
+      .td-split { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .td-topbar { padding: 10px 12px; }
+      .td-main { padding: 0 12px; }
+      .td-card { padding: 16px; }
+      .td-btn-lbl { display: none; }
+      .td-chamber-wrap { flex-direction: column; }
+      .td-chamber-wrap.is-split .td-partition-wall { width: 100%; height: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="td-app" id="tdApp">
+    <div class="td-grid-bg" aria-hidden="true"></div>
+
+    <!-- ====================================================================
+         TOP STICKY BAR
+         ==================================================================== -->
+    <header class="td-topbar">
+      <div class="td-topbar-inner">
+        <div class="td-brand">
+          <div class="td-brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"></path>
+            </svg>
+          </div>
+          <div>
+            <span class="td-brand-title">Thermodynamics Fundamentals Interactive Lab</span>
+            <span class="td-brand-sub">UE25ME141A/B • Unit 1 (Pages 1–18) • Prof. Ravishankar M K</span>
+          </div>
+        </div>
+
+        <div class="td-controls">
+          <button class="td-btn" id="prevModBtn" title="Previous Module (Left Arrow)">&#8592; <span class="td-btn-lbl">Prev</span></button>
+          <button class="td-btn" id="nextModBtn" title="Next Module (Right Arrow)"><span class="td-btn-lbl">Next</span> &#8594;</button>
+          <button class="td-btn td-btn-orange" id="projBtn" title="Toggle Classroom Projector Mode">
+            <span id="projLbl">Projector Mode</span>
+          </button>
+        </div>
+
+        <nav class="td-tabs-wrap" aria-label="Lab Modules">
+          <div class="td-tabs" id="modTabs">
+            <button class="td-tab active" data-mod="0">1. Systems &amp; Boundary</button>
+            <button class="td-tab" data-mod="1">2. Classify 8 Systems</button>
+            <button class="td-tab" data-mod="2">3. Macro vs Micro</button>
+            <button class="td-tab" data-mod="3">4. Split-the-System</button>
+            <button class="td-tab" data-mod="4">5. Equilibrium &amp; Processes</button>
+            <button class="td-tab" data-mod="5">6. Classroom Quiz</button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="td-main">
+
+      <!-- ==================================================================
+           MODULE 1: SYSTEM, BOUNDARY & TYPES (PAGES 3–7)
+           ================================================================== -->
+      <section class="td-panel active" id="mod-0">
+        <div class="td-card">
+          <span class="td-badge td-badge-orange">Pages 3–7 • Fundamentals</span>
+          <h2 class="td-h2">System, Boundary, Surroundings &amp; Types of Systems</h2>
+          <p class="td-muted">
+            <strong>Engineering Thermodynamics</strong> is the branch of science dealing with energy, its transformations (especially heat and work into useful forms), and its relation to matter. A <strong>System</strong> is separated from its <strong>Surroundings</strong> by a <strong>Boundary</strong>; together they form the <strong>Universe</strong>.
+          </p>
+
+          <div class="td-sys-switcher" id="sysSwitcher">
+            <button class="td-sys-btn active" data-sys="closed">
+              1. Closed System
+              <span>Energy crosses boundary • NO Mass transfer</span>
+            </button>
+            <button class="td-sys-btn" data-sys="open">
+              2. Open System
+              <span>Both Energy &amp; Mass cross boundary</span>
+            </button>
+            <button class="td-sys-btn" data-sys="isolated">
+              3. Isolated System
+              <span>NO Energy • NO Mass (e.g., Universe)</span>
+            </button>
+          </div>
+
+          <div class="td-split">
+            <div class="td-stage">
+              <svg id="sysSvg" viewBox="0 0 560 320" role="img" aria-label="Thermodynamic System Simulator">
+                <rect x="8" y="8" width="544" height="304" rx="14" fill="#070E1C" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+                <text x="24" y="34" fill="#94A3B8" font-size="13" font-weight="700" letter-spacing="1.5">SURROUNDINGS (Universe = System + Surroundings)</text>
+
+                <!-- Insulated Hatching for Isolated System -->
+                <ellipse id="sysInsul" cx="280" cy="170" rx="140" ry="86" fill="none" stroke="#94A3B8" stroke-width="12" stroke-dasharray="6 6" opacity="0"/>
+
+                <!-- System Boundary -->
+                <ellipse id="sysBound" cx="280" cy="170" rx="128" ry="74" fill="rgba(46, 125, 50, 0.22)" stroke="#4ADE80" stroke-width="4"/>
+                <text x="280" y="166" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="800">SYSTEM</text>
+                <text id="sysBoundLbl" x="280" y="188" text-anchor="middle" fill="#FDBA74" font-size="12" font-weight="700">Solid Impermeable Boundary</text>
+
+                <!-- Animated Energy Particles (Orange) -->
+                <g id="energyFlowGroup"></g>
+                <!-- Animated Mass Particles (Cyan) -->
+                <g id="massFlowGroup"></g>
+
+                <!-- Legend -->
+                <circle cx="34" cy="292" r="6" fill="#FDBA74"/>
+                <text x="46" y="296" fill="#FDBA74" font-size="12" font-weight="700">Energy Transfer (Heat / Work)</text>
+                <circle cx="265" cy="292" r="6" fill="#38BDF8"/>
+                <text x="277" y="296" fill="#38BDF8" font-size="12" font-weight="700">Mass Transfer (Matter)</text>
+              </svg>
+            </div>
+
+            <div class="td-card" style="margin-bottom:0; background:rgba(11,19,36,0.65);">
+              <span class="td-badge td-badge-green" id="sysInfoBadge">Control Mass</span>
+              <h3 id="sysInfoTitle" style="font-size:1.3rem; color:var(--white); margin:10px 0 8px;">Closed System</h3>
+              <p id="sysInfoDesc" class="td-muted"></p>
+              <div class="td-prop-row">
+                <div class="td-prop-pill">
+                  <strong>Energy Transfer</strong>
+                  <span id="sysEnergyStatus" style="color:var(--green-glow);">ALLOWED</span>
+                </div>
+                <div class="td-prop-pill">
+                  <strong>Mass Transfer</strong>
+                  <span id="sysMassStatus" style="color:var(--red);">BLOCKED</span>
+                </div>
+              </div>
+              <div style="margin-top:14px; padding:12px; border-radius:10px; background:rgba(217,119,36,0.12); border-left:3px solid var(--orange); font-size:0.86rem;">
+                <strong style="color:var(--gold);">Key Example:</strong> <span id="sysInfoEx"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 2: CLASSIFY 8 REAL-WORLD SYSTEMS (PAGES 8–11)
+           ================================================================== -->
+      <section class="td-panel" id="mod-1">
+        <div class="td-card">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px;">
+            <div>
+              <span class="td-badge td-badge-orange">Pages 8–11 • Classroom Activity</span>
+              <h2 class="td-h2" style="margin-bottom:4px;">Classify Real-World Engineering Systems</h2>
+              <p class="td-muted">Select Closed, Open, or Isolated for each of the 8 syllabus examples.</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="td-badge td-badge-green" style="font-size:0.85rem; padding:7px 14px;" id="clsScore">Score: 0 / 8</span>
+              <button class="td-btn td-btn-orange" id="clsShowAllBtn">Show All Answers</button>
+              <button class="td-btn" id="clsResetBtn">Reset</button>
+            </div>
+          </div>
+          <div class="td-cls-grid" id="clsGrid"></div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 3: MACROSCOPIC VS MICROSCOPIC STUDY (PAGES 12–13)
+           ================================================================== -->
+      <section class="td-panel" id="mod-2">
+        <div class="td-card">
+          <span class="td-badge td-badge-cyan">Pages 12–13 • Two Approaches</span>
+          <h2 class="td-h2">Macroscopic (Classical) vs. Microscopic (Statistical) Study</h2>
+          <p class="td-muted" style="margin-bottom:16px;">
+            Drag the Temperature slider below to see how increasing bulk temperature simultaneously raises macroscopic pressure and accelerates individual microscopic gas molecules.
+          </p>
+
+          <div class="td-slider-box">
+            <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.95rem;">
+              <span>Gas Chamber Temperature (T)</span>
+              <span id="macroTempLbl" style="font-family:var(--font-mono); color:var(--gold);">300 K</span>
+            </div>
+            <input type="range" class="td-range" id="macroTempSlider" min="150" max="600" value="300" />
+          </div>
+
+          <div class="td-split" style="grid-template-columns: 1fr 1fr;">
+            <!-- Macroscopic Panel -->
+            <div class="td-card" style="margin-bottom:0; background:rgba(11,19,36,0.75);">
+              <span class="td-badge td-badge-orange">Classical Thermodynamics</span>
+              <h3 style="margin:8px 0 6px; color:var(--white);">Macroscopic Study</h3>
+              <p class="td-muted" style="font-size:0.86rem; margin-bottom:14px;">
+                Analyzes the entire mass of the system as a continuous whole using directly measurable bulk properties.
+              </p>
+              <div class="td-stage" style="padding:18px; text-align:center;">
+                <div id="macroTank" style="height:135px; border-radius:12px; border:2px solid var(--gold); background:rgba(217,119,36,0.25); display:flex; align-items:center; justify-content:center; flex-direction:column; transition:background 0.25s ease;">
+                  <strong style="font-size:1.1rem; color:#FFF;">Continuum Gas Mass</strong>
+                  <span style="font-size:0.82rem; color:var(--gold);">No individual molecules tracked</span>
+                </div>
+                <div class="td-gauge-grid">
+                  <div class="td-gauge"><div class="td-gauge-val" id="gTemp">300 K</div><div class="td-gauge-lbl">Temp (T)</div></div>
+                  <div class="td-gauge"><div class="td-gauge-val" id="gPres">2.00 bar</div><div class="td-gauge-lbl">Pressure (P)</div></div>
+                  <div class="td-gauge"><div class="td-gauge-val">4.0 m&sup3;</div><div class="td-gauge-lbl">Volume (V)</div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Microscopic Panel -->
+            <div class="td-card" style="margin-bottom:0; background:rgba(11,19,36,0.75);">
+              <span class="td-badge td-badge-green">Statistical Thermodynamics</span>
+              <h3 style="margin:8px 0 6px; color:var(--white);">Microscopic Study</h3>
+              <p class="td-muted" style="font-size:0.86rem; margin-bottom:14px;">
+                Studies the system at a molecular level, considering the velocity, kinetic energy, and collisions of individual molecules.
+              </p>
+              <div class="td-stage">
+                <svg id="microSvg" viewBox="0 0 360 220" role="img" aria-label="Microscopic bouncing gas molecules">
+                  <rect x="4" y="4" width="352" height="212" rx="10" fill="#070E1C" stroke="#4ADE80" stroke-width="2"/>
+                  <g id="microMolecules"></g>
+                </svg>
+                <div style="text-align:center; margin-top:8px; font-size:0.82rem; color:var(--green-glow); font-family:var(--font-mono);">
+                  Avg Molecular Speed: <strong id="microSpeedLbl">1.0x</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 4: STATE, PROPERTIES & SPLIT-THE-SYSTEM LAB (PAGES 14–16)
+           ================================================================== -->
+      <section class="td-panel" id="mod-3">
+        <div class="td-card">
+          <span class="td-badge td-badge-green">Pages 14–16 • Interactive Partition Lab</span>
+          <h2 class="td-h2">State, Properties &amp; Intensive vs. Extensive Lab</h2>
+          <p class="td-muted">
+            <strong>State</strong> is the condition of a system at any instant, defined by its observable <strong>Properties</strong>. Click below to divide the system into two equal halves and observe which properties halve and which stay unchanged.
+          </p>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:18px;">
+            <button class="td-btn td-btn-orange" id="splitSysBtn" style="padding:12px 20px; font-size:0.95rem;">
+              Insert Partition (Divide System in Half)
+            </button>
+            <button class="td-btn" id="resetSplitBtn" style="padding:12px 18px;">Reset Undivided System</button>
+          </div>
+
+          <div class="td-chamber-wrap" id="splitChamber">
+            <div class="td-chamber-half" id="halfLeft">
+              <span class="td-badge td-badge-cyan" id="leftTitle">Undivided System</span>
+              <div class="td-val-chip ext"><span>Mass (m)</span><span id="valM1">10 kg</span></div>
+              <div class="td-val-chip ext"><span>Volume (V)</span><span id="valV1">4 m&sup3;</span></div>
+              <div class="td-val-chip int"><span>Temp (T)</span><span id="valT1">300 K</span></div>
+              <div class="td-val-chip int"><span>Pressure (P)</span><span id="valP1">2 bar</span></div>
+            </div>
+
+            <div class="td-partition-wall" aria-hidden="true"></div>
+
+            <div class="td-chamber-half" id="halfRight" style="display:none;">
+              <span class="td-badge td-badge-cyan">Right Half (50%)</span>
+              <div class="td-val-chip ext"><span>Mass (m/2)</span><span>5 kg</span></div>
+              <div class="td-val-chip ext"><span>Volume (V/2)</span><span>2 m&sup3;</span></div>
+              <div class="td-val-chip int"><span>Temp (T)</span><span>300 K</span></div>
+              <div class="td-val-chip int"><span>Pressure (P)</span><span>2 bar</span></div>
+            </div>
+          </div>
+
+          <div class="td-split" style="grid-template-columns: 1fr 1fr; margin-top:12px;">
+            <div style="padding:16px; border-radius:12px; background:rgba(46,125,50,0.16); border-left:4px solid var(--green-glow);">
+              <h4 style="color:var(--green-glow); margin-bottom:4px;">Intensive Properties (T, P, &rho;)</h4>
+              <p class="td-muted" style="font-size:0.86rem;">Independent of mass. Value remains <strong>unchanged</strong> when divided and is the same at all points in the system.</p>
+            </div>
+            <div style="padding:16px; border-radius:12px; background:rgba(217,119,36,0.16); border-left:4px solid var(--gold);">
+              <h4 style="color:var(--gold); margin-bottom:4px;">Extensive Properties (m, V, E)</h4>
+              <p class="td-muted" style="font-size:0.86rem;">Dependent on mass. Value <strong>halves (m/2, V/2)</strong> when divided; total value is the sum of its parts.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 5: EQUILIBRIUM & PROCESSES EXPLORER (PAGES 17–18)
+           ================================================================== -->
+      <section class="td-panel" id="mod-4">
+        <!-- Part A: Thermodynamic Equilibrium -->
+        <div class="td-card">
+          <span class="td-badge td-badge-green">Page 17 • Equilibrium Simulator</span>
+          <h2 class="td-h2">Thermodynamic Equilibrium Checklist</h2>
+          <p class="td-muted">A system is in thermodynamic equilibrium when no macroscopic property changes after isolation. Click any condition to simulate an imbalance:</p>
+
+          <div class="td-eq-grid" id="eqGrid">
+            <button class="td-eq-toggle" data-eq="mech">
+              <strong>1. Mechanical Equilibrium</strong>
+              <div class="td-muted" style="font-size:0.8rem; margin-top:4px;">No unbalanced forces or pressure gradients.</div>
+            </button>
+            <button class="td-eq-toggle" data-eq="therm">
+              <strong>2. Thermal Equilibrium</strong>
+              <div class="td-muted" style="font-size:0.8rem; margin-top:4px;">Uniform temperature throughout the system.</div>
+            </button>
+            <button class="td-eq-toggle" data-eq="chem">
+              <strong>3. Chemical Equilibrium</strong>
+              <div class="td-muted" style="font-size:0.8rem; margin-top:4px;">No chemical reaction or composition change.</div>
+            </button>
+            <button class="td-eq-toggle" data-eq="other">
+              <strong>4. Other Equilibria</strong>
+              <div class="td-muted" style="font-size:0.8rem; margin-top:4px;">Electrical &amp; Phase equilibrium balanced.</div>
+            </button>
+          </div>
+          <div class="td-eq-banner" id="eqBanner">IN THERMODYNAMIC EQUILIBRIUM — All 4 Conditions Satisfied</div>
+        </div>
+
+        <!-- Part B: Process Visualizer -->
+        <div class="td-card">
+          <span class="td-badge td-badge-orange">Page 18 • P-V Process Visualizer</span>
+          <h2 class="td-h2">Thermodynamic Processes Explorer</h2>
+          <div class="td-proc-btns" id="procBtns">
+            <button class="td-proc-btn active" data-proc="isothermal">Isothermal (T = const)</button>
+            <button class="td-proc-btn" data-proc="isobaric">Isobaric (P = const)</button>
+            <button class="td-proc-btn" data-proc="isochoric">Isochoric (V = const)</button>
+            <button class="td-proc-btn" data-proc="isentropic">Isentropic (S = const)</button>
+          </div>
+
+          <div class="td-split">
+            <div class="td-stage">
+              <svg id="pvSvg" viewBox="0 0 540 280" role="img" aria-label="P-V Diagram and Piston-Cylinder">
+                <!-- P-V Axes -->
+                <line x1="55" y1="235" x2="295" y2="235" stroke="#94A3B8" stroke-width="2.5"/>
+                <line x1="55" y1="235" x2="55" y2="30" stroke="#94A3B8" stroke-width="2.5"/>
+                <text x="295" y="258" text-anchor="end" fill="#CBD5E1" font-size="13" font-weight="700">Volume (V)</text>
+                <text x="38" y="34" text-anchor="end" fill="#CBD5E1" font-size="13" font-weight="700">P</text>
+
+                <!-- Dynamic Process Path -->
+                <path id="pvPath" d="M 95 75 Q 155 160 260 195" fill="none" stroke="#FDBA74" stroke-width="4" stroke-linecap="round"/>
+                <circle id="pvDot1" cx="95" cy="75" r="6" fill="#4ADE80"/>
+                <circle id="pvDot2" cx="260" cy="195" r="6" fill="#F87171"/>
+                <circle id="pvMover" cx="95" cy="75" r="8" fill="#FFFFFF" stroke="#D97724" stroke-width="3"/>
+
+                <!-- Piston-Cylinder Diagram on Right -->
+                <rect x="360" y="50" width="130" height="185" rx="6" fill="none" stroke="#94A3B8" stroke-width="3"/>
+                <rect id="pistonGas" x="363" y="135" width="124" height="97" fill="rgba(56,189,248,0.28)"/>
+                <rect id="pistonHead" x="362" y="115" width="126" height="20" rx="3" fill="#D97724"/>
+                <rect id="pistonRod" x="418" y="20" width="14" height="95" fill="#CBD5E1"/>
+                <text x="425" y="258" text-anchor="middle" fill="#CBD5E1" font-size="12" font-weight="700">Piston-Cylinder</text>
+              </svg>
+            </div>
+
+            <div class="td-card" style="margin-bottom:0; background:rgba(11,19,36,0.7);">
+              <span class="td-badge td-badge-orange" id="procConstBadge">Constant: Temperature (T)</span>
+              <h3 id="procTitle" style="font-size:1.3rem; color:#FFF; margin:10px 0 8px;">Isothermal Process</h3>
+              <p id="procDesc" class="td-muted"></p>
+              <div style="margin-top:14px; padding:12px; border-radius:10px; background:rgba(46,125,50,0.18); border-left:3px solid var(--green-glow); font-family:var(--font-mono); font-size:0.9rem; color:var(--green-glow);" id="procLaw">
+                PV = Constant
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 6: CLASSROOM QUIZ (6 QUESTIONS)
+           ================================================================== -->
+      <section class="td-panel" id="mod-5">
+        <div class="td-card">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px;">
+            <div>
+              <span class="td-badge td-badge-orange">Unit 1 Assessment</span>
+              <h2 class="td-h2" style="margin-bottom:0;">Classroom Concept Quiz (6 Questions)</h2>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="td-badge td-badge-green" style="font-size:0.88rem; padding:7px 14px;" id="quizScore">Score: 0 / 6</span>
+              <button class="td-btn" id="quizResetBtn">Reset Quiz</button>
+            </div>
+          </div>
+          <div id="quizList"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. MODULE NAVIGATION, KEYBOARD ARROWS & PROJECTOR MODE
+         ---------------------------------------------------------------------- */
+      let activeMod = 0;
+      const TOTAL_MODS = 6;
+      const appEl = document.getElementById("tdApp");
+
+      function goMod(idx) {
+        activeMod = (idx + TOTAL_MODS) % TOTAL_MODS;
+        document.querySelectorAll(".td-tab").forEach((b) => b.classList.toggle("active", Number(b.dataset.mod) === activeMod));
+        document.querySelectorAll(".td-panel").forEach((p) => p.classList.toggle("active", p.id === "mod-" + activeMod));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.getElementById("modTabs").addEventListener("click", (e) => {
+        const b = e.target.closest(".td-tab");
+        if (b) goMod(Number(b.dataset.mod));
+      });
+      document.getElementById("prevModBtn").addEventListener("click", () => goMod(activeMod - 1));
+      document.getElementById("nextModBtn").addEventListener("click", () => goMod(activeMod + 1));
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT") return;
+        if (e.key === "ArrowRight") goMod(activeMod + 1);
+        if (e.key === "ArrowLeft") goMod(activeMod - 1);
+      });
+
+      document.getElementById("projBtn").addEventListener("click", () => {
+        const on = appEl.classList.toggle("projector-mode");
+        document.getElementById("projLbl").textContent = on ? "Exit Projector" : "Projector Mode";
+      });
+
+      /* ----------------------------------------------------------------------
+         2. MODULE 1: SYSTEM, BOUNDARY & ANIMATED PARTICLES
+         ---------------------------------------------------------------------- */
+      const SYS_INFO = {
+        closed: {
+          badge: "Control Mass",
+          title: "Closed System",
+          desc: "A fixed mass of matter where energy (heat or work) can cross the system boundary, but NO mass can enter or leave.",
+          energy: "ALLOWED", mass: "BLOCKED",
+          boundLbl: "Impermeable Boundary (No Mass)",
+          ex: "Gas enclosed in a sealed piston-cylinder, Electric bulb, Electric stove."
+        },
+        open: {
+          badge: "Control Volume",
+          title: "Open System",
+          desc: "Both mass (matter) and energy (heat/work) can freely cross the system boundary between the system and surroundings.",
+          energy: "ALLOWED", mass: "ALLOWED",
+          boundLbl: "Permeable / Dashed Boundary",
+          ex: "Centrifugal pump, Air compressor, IC Engine, Water turbine."
+        },
+        isolated: {
+          badge: "Completely Sealed",
+          title: "Isolated System",
+          desc: "Neither mass nor energy can cross the system boundary. There is zero interaction with the surroundings.",
+          energy: "BLOCKED", mass: "BLOCKED",
+          boundLbl: "Insulated & Impermeable Wall",
+          ex: "Ideal Thermos flask; the entire Universe is considered an isolated system."
+        }
+      };
+
+      let curSys = "closed";
+      let sysPhase = 0;
+
+      function setSystemType(type) {
+        curSys = type;
+        const d = SYS_INFO[type];
+        document.querySelectorAll(".td-sys-btn").forEach((b) => b.classList.toggle("active", b.dataset.sys === type));
+        document.getElementById("sysInfoBadge").textContent = d.badge;
+        document.getElementById("sysInfoTitle").textContent = d.title;
+        document.getElementById("sysInfoDesc").textContent = d.desc;
+        document.getElementById("sysInfoEx").textContent = d.ex;
+        document.getElementById("sysBoundLbl").textContent = d.boundLbl;
+
+        const eEl = document.getElementById("sysEnergyStatus");
+        const mEl = document.getElementById("sysMassStatus");
+        eEl.textContent = d.energy;
+        eEl.style.color = d.energy === "ALLOWED" ? "#4ADE80" : "#F87171";
+        mEl.textContent = d.mass;
+        mEl.style.color = d.mass === "ALLOWED" ? "#4ADE80" : "#F87171";
+
+        const bound = document.getElementById("sysBound");
+        const insul = document.getElementById("sysInsul");
+        if (type === "open") {
+          bound.setAttribute("stroke-dasharray", "10 6");
+          bound.setAttribute("stroke", "#38BDF8");
+          insul.setAttribute("opacity", "0");
+        } else if (type === "isolated") {
+          bound.removeAttribute("stroke-dasharray");
+          bound.setAttribute("stroke", "#94A3B8");
+          insul.setAttribute("opacity", "0.8");
+        } else {
+          bound.removeAttribute("stroke-dasharray");
+          bound.setAttribute("stroke", "#4ADE80");
+          insul.setAttribute("opacity", "0");
+        }
+      }
+
+      document.getElementById("sysSwitcher").addEventListener("click", (e) => {
+        const b = e.target.closest(".td-sys-btn");
+        if (b) setSystemType(b.dataset.sys);
+      });
+      setSystemType("closed");
+
+      function updateSysParticles() {
+        sysPhase = (sysPhase + 0.015) % 1;
+        const eGroup = document.getElementById("energyFlowGroup");
+        const mGroup = document.getElementById("massFlowGroup");
+
+        // Energy particles (top-left IN, bottom-right OUT)
+        if (curSys === "closed" || curSys === "open") {
+          const exIn = 40 + sysPhase * 155;
+          const exOut = 365 + sysPhase * 155;
+          eGroup.innerHTML =
+            `<line x1="40" y1="130" x2="180" y2="130" stroke="#FDBA74" stroke-width="2" stroke-dasharray="5 5"/>` +
+            `<circle cx="${exIn}" cy="130" r="6" fill="#FDBA74"/>` +
+            `<text x="40" y="116" fill="#FDBA74" font-size="11" font-weight="700">ENERGY IN</text>` +
+            `<line x1="380" y1="210" x2="520" y2="210" stroke="#FDBA74" stroke-width="2" stroke-dasharray="5 5"/>` +
+            `<circle cx="${exOut}" cy="210" r="6" fill="#FDBA74"/>` +
+            `<text x="455" y="230" fill="#FDBA74" font-size="11" font-weight="700">ENERGY OUT</text>`;
+        } else {
+          // Bounce off insulated wall
+          const bounce = 50 + Math.sin(sysPhase * Math.PI) * 70;
+          eGroup.innerHTML =
+            `<circle cx="${bounce}" cy="130" r="6" fill="#FDBA74"/>` +
+            `<text x="36" y="114" fill="#F87171" font-size="11" font-weight="700">NO ENERGY</text>`;
+        }
+
+        // Mass particles (bottom-left IN, top-right OUT)
+        if (curSys === "open") {
+          const mxIn = 40 + sysPhase * 155;
+          const mxOut = 365 + sysPhase * 155;
+          mGroup.innerHTML =
+            `<line x1="40" y1="210" x2="180" y2="210" stroke="#38BDF8" stroke-width="2" stroke-dasharray="5 5"/>` +
+            `<circle cx="${mxIn}" cy="210" r="6" fill="#38BDF8"/>` +
+            `<text x="40" y="230" fill="#38BDF8" font-size="11" font-weight="700">MASS IN</text>` +
+            `<line x1="380" y1="130" x2="520" y2="130" stroke="#38BDF8" stroke-width="2" stroke-dasharray="5 5"/>` +
+            `<circle cx="${mxOut}" cy="130" r="6" fill="#38BDF8"/>` +
+            `<text x="462" y="116" fill="#38BDF8" font-size="11" font-weight="700">MASS OUT</text>`;
+        } else {
+          const mb = 50 + Math.sin(sysPhase * Math.PI) * 70;
+          mGroup.innerHTML =
+            `<circle cx="${mb}" cy="210" r="6" fill="#38BDF8"/>` +
+            `<text x="36" y="230" fill="#F87171" font-size="11" font-weight="700">NO MASS</text>`;
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         3. MODULE 2: 8-CARD REAL-WORLD CLASSIFICATION CHALLENGE
+         ---------------------------------------------------------------------- */
+      const EXAMPLES = [
+        { name: "Electric Bulb", icon: "&#128161;", ans: "Closed", exp: "Electrical energy enters and light/heat leaves, but no mass crosses the sealed glass bulb." },
+        { name: "Centrifugal Pump", icon: "&#9881;", ans: "Open", exp: "Water mass continuously enters and leaves the pump while shaft work enters." },
+        { name: "Gas in Piston-Cylinder", icon: "&#128297;", ans: "Closed", exp: "Fixed mass of gas stays inside; only heat and boundary work cross." },
+        { name: "Thermos Flask", icon: "&#129514;", ans: "Isolated", exp: "Vacuum insulation blocks heat transfer and the sealed lid blocks mass transfer." },
+        { name: "IC Engine", icon: "&#128663;", ans: "Open", exp: "Air-fuel mixture enters, exhaust gases leave, and shaft work & heat cross the boundary." },
+        { name: "Electric Stove", icon: "&#128293;", ans: "Closed", exp: "Electrical energy enters and thermal energy radiates out; no mass crosses the coil." },
+        { name: "Air Compressor", icon: "&#127788;", ans: "Open", exp: "Atmospheric air enters and high-pressure air exits while electrical/shaft work enters." },
+        { name: "Refrigerator", icon: "&#10052;", ans: "Closed", exp: "Refrigerant circulates in a sealed closed loop; electrical work enters and heat is rejected." }
+      ];
+
+      let clsScoreVal = 0;
+      const clsGrid = document.getElementById("clsGrid");
+
+      function renderClsCards() {
+        clsScoreVal = 0;
+        document.getElementById("clsScore").textContent = "Score: 0 / 8";
+        clsGrid.innerHTML = "";
+        EXAMPLES.forEach((ex, i) => {
+          const c = document.createElement("div");
+          c.className = "td-cls-card";
+          c.id = "cls-card-" + i;
+          c.innerHTML =
+            `<div><div class="td-cls-icon">${ex.icon}</div>` +
+            `<h4 style="color:#FFF; font-size:1rem; margin-bottom:4px;">${i + 1}. ${ex.name}</h4></div>` +
+            `<div class="td-cls-btns">` +
+            ["Closed", "Open", "Isolated"].map((opt) => `<button class="td-cls-opt" data-idx="${i}" data-pick="${opt}">${opt}</button>`).join("") +
+            `</div><div class="td-cls-fb" id="cls-fb-${i}"></div>`;
+          clsGrid.appendChild(c);
+        });
+      }
+
+      clsGrid.addEventListener("click", (e) => {
+        const btn = e.target.closest(".td-cls-opt");
+        if (!btn) return;
+        const idx = Number(btn.dataset.idx);
+        const pick = btn.dataset.pick;
+        const card = document.getElementById("cls-card-" + idx);
+        if (card.dataset.answered === "1") return;
+        card.dataset.answered = "1";
+
+        const ex = EXAMPLES[idx];
+        const fb = document.getElementById("cls-fb-" + idx);
+        fb.classList.add("show");
+
+        if (pick === ex.ans) {
+          clsScoreVal++;
+          document.getElementById("clsScore").textContent = `Score: ${clsScoreVal} / 8`;
+          card.classList.add("is-correct");
+          btn.classList.add("picked-ok");
+          fb.innerHTML = `<strong style="color:#4ADE80;">Correct (${ex.ans}):</strong> ${ex.exp}`;
+        } else {
+          card.classList.add("is-wrong");
+          btn.classList.add("picked-no");
+          card.querySelector(`[data-pick="${ex.ans}"]`).classList.add("picked-ok");
+          fb.innerHTML = `<strong style="color:#FDBA74;">Answer: ${ex.ans} System.</strong> ${ex.exp}`;
+        }
+      });
+
+      document.getElementById("clsShowAllBtn").addEventListener("click", () => {
+        EXAMPLES.forEach((ex, i) => {
+          const card = document.getElementById("cls-card-" + i);
+          const fb = document.getElementById("cls-fb-" + i);
+          card.dataset.answered = "1";
+          card.classList.add("is-correct");
+          card.querySelector(`[data-pick="${ex.ans}"]`).classList.add("picked-ok");
+          fb.classList.add("show");
+          fb.innerHTML = `<strong style="color:#4ADE80;">${ex.ans} System:</strong> ${ex.exp}`;
+        });
+      });
+
+      document.getElementById("clsResetBtn").addEventListener("click", renderClsCards);
+      renderClsCards();
+
+      /* ----------------------------------------------------------------------
+         4. MODULE 3: MACROSCOPIC VS MICROSCOPIC SIMULATOR
+         ---------------------------------------------------------------------- */
+      const tempSlider = document.getElementById("macroTempSlider");
+      const microGroup = document.getElementById("microMolecules");
+      const MOLECULES = [];
+      for (let i = 0; i < 24; i++) {
+        MOLECULES.push({
+          x: 20 + Math.random() * 320,
+          y: 20 + Math.random() * 180,
+          vx: (Math.random() - 0.5) * 3.2,
+          vy: (Math.random() - 0.5) * 3.2
+        });
+      }
+
+      function updateMacroDisplay() {
+        const T = Number(tempSlider.value);
+        const P = (2.0 * (T / 300)).toFixed(2);
+        const speedMult = (T / 300).toFixed(2);
+        document.getElementById("macroTempLbl").textContent = T + " K";
+        document.getElementById("gTemp").textContent = T + " K";
+        document.getElementById("gPres").textContent = P + " bar";
+        document.getElementById("microSpeedLbl").textContent = speedMult + "x";
+
+        const ratio = (T - 150) / 450;
+        const r = Math.round(56 + ratio * 195);
+        const b = Math.round(248 - ratio * 210);
+        document.getElementById("macroTank").style.background = `rgba(${r}, 115, ${b}, 0.28)`;
+      }
+      tempSlider.addEventListener("input", updateMacroDisplay);
+      updateMacroDisplay();
+
+      function tickMolecules() {
+        const mult = Number(tempSlider.value) / 260;
+        let svgStr = "";
+        for (let i = 0; i < MOLECULES.length; i++) {
+          const m = MOLECULES[i];
+          m.x += m.vx * mult;
+          m.y += m.vy * mult;
+          if (m.x < 14 || m.x > 346) m.vx *= -1;
+          if (m.y < 14 || m.y > 206) m.vy *= -1;
+          m.x = Math.max(14, Math.min(346, m.x));
+          m.y = Math.max(14, Math.min(206, m.y));
+          svgStr += `<circle cx="${m.x.toFixed(1)}" cy="${m.y.toFixed(1)}" r="5" fill="#4ADE80" opacity="0.9"/>`;
+        }
+        microGroup.innerHTML = svgStr;
+      }
+
+      /* ----------------------------------------------------------------------
+         5. MODULE 4: SPLIT-THE-SYSTEM LAB
+         ---------------------------------------------------------------------- */
+      const splitChamber = document.getElementById("splitChamber");
+      const halfRight = document.getElementById("halfRight");
+
+      document.getElementById("splitSysBtn").addEventListener("click", () => {
+        splitChamber.classList.add("is-split");
+        halfRight.style.display = "flex";
+        document.getElementById("leftTitle").textContent = "Left Half (50%)";
+        document.getElementById("valM1").textContent = "5 kg (m/2)";
+        document.getElementById("valV1").textContent = "2 m\u00B3 (V/2)";
+      });
+
+      document.getElementById("resetSplitBtn").addEventListener("click", () => {
+        splitChamber.classList.remove("is-split");
+        halfRight.style.display = "none";
+        document.getElementById("leftTitle").textContent = "Undivided System";
+        document.getElementById("valM1").textContent = "10 kg";
+        document.getElementById("valV1").textContent = "4 m\u00B3";
+      });
+
+      /* ----------------------------------------------------------------------
+         6. MODULE 5: EQUILIBRIUM & PROCESSES EXPLORER
+         ---------------------------------------------------------------------- */
+      const eqState = { mech: true, therm: true, chem: true, other: true };
+      document.getElementById("eqGrid").addEventListener("click", (e) => {
+        const btn = e.target.closest(".td-eq-toggle");
+        if (!btn) return;
+        const k = btn.dataset.eq;
+        eqState[k] = !eqState[k];
+        btn.classList.toggle("is-off", !eqState[k]);
+
+        const allOk = Object.values(eqState).every(Boolean);
+        const banner = document.getElementById("eqBanner");
+        banner.classList.toggle("unbalanced", !allOk);
+        banner.textContent = allOk
+          ? "IN THERMODYNAMIC EQUILIBRIUM — All 4 Conditions Satisfied"
+          : "NOT IN EQUILIBRIUM — Macroscopic Properties Will Change!";
+      });
+
+      const PROCS = {
+        isothermal: {
+          title: "Isothermal Process",
+          constLbl: "Constant: Temperature (T)",
+          desc: "Temperature remains constant throughout the change of state. Pressure varies inversely with volume.",
+          law: "T = Constant  |  PV = Constant",
+          path: "M 95 70 Q 155 155 265 190",
+          p1: [95, 70], p2: [265, 190], pistonRange: [85, 165]
+        },
+        isobaric: {
+          title: "Isobaric Process",
+          constLbl: "Constant: Pressure (P)",
+          desc: "Pressure remains constant while volume expands or contracts, forming a horizontal line on the P-V diagram.",
+          law: "P = Constant  |  V / T = Constant",
+          path: "M 95 110 L 265 110",
+          p1: [95, 110], p2: [265, 110], pistonRange: [85, 165]
+        },
+        isochoric: {
+          title: "Isochoric (Isometric) Process",
+          constLbl: "Constant: Volume (V)",
+          desc: "Volume remains constant (piston is locked in place), forming a vertical line on the P-V diagram.",
+          law: "V = Constant  |  P / T = Constant",
+          path: "M 175 195 L 175 65",
+          p1: [175, 195], p2: [175, 65], pistonRange: [125, 125]
+        },
+        isentropic: {
+          title: "Isentropic Process",
+          constLbl: "Constant: Entropy (S)",
+          desc: "Reversible adiabatic process where entropy remains constant. The P-V curve is steeper than an isothermal curve.",
+          law: "S = Constant  |  PV^\u03B3 = Constant",
+          path: "M 95 55 Q 140 165 255 205",
+          p1: [95, 55], p2: [255, 205], pistonRange: [80, 170]
+        }
+      };
+
+      let curProc = "isothermal";
+      let procT = 0;
+
+      function selectProc(key) {
+        curProc = key;
+        const p = PROCS[key];
+        document.querySelectorAll(".td-proc-btn").forEach((b) => b.classList.toggle("active", b.dataset.proc === key));
+        document.getElementById("procTitle").textContent = p.title;
+        document.getElementById("procConstBadge").textContent = p.constLbl;
+        document.getElementById("procDesc").textContent = p.desc;
+        document.getElementById("procLaw").textContent = p.law;
+        document.getElementById("pvPath").setAttribute("d", p.path);
+        document.getElementById("pvDot1").setAttribute("cx", p.p1[0]);
+        document.getElementById("pvDot1").setAttribute("cy", p.p1[1]);
+        document.getElementById("pvDot2").setAttribute("cx", p.p2[0]);
+        document.getElementById("pvDot2").setAttribute("cy", p.p2[1]);
+      }
+
+      document.getElementById("procBtns").addEventListener("click", (e) => {
+        const b = e.target.closest(".td-proc-btn");
+        if (b) selectProc(b.dataset.proc);
+      });
+      selectProc("isothermal");
+
+      function tickProcess() {
+        procT = (procT + 0.012) % 1;
+        const p = PROCS[curProc];
+        const pathEl = document.getElementById("pvPath");
+        const len = pathEl.getTotalLength();
+        const pt = pathEl.getPointAtLength(len * procT);
+        document.getElementById("pvMover").setAttribute("cx", pt.x);
+        document.getElementById("pvMover").setAttribute("cy", pt.y);
+
+        const py = p.pistonRange[0] + (p.pistonRange[1] - p.pistonRange[0]) * procT;
+        document.getElementById("pistonHead").setAttribute("y", py);
+        document.getElementById("pistonRod").setAttribute("height", Math.max(10, py - 20));
+        document.getElementById("pistonGas").setAttribute("y", py + 20);
+        document.getElementById("pistonGas").setAttribute("height", Math.max(10, 232 - (py + 20)));
+      }
+
+      /* ----------------------------------------------------------------------
+         7. UNIFIED ANIMATION LOOP
+         ---------------------------------------------------------------------- */
+      function loop() {
+        if (activeMod === 0) updateSysParticles();
+        if (activeMod === 2) tickMolecules();
+        if (activeMod === 4) tickProcess();
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+
+      /* ----------------------------------------------------------------------
+         8. MODULE 6: CLASSROOM QUIZ (6 QUESTIONS)
+         ---------------------------------------------------------------------- */
+      const QUIZ = [
+        {
+          q: "1. In a Closed System, which of the following can cross the system boundary?",
+          opts: ["Both mass and energy", "Energy only (no mass)", "Mass only (no energy)", "Neither mass nor energy"],
+          ans: 1,
+          exp: "A closed system allows energy transfer (heat/work) across its boundary, but mass remains fixed."
+        },
+        {
+          q: "2. Which real-world device is classified as an Open System?",
+          opts: ["Electric Bulb", "Thermos Flask", "Centrifugal Pump", "Electric Stove"],
+          ans: 2,
+          exp: "A centrifugal pump allows water mass to enter and exit continuously along with shaft energy."
+        },
+        {
+          q: "3. Which branch of thermodynamics studies individual molecular behavior at a microscopic level?",
+          opts: ["Classical Thermodynamics", "Statistical Thermodynamics", "Applied Mechanics", "Fluid Statics"],
+          ans: 1,
+          exp: "Statistical thermodynamics analyzes systems at the molecular (microscopic) level, while classical thermodynamics is macroscopic."
+        },
+        {
+          q: "4. When a system is divided into two equal halves, which pair of properties remains UNCHANGED?",
+          opts: ["Mass and Volume", "Temperature and Pressure", "Mass and Temperature", "Volume and Pressure"],
+          ans: 1,
+          exp: "Temperature and Pressure are intensive properties (independent of mass), so they remain unchanged when divided."
+        },
+        {
+          q: "5. For a system to be in Thermodynamic Equilibrium, it must possess:",
+          opts: ["Only Thermal Equilibrium", "Only Mechanical Equilibrium", "Mechanical, Thermal, Chemical & other equilibria", "Constant velocity motion"],
+          ans: 2,
+          exp: "Thermodynamic equilibrium requires simultaneous mechanical, thermal, chemical, and other relevant equilibria."
+        },
+        {
+          q: "6. A thermodynamic process in which Volume remains constant is called:",
+          opts: ["Isothermal", "Isobaric", "Isochoric", "Isentropic"],
+          ans: 2,
+          exp: "Isochoric = constant volume, Isobaric = constant pressure, Isothermal = constant temperature, Isentropic = constant entropy."
+        }
+      ];
+
+      let qScore = 0;
+      const quizList = document.getElementById("quizList");
+
+      function renderQuiz() {
+        qScore = 0;
+        document.getElementById("quizScore").textContent = `Score: 0 / ${QUIZ.length}`;
+        quizList.innerHTML = "";
+        QUIZ.forEach((item, qi) => {
+          const div = document.createElement("div");
+          div.className = "td-quiz-item";
+          div.innerHTML =
+            `<div style="font-weight:700; color:#FFF; font-size:0.98rem;">${item.q}</div>` +
+            `<div class="td-quiz-opts">${item.opts.map((o, oi) => `<button class="td-opt-btn" data-q="${qi}" data-o="${oi}">${o}</button>`).join("")}</div>` +
+            `<div class="td-quiz-fb" id="qfb-${qi}"></div>`;
+          quizList.appendChild(div);
+        });
+      }
+
+      quizList.addEventListener("click", (e) => {
+        const btn = e.target.closest(".td-opt-btn");
+        if (!btn || btn.disabled) return;
+        const qi = Number(btn.dataset.q);
+        const oi = Number(btn.dataset.o);
+        const item = QUIZ[qi];
+        const all = btn.closest(".td-quiz-item").querySelectorAll(".td-opt-btn");
+        const fb = document.getElementById("qfb-" + qi);
+        all.forEach((b) => (b.disabled = true));
+
+        if (oi === item.ans) {
+          btn.classList.add("correct");
+          qScore++;
+          document.getElementById("quizScore").textContent = `Score: ${qScore} / ${QUIZ.length}`;
+          fb.className = "td-quiz-fb show ok";
+          fb.textContent = "Correct! " + item.exp;
+        } else {
+          btn.classList.add("wrong");
+          all[item.ans].classList.add("correct");
+          fb.className = "td-quiz-fb show err";
+          fb.textContent = "Not quite. " + item.exp;
+        }
+      });
+
+      document.getElementById("quizResetBtn").addEventListener("click", renderQuiz);
+      renderQuiz();
+    })();
+  </script>
+</body>
+</html>
