@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 1 Lab 2: Moving Boundary Work, P-V Processes & Heat Transfer (Pages 19–42) — UE26ME141A/B</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET (Zero External JS Dependencies)
+       ========================================================================== */
+    :root {
+      --bg-deep: #0B1324;
+      --bg-card: #13203B;
+      --bg-card-glass: rgba(19, 32, 59, 0.80);
+      --bg-panel: rgba(11, 19, 36, 0.72);
+      --orange: #F97316;
+      --orange-lt: #FDBA74;
+      --blue: #38BDF8;
+      --green: #4ADE80;
+      --green-dark: #16A34A;
+      --red: #F87171;
+      --purple: #C084FC;
+      --white: #F8FAFC;
+      --text: #E2E8F0;
+      --muted: #94A3B8;
+      --border: rgba(255, 255, 255, 0.11);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.6);
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: var(--font-sans);
+      background: var(--bg-deep);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. APP SHELL & BLUEPRINT GRID
+       ========================================================================== */
+    .lab-app {
+      position: relative;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(56, 189, 248, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 90% 85%, rgba(249, 115, 22, 0.16) 0%, transparent 45%),
+        linear-gradient(180deg, #0B1324 0%, #080E1B 100%);
+      padding-bottom: 56px;
+    }
+
+    .lab-grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* ==========================================================================
+       3. STICKY HEADER & TAB NAVIGATION
+       ========================================================================== */
+    .lab-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 19, 36, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .lab-header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .lab-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lab-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .lab-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--orange), #C2410C);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.38);
+      flex-shrink: 0;
+    }
+
+    .lab-course-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--orange-lt);
+      background: rgba(249, 115, 22, 0.16);
+      border: 1px solid rgba(253, 186, 116, 0.32);
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 3px;
+    }
+
+    .lab-title {
+      font-family: var(--font-display);
+      font-size: clamp(0.98rem, 1.8vw, 1.2rem);
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.2;
+    }
+
+    .lab-faculty {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .lab-tabs-wrap {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .lab-tabs-wrap::-webkit-scrollbar { display: none; }
+
+    .lab-tabs {
+      display: flex;
+      gap: 8px;
+      min-width: max-content;
+    }
+
+    .lab-tab {
+      background: rgba(255, 255, 255, 0.06);
+      color: #CBD5E1;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+      white-space: nowrap;
+    }
+    .lab-tab:hover { background: rgba(255, 255, 255, 0.14); color: var(--white); }
+    .lab-tab.active {
+      background: linear-gradient(135deg, var(--orange), #EA580C);
+      color: var(--white);
+      border-color: transparent;
+      box-shadow: 0 6px 16px -4px rgba(249, 115, 22, 0.55);
+    }
+
+    /* ==========================================================================
+       4. MAIN WORKSPACE & CARDS
+       ========================================================================== */
+    .lab-main {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 22px auto 0;
+      padding: 0 20px;
+    }
+
+    .lab-panel { display: none; animation: fadeSlide 0.32s var(--ease); }
+    .lab-panel.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .card-dark {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-orange { background: rgba(249, 115, 22, 0.18); color: var(--orange-lt); border: 1px solid rgba(253, 186, 116, 0.35); }
+    .badge-blue { background: rgba(56, 189, 248, 0.16); color: var(--blue); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-green { background: rgba(74, 222, 128, 0.16); color: var(--green); border: 1px solid rgba(74, 222, 128, 0.35); }
+    .badge-red { background: rgba(248, 113, 113, 0.18); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.38); }
+
+    h2.sec-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.3rem, 2.3vw, 1.75rem);
+      color: var(--white);
+      margin: 8px 0 8px;
+      line-height: 1.2;
+    }
+
+    .muted { color: var(--muted); font-size: 0.92rem; }
+
+    .split-2 {
+      display: grid;
+      grid-template-columns: 1.22fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .split-eq {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .stage {
+      background: linear-gradient(180deg, #070E1C 0%, #0D182E 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      overflow: hidden;
+    }
+    .stage svg { width: 100%; height: auto; display: block; }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+    .btn-orange { background: linear-gradient(135deg, var(--orange), #C2410C); border-color: rgba(253, 186, 116, 0.4); }
+    .btn-green { background: linear-gradient(135deg, #22C55E, #15803D); border-color: rgba(74, 222, 128, 0.4); }
+    .btn-blue { background: linear-gradient(135deg, #0284C7, #0369A1); border-color: rgba(56, 189, 248, 0.4); }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+    .pill-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .pill-btn:hover { border-color: var(--orange-lt); }
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.28), rgba(56, 189, 248, 0.18));
+      border-color: var(--orange);
+      color: var(--white);
+      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.22);
+    }
+
+    .slider-group { margin-bottom: 13px; }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .slider-val { font-family: var(--font-mono); color: var(--orange-lt); }
+    input[type="range"].range {
+      width: 100%;
+      accent-color: var(--orange);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .readout-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .readout {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      text-align: center;
+    }
+    .readout-lbl { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .readout-num { font-family: var(--font-mono); font-size: 1.25rem; font-weight: 800; color: var(--white); margin-top: 2px; }
+
+    .formula-box {
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 3px solid var(--blue);
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      color: #E0F2FE;
+      line-height: 1.6;
+    }
+
+    /* Reference Table */
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table.ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 600px;
+    }
+    table.ref-table th, table.ref-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    table.ref-table th {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--orange-lt);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    table.ref-table tr.hl-row { background: rgba(249, 115, 22, 0.12); }
+
+    /* ==========================================================================
+       5. MODULE 2: OTHER FORMS OF WORK
+       ========================================================================== */
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 18px;
+    }
+    .work-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .work-out {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: rgba(74, 222, 128, 0.12);
+      border: 1px solid rgba(74, 222, 128, 0.3);
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--green);
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       6. MODULE 3: HEAT VS WORK
+       ========================================================================== */
+    .sign-toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .sign-btn {
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+    }
+    .sign-btn.on-pos { border-color: var(--green); background: rgba(74, 222, 128, 0.16); color: #FFF; }
+    .sign-btn.on-neg { border-color: var(--red); background: rgba(248, 113, 113, 0.16); color: #FFF; }
+
+    .comp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .comp-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+    }
+    .comp-card h4 { color: var(--orange-lt); font-size: 0.94rem; margin-bottom: 6px; }
+    .comp-card p { font-size: 0.84rem; color: var(--muted); }
+
+    /* ==========================================================================
+       7. MODULE 4: SOLVED NUMERICALS
+       ========================================================================== */
+    .num-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .num-field label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .num-field input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(7, 14, 28, 0.85);
+      color: var(--white);
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      outline: none;
+    }
+    .num-field input:focus { border-color: var(--blue); }
+
+    .step-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .step-item {
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 3px solid var(--green);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 0.86rem;
+    }
+    .step-item code {
+      display: block;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      color: var(--orange-lt);
+      font-size: 0.84rem;
+    }
+
+    /* ==========================================================================
+       8. MODULE 5: CLASSROOM QUIZ
+       ========================================================================== */
+    .quiz-prog-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0 18px;
+    }
+    .quiz-prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--green));
+      transition: width 0.35s var(--ease);
+    }
+    .quiz-q {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .quiz-opts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .q-opt {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .q-opt:hover:not(:disabled) { border-color: var(--orange-lt); background: rgba(249, 115, 22, 0.14); }
+    .q-opt.ok { background: rgba(74, 222, 128, 0.22); border-color: var(--green); color: #FFF; }
+    .q-opt.no { background: rgba(248, 113, 113, 0.22); border-color: var(--red); color: #FFF; }
+    .q-fb {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+    }
+    .q-fb.show { display: block; }
+    .q-fb.ok { background: rgba(74, 222, 128, 0.14); border-left: 3px solid var(--green); color: #DCFCE7; }
+    .q-fb.no { background: rgba(248, 113, 113, 0.14); border-left: 3px solid var(--red); color: #FEE2E2; }
+
+    /* ==========================================================================
+       9. RESPONSIVE
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .split-2, .split-eq { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .lab-header { padding: 10px 12px; }
+      .lab-main { padding: 0 12px; }
+      .card { padding: 15px; }
+      .readout-grid, .sign-toggle-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="lab-app">
+    <div class="lab-grid-bg" aria-hidden="true"></div>
+
+    <!-- ====================================================================
+         STICKY HEADER
+         ==================================================================== -->
+    <header class="lab-header">
+      <div class="lab-header-inner">
+        <div class="lab-top-row">
+          <div class="lab-brand">
+            <div class="lab-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+            </div>
+            <div>
+              <span class="lab-course-pill">UE26ME141A/B • Unit 1 • Pages 19–42</span>
+              <div class="lab-title">Moving Boundary Work, P-V Processes &amp; Heat Transfer</div>
+              <div class="lab-faculty">Prof. Ravishankar M K • Department of Mechanical Engineering, PES University</div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="lab-tabs-wrap" aria-label="Lab Modules">
+          <div class="lab-tabs" id="mainTabs">
+            <button class="lab-tab active" data-tab="0">1. p dV &amp; P-V Simulator</button>
+            <button class="lab-tab" data-tab="1">2. Other Forms of Work</button>
+            <button class="lab-tab" data-tab="2">3. Heat vs. Work Lab</button>
+            <button class="lab-tab" data-tab="3">4. Solved Numericals</button>
+            <button class="lab-tab" data-tab="4">5. Classroom Quiz</button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="lab-main">
+
+      <!-- ==================================================================
+           MODULE 1: MOVING BOUNDARY (p dV) WORK & 5-PROCESS P-V SIMULATOR
+           ================================================================== -->
+      <section class="lab-panel active" id="tab-0">
+        <div class="card">
+          <span class="badge badge-orange">Pages 22–27 • Quasi-Static Boundary Work</span>
+          <h2 class="sec-title">Moving Boundary (p dV) Work &amp; 5-Process P-V Simulator</h2>
+          <p class="muted">
+            Select a thermodynamic process and adjust initial/final states to watch the synchronized piston-cylinder, differential work strip (<em>p&middot;dV</em>), and shaded area under the P-V curve.
+          </p>
+
+          <div class="pill-row" id="procSelector">
+            <button class="pill-btn active" data-proc="isothermal">1. Isothermal (PV = C)</button>
+            <button class="pill-btn" data-proc="adiabatic">2. Adiabatic (PV<sup>&gamma;</sup> = C)</button>
+            <button class="pill-btn" data-proc="polytropic">3. Polytropic (PV<sup>n</sup> = C)</button>
+            <button class="pill-btn" data-proc="isobaric">4. Isobaric (P = C)</button>
+            <button class="pill-btn" data-proc="isochoric">5. Isochoric (V = C)</button>
+          </div>
+
+          <div class="split-2">
+            <!-- Left: Synchronized Piston-Cylinder + Live P-V Diagram -->
+            <div class="stage">
+              <svg id="pvSimSvg" viewBox="0 0 600 410" role="img" aria-label="Synchronized Piston-Cylinder and P-V Diagram">
+                <!-- Top: Piston-Cylinder Assembly -->
+                <text x="18" y="22" fill="#94A3B8" font-size="11.5" font-weight="700" letter-spacing="1">QUASI-STATIC PISTON-CYLINDER ASSEMBLY</text>
+                <rect x="60" y="34" width="460" height="86" rx="6" fill="#060B16" stroke="#64748B" stroke-width="3"/>
+                <!-- Gas region -->
+                <rect id="simGas" x="63" y="37" width="160" height="80" fill="rgba(56, 189, 248, 0.28)"/>
+                <!-- Differential strip dx -->
+                <rect id="simDxStrip" x="210" y="37" width="12" height="80" fill="rgba(249, 115, 22, 0.55)"/>
+                <!-- Piston Head & Rod -->
+                <rect id="simPiston" x="223" y="36" width="22" height="82" rx="3" fill="#F97316"/>
+                <rect id="simRod" x="245" y="70" width="280" height="14" rx="2" fill="#CBD5E1"/>
+                <text id="simPistonLbl" x="140" y="82" text-anchor="middle" fill="#FFF" font-size="12" font-weight="800">GAS</text>
+                <!-- Dashed projection line down to P-V -->
+                <line id="simProjLine" x1="223" y1="120" x2="223" y2="355" stroke="#FDBA74" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.65"/>
+
+                <!-- Bottom: P-V Diagram -->
+                <text x="18" y="150" fill="#94A3B8" font-size="11.5" font-weight="700" letter-spacing="1">LIVE P-V DIAGRAM (SHADED AREA = WORK &int; p dV)</text>
+                <!-- Grid lines -->
+                <line x1="65" y1="355" x2="555" y2="355" stroke="#94A3B8" stroke-width="2.5"/>
+                <line x1="65" y1="355" x2="65" y2="165" stroke="#94A3B8" stroke-width="2.5"/>
+                <text x="555" y="378" text-anchor="end" fill="#CBD5E1" font-size="12" font-weight="700">Volume V (m&sup3;)</text>
+                <text x="55" y="172" text-anchor="end" fill="#CBD5E1" font-size="12" font-weight="700">P (kPa)</text>
+
+                <!-- Shaded Work Area -->
+                <path id="simAreaPath" d="" fill="rgba(74, 222, 128, 0.22)" stroke="none"/>
+                <!-- Differential Strip dV under curve -->
+                <rect id="simDvRect" x="150" y="250" width="12" height="105" fill="rgba(249, 115, 22, 0.55)"/>
+                <!-- Process Curve -->
+                <path id="simCurvePath" d="" fill="none" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round"/>
+
+                <!-- State 1, State 2 & Live Dot -->
+                <circle id="simPt1" cx="120" cy="220" r="6" fill="#4ADE80"/>
+                <text id="simLbl1" x="120" y="208" text-anchor="middle" fill="#4ADE80" font-size="11.5" font-weight="800">1</text>
+
+                <circle id="simPt2" cx="420" cy="300" r="6" fill="#F87171"/>
+                <text id="simLbl2" x="420" y="288" text-anchor="middle" fill="#F87171" font-size="11.5" font-weight="800">2</text>
+
+                <circle id="simLivePt" cx="223" cy="260" r="7.5" fill="#FFFFFF" stroke="#F97316" stroke-width="3"/>
+                <text x="310" y="396" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="600">Orange strip = differential work &delta;W = p &middot; dV</text>
+              </svg>
+            </div>
+
+            <!-- Right: Sliders, Readouts & Derivation -->
+            <div class="card-dark">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <span class="badge badge-blue" id="simProcBadge">Isothermal Process</span>
+                <button class="btn btn-orange" id="simPlayBtn" style="padding:6px 13px; font-size:0.78rem;">Pause Animation</button>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-head"><span>Initial Pressure (P<sub>1</sub>)</span><span class="slider-val" id="outP1">300 kPa</span></div>
+                <input type="range" class="range" id="inP1" min="100" max="600" step="10" value="300" />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-head"><span>Initial Volume (V<sub>1</sub>)</span><span class="slider-val" id="outV1">0.20 m&sup3;</span></div>
+                <input type="range" class="range" id="inV1" min="0.10" max="0.50" step="0.02" value="0.20" />
+              </div>
+
+              <div class="slider-group" id="grpV2">
+                <div class="slider-head"><span>Final Volume (V<sub>2</sub>)</span><span class="slider-val" id="outV2">0.60 m&sup3;</span></div>
+                <input type="range" class="range" id="inV2" min="0.10" max="0.80" step="0.02" value="0.60" />
+              </div>
+
+              <div class="slider-group" id="grpN" style="display:none;">
+                <div class="slider-head"><span>Polytropic Index (n)</span><span class="slider-val" id="outN">1.30</span></div>
+                <input type="range" class="range" id="inN" min="0.50" max="2.00" step="0.05" value="1.30" />
+              </div>
+
+              <div class="readout-grid">
+                <div class="readout">
+                  <div class="readout-lbl">Final Pressure (P<sub>2</sub>)</div>
+                  <div class="readout-num" id="resP2" style="color:var(--blue);">100.0 kPa</div>
+                </div>
+                <div class="readout">
+                  <div class="readout-lbl">Boundary Work (W<sub>1-2</sub>)</div>
+                  <div class="readout-num" id="resW" style="color:var(--green);">+65.92 kJ</div>
+                </div>
+              </div>
+
+              <div style="margin-bottom:12px; text-align:center;">
+                <span class="badge badge-green" id="resSignBadge">+ve Expansion • Work Done BY System</span>
+              </div>
+
+              <div class="formula-box" id="resFormula">
+                &delta;W = F &middot; dx = (p &middot; A) &middot; dx = p &middot; dV<br>
+                W<sub>1-2</sub> = &int; p dV = P<sub>1</sub>V<sub>1</sub> ln(V<sub>2</sub> / V<sub>1</sub>)
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Reference Table -->
+          <div class="table-wrap">
+            <table class="ref-table" id="procRefTable">
+              <thead>
+                <tr><th>#</th><th>Process</th><th>P-V Relation</th><th>Expression for p dV Work</th></tr>
+              </thead>
+              <tbody>
+                <tr data-r="isothermal" class="hl-row"><td>1</td><td><strong>Isothermal</strong></td><td>PV = C (P<sub>1</sub>V<sub>1</sub> = P<sub>2</sub>V<sub>2</sub>)</td><td>W = P<sub>1</sub>V<sub>1</sub> ln(V<sub>2</sub> / V<sub>1</sub>)</td></tr>
+                <tr data-r="adiabatic"><td>2</td><td><strong>Adiabatic</strong></td><td>PV<sup>&gamma;</sup> = C (&gamma; = 1.4)</td><td>W = (P<sub>1</sub>V<sub>1</sub> &minus; P<sub>2</sub>V<sub>2</sub>) / (&gamma; &minus; 1)</td></tr>
+                <tr data-r="polytropic"><td>3</td><td><strong>Polytropic</strong></td><td>PV<sup>n</sup> = C</td><td>W = (P<sub>1</sub>V<sub>1</sub> &minus; P<sub>2</sub>V<sub>2</sub>) / (n &minus; 1)</td></tr>
+                <tr data-r="isobaric"><td>4</td><td><strong>Isobaric</strong></td><td>P = C (dP = 0)</td><td>W = P (V<sub>2</sub> &minus; V<sub>1</sub>)</td></tr>
+                <tr data-r="isochoric"><td>5</td><td><strong>Isochoric</strong></td><td>V = C (dV = 0)</td><td>W = 0</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 2: OTHER FORMS OF WORK (PAGES 28–29)
+           ================================================================== -->
+      <section class="lab-panel" id="tab-1">
+        <div class="card">
+          <span class="badge badge-blue">Pages 28–29 • Non-Boundary Work Transfers</span>
+          <h2 class="sec-title">Other Forms of Work — Interactive Calculators</h2>
+          <p class="muted" style="margin-bottom:18px;">Adjust parameters in each mini-lab to visualize and compute all 5 forms of mechanical, electrical, surface, elastic, and flow work.</p>
+
+          <div class="work-grid">
+            <!-- 1. Shaft Work -->
+            <div class="work-card">
+              <div>
+                <span class="badge badge-orange">1. Shaft Work</span>
+                <div class="stage" style="margin:10px 0;">
+                  <svg viewBox="0 0 260 95" role="img" aria-label="Rotating Shaft">
+                    <rect x="20" y="38" width="160" height="18" rx="4" fill="#64748B"/>
+                    <g id="shaftWheel" transform="translate(195,47)">
+                      <circle r="32" fill="none" stroke="#F97316" stroke-width="5"/>
+                      <line x1="-28" y1="0" x2="28" y2="0" stroke="#FDBA74" stroke-width="3"/>
+                      <line x1="0" y1="-28" x2="0" y2="28" stroke="#FDBA74" stroke-width="3"/>
+                      <circle r="7" fill="#FFF"/>
+                    </g>
+                  </svg>
+                </div>
+                <div class="slider-group">
+                  <div class="slider-head"><span>Torque T</span><span class="slider-val" id="oShaftT">50 N&middot;m</span></div>
+                  <input type="range" class="range" id="iShaftT" min="5" max="200" value="50" />
+                </div>
+                <div class="slider-group">
+                  <div class="slider-head"><span>Speed N</span><span class="slider-val" id="oShaftN">1200 rpm</span></div>
+                  <input type="range" class="range" id="iShaftN" min="100" max="3000" step="50" value="1200" />
+                </div>
+              </div>
+              <div class="work-out" id="resShaft">W&#775; = 6283.2 W (6.28 kW)</div>
+            </div>
+
+            <!-- 2. Electric Work -->
+            <div class="work-card">
+              <div>
+                <span class="badge badge-blue">2. Electric Work</span>
+                <div class="stage" style="margin:10px 0;">
+                  <svg viewBox="0 0 260 95" role="img" aria-label="Electric Work Circuit">
+                    <rect x="22" y="18" width="216" height="58" rx="8" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-dasharray="6 4"/>
+                    <rect x="10" y="32" width="28" height="30" rx="4" fill="#F97316"/>
+                    <text x="24" y="51" text-anchor="middle" fill="#FFF" font-size="11" font-weight="800">V</text>
+                    <rect x="175" y="32" width="54" height="30" rx="6" fill="#1E293B" stroke="#4ADE80" stroke-width="2"/>
+                    <text x="202" y="51" text-anchor="middle" fill="#4ADE80" font-size="11" font-weight="800">LOAD</text>
+                    <circle id="elecDot" cx="80" cy="18" r="5" fill="#FDBA74"/>
+                  </svg>
+                </div>
+                <div class="slider-group">
+                  <div class="slider-head"><span>Voltage V</span><span class="slider-val" id="oElecV">230 V</span></div>
+                  <input type="range" class="range" id="iElecV" min="12" max="440" value="230" />
+                </div>
+                <div class="slider-group">
+                  <div class="slider-head"><span>Current I</span><span class="slider-val" id="oElecI">5.0 A</span></div>
+                  <input type="range" class="range" id="iElecI" min="0.5" max="20" step="0.5" value="5" />
+                </div>
+              </div>
+              <div class="work-out" id="resElec">W&#775; = V &middot; I = 1150.0 W</div>
+            </div>
+
+            <!-- 3. Surface Tension Work -->
+            <div class="work-card">
+              <div>
+                <span class="badge badge-green">3. Surface Tension Work</span>
+                <div class="stage" style="margin:10px 0;">
+                  <svg viewBox="0 0 260 95" role="img" aria-label="Surface Tension Film">
+                    <polyline points="210,16 40,16 40,78 210,78" fill="none" stroke="#94A3B8" stroke-width="3"/>
+                    <rect id="surfFilm" x="42" y="18" width="100" height="58" fill="rgba(56,189,248,0.28)"/>
+                    <line id="surfBar" x1="142" y1="12" x2="142" y2="82" stroke="#4ADE80" stroke-width="4"/>
+                  </svg>
+                </div>
+                <div class="slider-group">
+                  <div class="slider-head"><span>Surface Tension &sigma;</span><span class="slider-val" id="oSurfS">0.072 N/m</span></div>
+                  <input type="range" class="range" id="iSurfS" min="0.02" max="0.50" step="0.004" value="0.072" />
+                </div>
+                <div class="slider-group">
+                  <div class="slider-head"><span>Area Change &Delta;A</span><span class="slider-val" id="oSurfA">0.50 m&sup2;</span></div>
+                  <input type="range" class="range" id="iSurfA" min="0.05" max="2.00" step="0.05" value="0.50" />
+                </div>
+              </div>
+              <div class="work-out" id="resSurf">W = &sigma; &middot; A = 0.0360 J</div>
+            </div>
+
+            <!-- 4. Stretching a Wire -->
+            <div class="work-card">
+              <div>
+                <span class="badge badge-orange">4. Stretching a Wire</span>
+                <p class="muted" style="font-size:0.78rem; margin:6px 0 10px;">W = &minus;(A&middot;E&middot;L / 2) &middot; (&epsilon;<sub>2</sub>&sup2; &minus; &epsilon;<sub>1</sub>&sup2;)</p>
+                <div class="slider-group">
+                  <div class="slider-head"><span>Area A (mm&sup2;)</span><span class="slider-val" id="oWireA">10 mm&sup2;</span></div>
+                  <input type="range" class="range" id="iWireA" min="2" max="50" value="10" />
+                </div>
+                <div class="slider-group">
+                  <div class="slider-head"><span>Young's Modulus E</span><span class="slider-val" id="oWireE">200 GPa</span></div>
+                  <input type="range" class="range" id="iWireE" min="50" max="300" step="10" value="200" />
+                </div>
+                <div class="slider-group">
+                  <div class="slider-head"><span>Length L / Final Strain &epsilon;<sub>2</sub></span><span class="slider-val" id="oWireEps">2.0 m | 0.002</span></div>
+                  <input type="range" class="range" id="iWireEps" min="0.0005" max="0.005" step="0.0005" value="0.002" />
+                </div>
+              </div>
+              <div class="work-out" id="resWire">W = -8.00 J (Work ON Wire)</div>
+            </div>
+
+            <!-- 5. Flow Work -->
+            <div class="work-card">
+              <div>
+                <span class="badge badge-blue">5. Flow Work</span>
+                <div class="stage" style="margin:10px 0;">
+                  <svg viewBox="0 0 260 95" role="img" aria-label="Flow Work Pipe">
+                    <line x1="20" y1="22" x2="240" y2="22" stroke="#94A3B8" stroke-width="3"/>
+                    <line x1="20" y1="72" x2="240" y2="72" stroke="#94A3B8" stroke-width="3"/>
+                    <rect id="flowSlug" x="50" y="25" width="75" height="44" rx="4" fill="rgba(56,189,248,0.38)" stroke="#38BDF8" stroke-width="2"/>
+                    <text x="130" y="51" text-anchor="middle" fill="#FFF" font-size="11" font-weight="800">P &rarr; Fluid Element</text>
+                  </svg>
+                </div>
+                <div class="slider-group">
+                  <div class="slider-head"><span>Pressure P</span><span class="slider-val" id="oFlowP">250 kPa</span></div>
+                  <input type="range" class="range" id="iFlowP" min="50" max="1000" step="10" value="250" />
+                </div>
+                <div class="slider-group">
+                  <div class="slider-head"><span>Volume V</span><span class="slider-val" id="oFlowV">0.40 m&sup3;</span></div>
+                  <input type="range" class="range" id="iFlowV" min="0.05" max="1.50" step="0.05" value="0.40" />
+                </div>
+              </div>
+              <div class="work-out" id="resFlow">W = P &middot; V = 100.0 kJ</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 3: HEAT VS. WORK INTERACTIVE LAB (PAGES 30–34)
+           ================================================================== -->
+      <section class="lab-panel" id="tab-2">
+        <div class="split-eq">
+          <!-- Left: Copper Block in Cold Water Simulator -->
+          <div class="card">
+            <span class="badge badge-orange">Pages 30–31 • Transient Heat Transfer</span>
+            <h2 class="sec-title">Copper Block in Cold Water</h2>
+            <p class="muted" style="margin-bottom:12px;">Heat flows only while a temperature difference exists and ceases completely at thermal equilibrium.</p>
+
+            <div class="stage" style="margin-bottom:14px;">
+              <svg id="heatSvg" viewBox="0 0 420 245" role="img" aria-label="Hot copper block immersed in cold water">
+                <!-- String -->
+                <line id="cuString" x1="210" y1="0" x2="210" y2="55" stroke="#CBD5E1" stroke-width="2"/>
+                <!-- Beaker -->
+                <path d="M 105 95 L 118 225 L 302 225 L 315 95" fill="none" stroke="#94A3B8" stroke-width="3.5" stroke-linejoin="round"/>
+                <!-- Water -->
+                <path id="waterFill" d="M 111 130 L 120 222 L 300 222 L 309 130 Z" fill="rgba(56, 189, 248, 0.35)"/>
+                <!-- Copper Block -->
+                <rect id="cuBlock" x="178" y="38" width="64" height="44" rx="5" fill="#F97316" stroke="#FDBA74" stroke-width="2"/>
+                <text id="cuBlockTxt" x="210" y="65" text-anchor="middle" fill="#FFF" font-size="12" font-weight="800">200&deg;C</text>
+                <!-- Heat Transfer Arrows (visible only during transfer) -->
+                <g id="heatArrows" opacity="0">
+                  <path d="M 172 168 L 138 168" stroke="#FDBA74" stroke-width="3" stroke-linecap="round"/>
+                  <polygon points="134,168 144,162 144,174" fill="#FDBA74"/>
+                  <path d="M 248 168 L 282 168" stroke="#FDBA74" stroke-width="3" stroke-linecap="round"/>
+                  <polygon points="286,168 276,162 276,174" fill="#FDBA74"/>
+                  <text x="210" y="122" text-anchor="middle" fill="#FDBA74" font-size="11.5" font-weight="800">HEAT TRANSFER (Q)</text>
+                </g>
+                <text id="waterTempTxt" x="210" y="212" text-anchor="middle" fill="#E0F2FE" font-size="12" font-weight="800">Water: 20.0&deg;C</text>
+              </svg>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head"><span>Initial Copper Temp</span><span class="slider-val" id="oCuT">200 &deg;C</span></div>
+              <input type="range" class="range" id="iCuT" min="50" max="300" value="200" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-head"><span>Initial Water Temp</span><span class="slider-val" id="oWatT">20 &deg;C</span></div>
+              <input type="range" class="range" id="iWatT" min="10" max="40" value="20" />
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+              <button class="btn btn-orange" id="immerseBtn">Immerse Block</button>
+              <button class="btn" id="resetHeatBtn">Reset</button>
+              <span class="badge badge-blue" id="heatStatusBadge" style="margin-left:auto;">Ready</span>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Sign Convention Trainer -->
+          <div class="card">
+            <span class="badge badge-green">Pages 21, 32 &amp; 34 • Sign Convention Trainer</span>
+            <h2 class="sec-title">Heat &amp; Work Sign Conventions</h2>
+            <p class="muted" style="margin-bottom:12px;">Toggle energy interactions across the system boundary to master standard thermodynamic signs.</p>
+
+            <div class="stage">
+              <svg viewBox="0 0 420 220" role="img" aria-label="Sign Convention System Diagram">
+                <ellipse cx="210" cy="110" rx="92" ry="56" fill="rgba(56,189,248,0.12)" stroke="#38BDF8" stroke-width="3" stroke-dasharray="6 4"/>
+                <text x="210" y="115" text-anchor="middle" fill="#FFF" font-size="16" font-weight="800">SYSTEM</text>
+
+                <!-- Q1: Heat In (+ve) -->
+                <g id="arrQ1" opacity="1">
+                  <line x1="25" y1="68" x2="122" y2="88" stroke="#4ADE80" stroke-width="3.5"/>
+                  <polygon points="128,89 116,81 114,93" fill="#4ADE80"/>
+                  <text x="20" y="58" fill="#4ADE80" font-size="12" font-weight="800">Q1 (+ve In)</text>
+                </g>
+                <!-- Q2: Heat Out (-ve) -->
+                <g id="arrQ2" opacity="0.2">
+                  <line x1="298" y1="130" x2="390" y2="152" stroke="#F87171" stroke-width="3.5"/>
+                  <polygon points="396,154 385,145 382,157" fill="#F87171"/>
+                  <text x="310" y="172" fill="#F87171" font-size="12" font-weight="800">Q2 (-ve Out)</text>
+                </g>
+                <!-- W1: Work On (-ve) -->
+                <g id="arrW1" opacity="0.2">
+                  <line x1="25" y1="152" x2="122" y2="132" stroke="#F87171" stroke-width="3.5"/>
+                  <polygon points="128,131 114,127 116,139" fill="#F87171"/>
+                  <text x="20" y="172" fill="#F87171" font-size="12" font-weight="800">W1 (-ve On)</text>
+                </g>
+                <!-- W2: Work By (+ve) -->
+                <g id="arrW2" opacity="1">
+                  <line x1="298" y1="88" x2="390" y2="68" stroke="#4ADE80" stroke-width="3.5"/>
+                  <polygon points="396,66 382,63 385,75" fill="#4ADE80"/>
+                  <text x="310" y="58" fill="#4ADE80" font-size="12" font-weight="800">W2 (+ve By)</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="sign-toggle-grid" id="signToggles">
+              <button class="sign-btn on-pos" data-s="q1">Q<sub>1</sub>: Heat Added (+ve)</button>
+              <button class="sign-btn" data-s="q2">Q<sub>2</sub>: Heat Removed (&minus;ve)</button>
+              <button class="sign-btn" data-s="w1">W<sub>1</sub>: Work ON System (&minus;ve)</button>
+              <button class="sign-btn on-pos" data-s="w2">W<sub>2</sub>: Work BY System (+ve)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comparison Cards -->
+        <div class="card">
+          <span class="badge badge-blue">Page 33 • Key Concepts</span>
+          <h2 class="sec-title">Comparison Between Heat &amp; Work</h2>
+          <div class="comp-grid">
+            <div class="comp-card">
+              <h4>1. Energy vs. Heat/Work</h4>
+              <p>Systems do <strong>not</strong> possess heat or work; they only possess <strong>energy</strong>. Heat and work are modes of energy transfer.</p>
+            </div>
+            <div class="comp-card">
+              <h4>2. Transient Phenomena</h4>
+              <p>Both heat and work exist only while energy is in transition across a boundary. Once transfer stops, neither exists.</p>
+            </div>
+            <div class="comp-card">
+              <h4>3. Boundary Phenomena</h4>
+              <p>Both are recognized only at the <strong>system boundary</strong>. Redefining the boundary can turn heat into work or vice versa.</p>
+            </div>
+            <div class="comp-card">
+              <h4>4. Path Functions</h4>
+              <p>Both depend on the exact path followed between states (not just end states) and are represented by inexact differentials (&delta;Q, &delta;W).</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 4: INTERACTIVE SOLVED NUMERICALS (PAGES 35–42)
+           ================================================================== -->
+      <section class="lab-panel" id="tab-3">
+        <div class="card">
+          <span class="badge badge-orange">Pages 35–42 • Interactive What-If Mode</span>
+          <h2 class="sec-title">Solved Classroom Numericals (All 4 Problems)</h2>
+          <p class="muted">Explore all 4 syllabus numericals step-by-step, or edit the input values to test "What-If" scenarios with live recalculations and P-V plots.</p>
+
+          <div class="pill-row" id="numTabs">
+            <button class="pill-btn active" data-num="0">Numerical 1: Isothermal</button>
+            <button class="pill-btn" data-num="1">Numerical 2: Polytropic</button>
+            <button class="pill-btn" data-num="2">Numerical 3: Two-Stage A&rarr;B&rarr;C</button>
+            <button class="pill-btn" data-num="3">Numerical 4: Linear P = x + yV</button>
+          </div>
+
+          <div class="split-2">
+            <div class="card-dark">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <span class="badge badge-blue" id="numTag">Page 35</span>
+                <button class="btn" id="numResetBtn" style="padding:6px 12px; font-size:0.76rem;">Reset to Slide Values</button>
+              </div>
+              <p id="numStmt" style="font-size:0.92rem; color:#FFF; font-weight:600; margin-bottom:12px;"></p>
+
+              <div class="num-inputs" id="numInputs"></div>
+
+              <div style="display:flex; gap:10px; align-items:center; margin-top:8px;">
+                <button class="btn btn-green" id="numRevealBtn">Toggle Step-by-Step Solution</button>
+                <span id="numFinalAns" style="font-family:var(--font-mono); font-weight:800; color:var(--green); font-size:0.98rem;"></span>
+              </div>
+
+              <div class="step-list" id="numSteps"></div>
+            </div>
+
+            <div class="stage">
+              <svg id="numSvg" viewBox="0 0 460 320" role="img" aria-label="Numerical P-V Diagram"></svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 5: CLASSROOM QUIZ (6 MCQS)
+           ================================================================== -->
+      <section class="lab-panel" id="tab-4">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <span class="badge badge-orange">Unit 1 Lab 2 Assessment</span>
+              <h2 class="sec-title" style="margin-bottom:0;">Classroom Concept Quiz (6 Questions)</h2>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="badge badge-green" id="quizScore" style="font-size:0.86rem; padding:7px 14px;">Score: 0 / 6</span>
+              <button class="btn" id="quizRetryBtn">Retry Quiz</button>
+            </div>
+          </div>
+
+          <div class="quiz-prog-bg"><div class="quiz-prog-fill" id="quizProg"></div></div>
+          <div id="quizBox"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. MAIN TAB NAVIGATION
+         ---------------------------------------------------------------------- */
+      let activeTab = 0;
+      document.getElementById("mainTabs").addEventListener("click", (e) => {
+        const b = e.target.closest(".lab-tab");
+        if (!b) return;
+        activeTab = Number(b.dataset.tab);
+        document.querySelectorAll(".lab-tab").forEach((el) => el.classList.toggle("active", Number(el.dataset.tab) === activeTab));
+        document.querySelectorAll(".lab-panel").forEach((el) => el.classList.toggle("active", el.id === "tab-" + activeTab));
+      });
+
+      /* ----------------------------------------------------------------------
+         2. MODULE 1: MOVING BOUNDARY (p dV) WORK & 5-PROCESS SIMULATOR
+         ---------------------------------------------------------------------- */
+      let curProc = "isothermal";
+      let simPlaying = true;
+      let animT = 0;
+
+      const inP1 = document.getElementById("inP1");
+      const inV1 = document.getElementById("inV1");
+      const inV2 = document.getElementById("inV2");
+      const inN = document.getElementById("inN");
+
+      function calcProcess(proc, P1, V1, V2, n) {
+        let P2 = P1, W = 0, formula = "";
+        if (proc === "isothermal") {
+          P2 = (P1 * V1) / V2;
+          W = P1 * V1 * Math.log(V2 / V1);
+          formula = "&delta;W = F&middot;dx = p&middot;A&middot;dx = p&middot;dV<br>W<sub>1-2</sub> = P<sub>1</sub>V<sub>1</sub> ln(V<sub>2</sub>/V<sub>1</sub>) = " + W.toFixed(2) + " kJ";
+        } else if (proc === "adiabatic") {
+          const g = 1.4;
+          P2 = P1 * Math.pow(V1 / V2, g);
+          W = (P1 * V1 - P2 * V2) / (g - 1);
+          formula = "PV<sup>1.4</sup> = C &rArr; P<sub>2</sub> = P<sub>1</sub>(V<sub>1</sub>/V<sub>2</sub>)<sup>1.4</sup><br>W<sub>1-2</sub> = (P<sub>1</sub>V<sub>1</sub> &minus; P<sub>2</sub>V<sub>2</sub>) / (1.4 &minus; 1) = " + W.toFixed(2) + " kJ";
+        } else if (proc === "polytropic") {
+          P2 = P1 * Math.pow(V1 / V2, n);
+          W = Math.abs(n - 1) < 0.01 ? P1 * V1 * Math.log(V2 / V1) : (P1 * V1 - P2 * V2) / (n - 1);
+          formula = "PV<sup>" + n.toFixed(2) + "</sup> = C<br>W<sub>1-2</sub> = (P<sub>1</sub>V<sub>1</sub> &minus; P<sub>2</sub>V<sub>2</sub>) / (" + n.toFixed(2) + " &minus; 1) = " + W.toFixed(2) + " kJ";
+        } else if (proc === "isobaric") {
+          P2 = P1;
+          W = P1 * (V2 - V1);
+          formula = "P = Constant (dP = 0)<br>W<sub>1-2</sub> = P(V<sub>2</sub> &minus; V<sub>1</sub>) = " + W.toFixed(2) + " kJ";
+        } else {
+          // Isochoric: V2 = V1, P2 rises to 1.6*P1 for visual clarity
+          P2 = Math.min(800, P1 * 1.5);
+          W = 0;
+          formula = "V = Constant (dV = 0)<br>W<sub>1-2</sub> = &int; p &middot; 0 = 0 kJ";
+        }
+        return { P2, W, formula };
+      }
+
+      function mapV(v) { return 75 + ((v - 0.05) / 0.80) * 465; }
+      function mapP(p) {
+        const clamped = Math.max(20, Math.min(850, p));
+        return 350 - ((clamped - 20) / 830) * 175;
+      }
+
+      function updatePVSim() {
+        const P1 = Number(inP1.value);
+        const V1 = Number(inV1.value);
+        const V2 = curProc === "isochoric" ? V1 : Number(inV2.value);
+        const n = Number(inN.value);
+
+        document.getElementById("outP1").textContent = P1 + " kPa";
+        document.getElementById("outV1").textContent = V1.toFixed(2) + " m\u00B3";
+        document.getElementById("outV2").textContent = V2.toFixed(2) + " m\u00B3";
+        document.getElementById("outN").textContent = n.toFixed(2);
+
+        const res = calcProcess(curProc, P1, V1, V2, n);
+        document.getElementById("resP2").textContent = res.P2.toFixed(1) + " kPa";
+        const wSign = res.W > 0.01 ? "+" : "";
+        document.getElementById("resW").textContent = wSign + res.W.toFixed(2) + " kJ";
+        document.getElementById("resW").style.color = res.W > 0.01 ? "var(--green)" : (res.W < -0.01 ? "var(--red)" : "var(--blue)");
+        document.getElementById("resFormula").innerHTML = res.formula;
+
+        const sb = document.getElementById("resSignBadge");
+        if (curProc === "isochoric" || Math.abs(res.W) < 0.01) {
+          sb.className = "badge badge-blue";
+          sb.textContent = "Zero Boundary Work (dV = 0)";
+        } else if (res.W > 0) {
+          sb.className = "badge badge-green";
+          sb.textContent = "+ve Expansion • Work Done BY System";
+        } else {
+          sb.className = "badge badge-red";
+          sb.textContent = "-ve Compression • Work Done ON System";
+        }
+
+        // Build SVG Curve & Area Path
+        const pts = [];
+        const steps = 40;
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          let v, p;
+          if (curProc === "isochoric") {
+            v = V1;
+            p = P1 + (res.P2 - P1) * t;
+          } else {
+            v = V1 + (V2 - V1) * t;
+            if (curProc === "isothermal") p = (P1 * V1) / v;
+            else if (curProc === "adiabatic") p = P1 * Math.pow(V1 / v, 1.4);
+            else if (curProc === "polytropic") p = P1 * Math.pow(V1 / v, n);
+            else p = P1;
+          }
+          pts.push([mapV(v), mapP(p)]);
+        }
+
+        const dCurve = pts.map((pt, i) => (i === 0 ? "M " : "L ") + pt[0].toFixed(1) + " " + pt[1].toFixed(1)).join(" ");
+        document.getElementById("simCurvePath").setAttribute("d", dCurve);
+
+        if (curProc === "isochoric") {
+          document.getElementById("simAreaPath").setAttribute("d", "");
+        } else {
+          const first = pts[0], last = pts[pts.length - 1];
+          const dArea = dCurve + ` L ${last[0].toFixed(1)} 355 L ${first[0].toFixed(1)} 355 Z`;
+          document.getElementById("simAreaPath").setAttribute("d", dArea);
+          document.getElementById("simAreaPath").setAttribute("fill", res.W >= 0 ? "rgba(74, 222, 128, 0.22)" : "rgba(248, 113, 113, 0.22)");
+        }
+
+        const p1xy = pts[0], p2xy = pts[pts.length - 1];
+        document.getElementById("simPt1").setAttribute("cx", p1xy[0]);
+        document.getElementById("simPt1").setAttribute("cy", p1xy[1]);
+        document.getElementById("simLbl1").setAttribute("x", p1xy[0]);
+        document.getElementById("simLbl1").setAttribute("y", p1xy[1] - 10);
+
+        document.getElementById("simPt2").setAttribute("cx", p2xy[0]);
+        document.getElementById("simPt2").setAttribute("cy", p2xy[1]);
+        document.getElementById("simLbl2").setAttribute("x", p2xy[0]);
+        document.getElementById("simLbl2").setAttribute("y", p2xy[1] - 10);
+
+        // Live animated point & piston position
+        const idx = Math.min(pts.length - 1, Math.floor(animT * pts.length));
+        const cur = pts[idx];
+        document.getElementById("simLivePt").setAttribute("cx", cur[0]);
+        document.getElementById("simLivePt").setAttribute("cy", cur[1]);
+
+        const pistonX = Math.max(85, Math.min(490, cur[0]));
+        document.getElementById("simGas").setAttribute("width", Math.max(10, pistonX - 63));
+        document.getElementById("simPiston").setAttribute("x", pistonX);
+        document.getElementById("simRod").setAttribute("x", pistonX + 22);
+        document.getElementById("simRod").setAttribute("width", Math.max(20, 540 - (pistonX + 22)));
+        document.getElementById("simPistonLbl").setAttribute("x", 63 + (pistonX - 63) / 2);
+        document.getElementById("simProjLine").setAttribute("x1", cur[0]);
+        document.getElementById("simProjLine").setAttribute("x2", cur[0]);
+
+        const showStrip = curProc !== "isochoric";
+        document.getElementById("simDxStrip").setAttribute("opacity", showStrip ? "0.6" : "0");
+        document.getElementById("simDxStrip").setAttribute("x", Math.max(63, pistonX - 12));
+        document.getElementById("simDvRect").setAttribute("opacity", showStrip ? "0.55" : "0");
+        document.getElementById("simDvRect").setAttribute("x", cur[0] - 6);
+        document.getElementById("simDvRect").setAttribute("y", cur[1]);
+        document.getElementById("simDvRect").setAttribute("height", Math.max(2, 355 - cur[1]));
+      }
+
+      document.getElementById("procSelector").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (!b) return;
+        curProc = b.dataset.proc;
+        document.querySelectorAll("#procSelector .pill-btn").forEach((el) => el.classList.toggle("active", el.dataset.proc === curProc));
+        document.getElementById("grpN").style.display = curProc === "polytropic" ? "block" : "none";
+        document.getElementById("grpV2").style.display = curProc === "isochoric" ? "none" : "block";
+        document.getElementById("simProcBadge").textContent = curProc.charAt(0).toUpperCase() + curProc.slice(1) + " Process";
+        document.querySelectorAll("#procRefTable tbody tr").forEach((r) => r.classList.toggle("hl-row", r.dataset.r === curProc));
+        updatePVSim();
+      });
+
+      [inP1, inV1, inV2, inN].forEach((el) => el.addEventListener("input", updatePVSim));
+      document.getElementById("simPlayBtn").addEventListener("click", () => {
+        simPlaying = !simPlaying;
+        document.getElementById("simPlayBtn").textContent = simPlaying ? "Pause Animation" : "Play Animation";
+      });
+
+      /* ----------------------------------------------------------------------
+         3. MODULE 2: OTHER FORMS OF WORK CALCULATORS
+         ---------------------------------------------------------------------- */
+      let shaftAngle = 0, elecPhase = 0, flowPhase = 0;
+
+      function updateOtherWorks() {
+        // 1. Shaft
+        const T = Number(document.getElementById("iShaftT").value);
+        const N = Number(document.getElementById("iShaftN").value);
+        const wShaft = (2 * Math.PI * N * T) / 60;
+        document.getElementById("oShaftT").textContent = T + " N\u00B7m";
+        document.getElementById("oShaftN").textContent = N + " rpm";
+        document.getElementById("resShaft").textContent = `W\u0307 = ${wShaft.toFixed(1)} W (${(wShaft / 1000).toFixed(2)} kW)`;
+
+        // 2. Electric
+        const V = Number(document.getElementById("iElecV").value);
+        const I = Number(document.getElementById("iElecI").value);
+        document.getElementById("oElecV").textContent = V + " V";
+        document.getElementById("oElecI").textContent = I.toFixed(1) + " A";
+        document.getElementById("resElec").textContent = `W\u0307 = V \u00B7 I = ${(V * I).toFixed(1)} W`;
+
+        // 3. Surface Tension
+        const sig = Number(document.getElementById("iSurfS").value);
+        const area = Number(document.getElementById("iSurfA").value);
+        document.getElementById("oSurfS").textContent = sig.toFixed(3) + " N/m";
+        document.getElementById("oSurfA").textContent = area.toFixed(2) + " m\u00B2";
+        document.getElementById("resSurf").textContent = `W = \u03C3 \u00B7 \u0394A = ${(sig * area).toFixed(4)} J`;
+        const wPx = 30 + (area / 2.0) * 140;
+        document.getElementById("surfFilm").setAttribute("width", wPx);
+        document.getElementById("surfBar").setAttribute("x1", 42 + wPx);
+        document.getElementById("surfBar").setAttribute("x2", 42 + wPx);
+
+        // 4. Wire Stretching
+        const Aw = Number(document.getElementById("iWireA").value) * 1e-6;
+        const Ew = Number(document.getElementById("iWireE").value) * 1e9;
+        const Lw = 2.0;
+        const eps2 = Number(document.getElementById("iWireEps").value);
+        const wWire = -0.5 * Aw * Ew * Lw * (eps2 * eps2);
+        document.getElementById("oWireA").textContent = document.getElementById("iWireA").value + " mm\u00B2";
+        document.getElementById("oWireE").textContent = document.getElementById("iWireE").value + " GPa";
+        document.getElementById("oWireEps").textContent = `2.0 m | ${eps2.toFixed(4)}`;
+        document.getElementById("resWire").textContent = `W = ${wWire.toFixed(2)} J (Work ON Wire)`;
+
+        // 5. Flow Work
+        const Pf = Number(document.getElementById("iFlowP").value);
+        const Vf = Number(document.getElementById("iFlowV").value);
+        document.getElementById("oFlowP").textContent = Pf + " kPa";
+        document.getElementById("oFlowV").textContent = Vf.toFixed(2) + " m\u00B3";
+        document.getElementById("resFlow").textContent = `W = P \u00B7 V = ${(Pf * Vf).toFixed(1)} kJ`;
+      }
+
+      ["iShaftT", "iShaftN", "iElecV", "iElecI", "iSurfS", "iSurfA", "iWireA", "iWireE", "iWireEps", "iFlowP", "iFlowV"]
+        .forEach((id) => document.getElementById(id).addEventListener("input", updateOtherWorks));
+      updateOtherWorks();
+
+      /* ----------------------------------------------------------------------
+         4. MODULE 3: HEAT VS. WORK LAB
+         ---------------------------------------------------------------------- */
+      let heatActive = false;
+      let cuTemp = 200, watTemp = 20, eqTemp = 50, blockY = 38;
+
+      function syncHeatSliders() {
+        if (heatActive) return;
+        cuTemp = Number(document.getElementById("iCuT").value);
+        watTemp = Number(document.getElementById("iWatT").value);
+        document.getElementById("oCuT").textContent = cuTemp + " \u00B0C";
+        document.getElementById("oWatT").textContent = watTemp + " \u00B0C";
+        document.getElementById("cuBlockTxt").textContent = cuTemp.toFixed(0) + "\u00B0C";
+        document.getElementById("waterTempTxt").textContent = "Water: " + watTemp.toFixed(1) + "\u00B0C";
+        document.getElementById("cuBlock").setAttribute("y", 38);
+        document.getElementById("cuBlockTxt").setAttribute("y", 65);
+        document.getElementById("cuString").setAttribute("y2", 38);
+        document.getElementById("heatArrows").setAttribute("opacity", "0");
+        document.getElementById("heatStatusBadge").textContent = "Ready";
+        document.getElementById("heatStatusBadge").className = "badge badge-blue";
+      }
+
+      document.getElementById("iCuT").addEventListener("input", syncHeatSliders);
+      document.getElementById("iWatT").addEventListener("input", syncHeatSliders);
+
+      document.getElementById("immerseBtn").addEventListener("click", () => {
+        cuTemp = Number(document.getElementById("iCuT").value);
+        watTemp = Number(document.getElementById("iWatT").value);
+        eqTemp = (0.3 * cuTemp + 1.0 * watTemp) / 1.3;
+        blockY = 38;
+        heatActive = true;
+        document.getElementById("heatStatusBadge").textContent = "Transferring Heat (Q > 0)";
+        document.getElementById("heatStatusBadge").className = "badge badge-orange";
+      });
+
+      document.getElementById("resetHeatBtn").addEventListener("click", () => {
+        heatActive = false;
+        syncHeatSliders();
+      });
+
+      // Sign Convention Toggles
+      const signs = { q1: true, q2: false, w1: false, w2: true };
+      document.getElementById("signToggles").addEventListener("click", (e) => {
+        const b = e.target.closest(".sign-btn");
+        if (!b) return;
+        const k = b.dataset.s;
+        signs[k] = !signs[k];
+        const isPos = (k === "q1" || k === "w2");
+        b.classList.toggle(isPos ? "on-pos" : "on-neg", signs[k]);
+        const mapId = { q1: "arrQ1", q2: "arrQ2", w1: "arrW1", w2: "arrW2" }[k];
+        document.getElementById(mapId).setAttribute("opacity", signs[k] ? "1" : "0.18");
+      });
+
+      /* ----------------------------------------------------------------------
+         5. MODULE 4: ALL 4 INTERACTIVE SOLVED NUMERICALS (PAGES 35–42)
+         ---------------------------------------------------------------------- */
+      const NUMERICALS = [
+        {
+          tag: "Page 35 • Isothermal Compression",
+          stmt: "A mass of air is compressed in a quasi-static isothermal process (PV = const) from P1 to P2 with initial density \u03C11. Determine the work done by the system.",
+          defaults: { m: 1.5, p1: 0.1, p2: 0.7, rho1: 1.16 },
+          fields: [
+            { k: "m", lbl: "Mass m (kg)", step: 0.1 },
+            { k: "p1", lbl: "P1 (MPa)", step: 0.05 },
+            { k: "p2", lbl: "P2 (MPa)", step: 0.05 },
+            { k: "rho1", lbl: "Density \u03C11 (kg/m\u00B3)", step: 0.02 }
+          ],
+          solve(v) {
+            const v1 = 1 / v.rho1;
+            const W_MJ = v.m * v.p1 * v1 * Math.log(v.p1 / v.p2);
+            return {
+              ans: `W = ${W_MJ.toFixed(4)} MJ (${(W_MJ * 1000).toFixed(1)} kJ)`,
+              steps: [
+                { t: "1. Specific Volume v1 = 1 / \u03C11", c: `v1 = 1 / ${v.rho1} = ${v1.toFixed(4)} m\u00B3/kg` },
+                { t: "2. Isothermal Work Formula (PV = C)", c: `W1-2 = m \u00B7 p1 \u00B7 v1 \u00B7 ln(p1 / p2)` },
+                { t: "3. Substitution & Final Result", c: `W1-2 = ${v.m} \u00D7 ${v.p1} \u00D7 ${v1.toFixed(4)} \u00D7 ln(${v.p1}/${v.p2}) = ${W_MJ.toFixed(4)} MJ` }
+              ],
+              svg: `<line x1="55" y1="270" x2="420" y2="270" stroke="#94A3B8" stroke-width="2"/><line x1="55" y1="270" x2="55" y2="35" stroke="#94A3B8" stroke-width="2"/>
+                <path d="M 360 230 Q 210 210 120 75" fill="none" stroke="#38BDF8" stroke-width="3.5"/>
+                <circle cx="360" cy="230" r="6" fill="#4ADE80"/><text x="360" y="252" fill="#4ADE80" font-size="12" font-weight="700">1 (${v.p1} MPa)</text>
+                <circle cx="120" cy="75" r="6" fill="#F87171"/><text x="132" y="75" fill="#F87171" font-size="12" font-weight="700">2 (${v.p2} MPa)</text>
+                <text x="235" y="140" fill="#FDBA74" font-size="12" font-weight="700">PV = C (Compression)</text>`
+            };
+          }
+        },
+        {
+          tag: "Pages 36–37 • Polytropic Compression",
+          stmt: "A mass of gas is compressed in a quasi-static polytropic process (PV^n = const) from (P1, V1) to (P2, V2). Determine the polytropic index n and work done.",
+          defaults: { p1: 80, v1: 0.1, p2: 400, v2: 0.03 },
+          fields: [
+            { k: "p1", lbl: "P1 (kPa)", step: 10 },
+            { k: "v1", lbl: "V1 (m\u00B3)", step: 0.01 },
+            { k: "p2", lbl: "P2 (kPa)", step: 10 },
+            { k: "v2", lbl: "V2 (m\u00B3)", step: 0.005 }
+          ],
+          solve(v) {
+            const n = Math.log(v.p1 / v.p2) / Math.log(v.v2 / v.v1);
+            const W = (v.p1 * v.v1 - v.p2 * v.v2) / (n - 1);
+            return {
+              ans: `n = ${n.toFixed(3)} | W = ${W.toFixed(2)} kJ`,
+              steps: [
+                { t: "1. Find Polytropic Index n", c: `n = ln(p1/p2) / ln(V2/V1) = ln(${v.p1}/${v.p2}) / ln(${v.v2}/${v.v1}) = ${n.toFixed(3)}` },
+                { t: "2. Polytropic Work Formula", c: `W1-2 = (p1\u00B7V1 \u2212 p2\u00B7V2) / (n \u2212 1)` },
+                { t: "3. Substitution & Result", c: `W1-2 = (${v.p1}\u00D7${v.v1} \u2212 ${v.p2}\u00D7${v.v2}) / (${n.toFixed(3)} \u2212 1) = ${W.toFixed(2)} kJ` }
+              ],
+              svg: `<line x1="55" y1="270" x2="420" y2="270" stroke="#94A3B8" stroke-width="2"/><line x1="55" y1="270" x2="55" y2="35" stroke="#94A3B8" stroke-width="2"/>
+                <path d="M 355 225 Q 200 205 115 65" fill="none" stroke="#F97316" stroke-width="3.5"/>
+                <circle cx="355" cy="225" r="6" fill="#4ADE80"/><text x="320" y="248" fill="#4ADE80" font-size="11.5" font-weight="700">1 (${v.p1} kPa, ${v.v1})</text>
+                <circle cx="115" cy="65" r="6" fill="#F87171"/><text x="128" y="68" fill="#F87171" font-size="11.5" font-weight="700">2 (${v.p2} kPa, ${v.v2})</text>
+                <text x="220" y="135" fill="#FDBA74" font-size="12" font-weight="700">n = ${n.toFixed(3)}</text>`
+            };
+          }
+        },
+        {
+          tag: "Pages 38–40 • Two-Stage Expansion (A \u2192 B \u2192 C)",
+          stmt: "A gas expands isobarically from A to B at pressure pA, then expands polytropically (pV^n = C) from B to C. Determine pC and total work done.",
+          defaults: { pA: 50, vA: 0.2, vB: 0.4, vC: 0.8, n: 1.3 },
+          fields: [
+            { k: "pA", lbl: "pA = pB (bar)", step: 5 },
+            { k: "vA", lbl: "VA (m\u00B3)", step: 0.05 },
+            { k: "vB", lbl: "VB (m\u00B3)", step: 0.05 },
+            { k: "vC", lbl: "VC (m\u00B3)", step: 0.05 },
+            { k: "n", lbl: "Index n", step: 0.05 }
+          ],
+          solve(v) {
+            const pB_kPa = v.pA * 100;
+            const pC = pB_kPa * Math.pow(v.vB / v.vC, v.n);
+            const W_AB = pB_kPa * (v.vB - v.vA);
+            const W_BC = (pB_kPa * v.vB - pC * v.vC) / (v.n - 1);
+            const W_tot = W_AB + W_BC;
+            return {
+              ans: `W_Total = ${W_tot.toFixed(2)} kJ`,
+              steps: [
+                { t: "1. Find Final Pressure pC", c: `pC = ${pB_kPa} \u00D7 (${v.vB}/${v.vC})^${v.n} = ${pC.toFixed(2)} kPa` },
+                { t: "2. Isobaric Work A\u2192B", c: `W_AB = ${pB_kPa} \u00D7 (${v.vB} \u2212 ${v.vA}) = ${W_AB.toFixed(2)} kJ` },
+                { t: "3. Polytropic Work B\u2192C & Total", c: `W_BC = ${W_BC.toFixed(2)} kJ | W_Total = ${W_AB.toFixed(2)} + ${W_BC.toFixed(2)} = ${W_tot.toFixed(2)} kJ` }
+              ],
+              svg: `<line x1="55" y1="270" x2="420" y2="270" stroke="#94A3B8" stroke-width="2"/><line x1="55" y1="270" x2="55" y2="35" stroke="#94A3B8" stroke-width="2"/>
+                <path d="M 110 85 L 210 85 Q 285 180 380 215 L 380 270 L 110 270 Z" fill="rgba(74,222,128,0.18)"/>
+                <path d="M 110 85 L 210 85 Q 285 180 380 215" fill="none" stroke="#4ADE80" stroke-width="3.5"/>
+                <circle cx="110" cy="85" r="5" fill="#FFF"/><text x="106" y="72" fill="#FFF" font-size="12" font-weight="700">A</text>
+                <circle cx="210" cy="85" r="5" fill="#FDBA74"/><text x="210" y="72" fill="#FDBA74" font-size="12" font-weight="700">B</text>
+                <circle cx="380" cy="215" r="5" fill="#38BDF8"/><text x="385" y="210" fill="#38BDF8" font-size="12" font-weight="700">C</text>`
+            };
+          }
+        },
+        {
+          tag: "Pages 41–42 • Linear Path P = x + yV",
+          stmt: "In a piston-cylinder, P = x + yV and u = 36 + 3.16 PV (kJ). Gas changes from (P1, V1) to (P2, V2). Find \u0394u, constants x & y, and work W1-2.",
+          defaults: { p1: 150, v1: 0.02, p2: 350, v2: 0.04 },
+          fields: [
+            { k: "p1", lbl: "P1 (kPa)", step: 10 },
+            { k: "v1", lbl: "V1 (m\u00B3)", step: 0.005 },
+            { k: "p2", lbl: "P2 (kPa)", step: 10 },
+            { k: "v2", lbl: "V2 (m\u00B3)", step: 0.005 }
+          ],
+          solve(v) {
+            const du = 3.16 * (v.p2 * v.v2 - v.p1 * v.v1);
+            const y = (v.p2 - v.p1) / (v.v2 - v.v1);
+            const x = v.p1 - y * v.v1;
+            const W = x * (v.v2 - v.v1) + 0.5 * y * (v.v2 * v.v2 - v.v1 * v.v1);
+            return {
+              ans: `\u0394u = ${du.toFixed(2)} kJ | W = ${W.toFixed(2)} kJ`,
+              steps: [
+                { t: "1. Change in Internal Energy \u0394u", c: `\u0394u = 3.16(P2V2 \u2212 P1V1) = ${du.toFixed(2)} kJ` },
+                { t: "2. Solve Linear Constants x & y", c: `y = ${y.toFixed(0)} kN/m\u2075 | x = ${x.toFixed(1)} kN/m\u00B2` },
+                { t: "3. Integrate W = \u222B(x + yV) dV", c: `W1-2 = x(V2\u2212V1) + y(V2\u00B2\u2212V1\u00B2)/2 = ${W.toFixed(2)} kJ` }
+              ],
+              svg: `<line x1="55" y1="270" x2="420" y2="270" stroke="#94A3B8" stroke-width="2"/><line x1="55" y1="270" x2="55" y2="35" stroke="#94A3B8" stroke-width="2"/>
+                <polygon points="140,190 340,80 340,270 140,270" fill="rgba(56,189,248,0.2)"/>
+                <line x1="140" y1="190" x2="340" y2="80" stroke="#38BDF8" stroke-width="3.5"/>
+                <circle cx="140" cy="190" r="6" fill="#4ADE80"/><text x="115" y="180" fill="#4ADE80" font-size="11.5" font-weight="700">1</text>
+                <circle cx="340" cy="80" r="6" fill="#F87171"/><text x="352" y="82" fill="#F87171" font-size="11.5" font-weight="700">2</text>
+                <text x="240" y="235" text-anchor="middle" fill="#FDBA74" font-size="12" font-weight="700">Trapezoid Area = ${W.toFixed(2)} kJ</text>`
+            };
+          }
+        }
+      ];
+
+      let curNum = 0;
+      let showNumSteps = true;
+      let curVals = {};
+
+      function loadNumerical(idx) {
+        curNum = idx;
+        const item = NUMERICALS[idx];
+        curVals = { ...item.defaults };
+        document.querySelectorAll("#numTabs .pill-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.num) === idx));
+        document.getElementById("numTag").textContent = item.tag;
+        document.getElementById("numStmt").textContent = item.stmt;
+
+        const box = document.getElementById("numInputs");
+        box.innerHTML = item.fields.map((f) =>
+          `<div class="num-field"><label>${f.lbl}</label><input type="number" step="${f.step}" data-k="${f.k}" value="${curVals[f.k]}" /></div>`
+        ).join("");
+        renderNumericalCalc();
+      }
+
+      function renderNumericalCalc() {
+        const item = NUMERICALS[curNum];
+        const out = item.solve(curVals);
+        document.getElementById("numFinalAns").textContent = out.ans;
+        document.getElementById("numSvg").innerHTML = out.svg;
+        const stepsEl = document.getElementById("numSteps");
+        stepsEl.style.display = showNumSteps ? "flex" : "none";
+        stepsEl.innerHTML = out.steps.map((s) => `<div class="step-item"><strong>${s.t}</strong><code>${s.c}</code></div>`).join("");
+      }
+
+      document.getElementById("numTabs").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (b) loadNumerical(Number(b.dataset.num));
+      });
+      document.getElementById("numInputs").addEventListener("input", (e) => {
+        if (e.target.dataset.k) {
+          const val = parseFloat(e.target.value);
+          if (!isNaN(val) && val > 0) { curVals[e.target.dataset.k] = val; renderNumericalCalc(); }
+        }
+      });
+      document.getElementById("numResetBtn").addEventListener("click", () => loadNumerical(curNum));
+      document.getElementById("numRevealBtn").addEventListener("click", () => {
+        showNumSteps = !showNumSteps;
+        renderNumericalCalc();
+      });
+      loadNumerical(0);
+
+      /* ----------------------------------------------------------------------
+         6. MODULE 5: CLASSROOM QUIZ (6 MCQS)
+         ---------------------------------------------------------------------- */
+      const QUIZ = [
+        {
+          q: "1. What is the moving boundary work done during an Isochoric (constant volume) process?",
+          opts: ["P(V2 - V1)", "Zero (0)", "P1V1 ln(V2/V1)", "(P1V1 - P2V2)/(n-1)"],
+          ans: 1,
+          exp: "Since volume is constant (dV = 0), W = \u222B p dV = 0."
+        },
+        {
+          q: "2. According to standard thermodynamic sign conventions, work done BY the system is treated as:",
+          opts: ["Negative (-ve)", "Positive (+ve)", "Zero", "Dependent on temperature"],
+          ans: 1,
+          exp: "Work done BY the system (expansion) is +ve; work done ON the system (compression) is -ve."
+        },
+        {
+          q: "3. Which statement is TRUE regarding Heat and Work?",
+          opts: ["They are point functions", "Systems possess heat and work", "They are path functions & boundary phenomena", "They are exact differentials"],
+          ans: 2,
+          exp: "Both heat and work are transient, boundary phenomena and path functions (inexact differentials)."
+        },
+        {
+          q: "4. The shaft power transmitted by a rotating shaft with torque T (N\u00B7m) at N rpm is:",
+          opts: ["T \u00D7 N / 60", "2\u03C0NT / 60 (Watts)", "2\u03C0NT (Watts)", "P \u00D7 V"],
+          ans: 1,
+          exp: "Work per rotation is 2\u03C0T, so power (J/s or Watts) is W\u0307 = (2\u03C0NT) / 60."
+        },
+        {
+          q: "5. Heat transfer between a hot copper block and cold water stops when:",
+          opts: ["Copper cools to 0\u00B0C", "Water boils", "Both reach thermal equilibrium (equal temperature)", "Volume becomes constant"],
+          ans: 2,
+          exp: "Heat is energy in transition due to temperature difference; it ceases once temperatures equalize."
+        },
+        {
+          q: "6. In Numerical 3 (Isobaric expansion at 50 bar from 0.2 m\u00B3 to 0.4 m\u00B3), what is W_AB?",
+          opts: ["100 kJ", "500 kJ", "1000 kJ", "2251.65 kJ"],
+          ans: 2,
+          exp: "50 bar = 5000 kPa. W_AB = 5000 \u00D7 (0.4 - 0.2) = 1000 kJ."
+        }
+      ];
+
+      let qScore = 0, qDone = 0;
+      const quizBox = document.getElementById("quizBox");
+
+      function renderQuiz() {
+        qScore = 0; qDone = 0;
+        document.getElementById("quizScore").textContent = `Score: 0 / ${QUIZ.length}`;
+        document.getElementById("quizProg").style.width = "0%";
+        quizBox.innerHTML = QUIZ.map((item, qi) =>
+          `<div class="quiz-q"><div style="font-weight:700; color:#FFF;">${item.q}</div>` +
+          `<div class="quiz-opts">${item.opts.map((o, oi) => `<button class="q-opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join("")}</div>` +
+          `<div class="q-fb" id="qfb-${qi}"></div></div>`
+        ).join("");
+      }
+
+      quizBox.addEventListener("click", (e) => {
+        const b = e.target.closest(".q-opt");
+        if (!b || b.disabled) return;
+        const qi = Number(b.dataset.q), oi = Number(b.dataset.o);
+        const item = QUIZ[qi];
+        const all = b.closest(".quiz-q").querySelectorAll(".q-opt");
+        const fb = document.getElementById("qfb-" + qi);
+        all.forEach((el) => (el.disabled = true));
+        qDone++;
+        document.getElementById("quizProg").style.width = Math.round((qDone / QUIZ.length) * 100) + "%";
+
+        if (oi === item.ans) {
+          b.classList.add("ok");
+          qScore++;
+          document.getElementById("quizScore").textContent = `Score: ${qScore} / ${QUIZ.length}`;
+          fb.className = "q-fb show ok";
+          fb.textContent = "Correct! " + item.exp;
+        } else {
+          b.classList.add("no");
+          all[item.ans].classList.add("ok");
+          fb.className = "q-fb show no";
+          fb.textContent = "Not quite. " + item.exp;
+        }
+      });
+
+      document.getElementById("quizRetryBtn").addEventListener("click", renderQuiz);
+      renderQuiz();
+
+      /* ----------------------------------------------------------------------
+         7. UNIFIED ANIMATION LOOP
+         ---------------------------------------------------------------------- */
+      function loop() {
+        if (activeTab === 0 && simPlaying) {
+          animT = (animT + 0.008) % 1;
+          updatePVSim();
+        }
+        if (activeTab === 1) {
+          const rpm = Number(document.getElementById("iShaftN").value);
+          shaftAngle = (shaftAngle + rpm / 220) % 360;
+          document.getElementById("shaftWheel").setAttribute("transform", `translate(195,47) rotate(${shaftAngle.toFixed(1)})`);
+
+          elecPhase = (elecPhase + 0.015) % 1;
+          document.getElementById("elecDot").setAttribute("cx", (40 + elecPhase * 135).toFixed(1));
+
+          flowPhase = (flowPhase + 0.012) % 1;
+          document.getElementById("flowSlug").setAttribute("x", (28 + flowPhase * 130).toFixed(1));
+        }
+        if (activeTab === 2 && heatActive) {
+          if (blockY < 146) {
+            blockY += 3;
+            document.getElementById("cuBlock").setAttribute("y", blockY);
+            document.getElementById("cuBlockTxt").setAttribute("y", blockY + 27);
+            document.getElementById("cuString").setAttribute("y2", blockY);
+          } else {
+            const diff = cuTemp - watTemp;
+            if (Math.abs(diff) > 0.4) {
+              cuTemp -= diff * 0.025;
+              watTemp += diff * 0.0075;
+              document.getElementById("cuBlockTxt").textContent = cuTemp.toFixed(1) + "\u00B0C";
+              document.getElementById("waterTempTxt").textContent = "Water: " + watTemp.toFixed(1) + "\u00B0C";
+              document.getElementById("heatArrows").setAttribute("opacity", "1");
+            } else {
+              cuTemp = watTemp = eqTemp;
+              document.getElementById("cuBlockTxt").textContent = eqTemp.toFixed(1) + "\u00B0C";
+              document.getElementById("waterTempTxt").textContent = "Water: " + eqTemp.toFixed(1) + "\u00B0C";
+              document.getElementById("heatArrows").setAttribute("opacity", "0");
+              document.getElementById("heatStatusBadge").textContent = "Thermal Equilibrium (Q = 0)";
+              document.getElementById("heatStatusBadge").className = "badge badge-green";
+              heatActive = false;
+            }
+          }
+        }
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        updatePVSim();
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
