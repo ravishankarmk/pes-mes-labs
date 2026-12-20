@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 4 Lab 3: Industrial Robotics &amp; AI in Mechanical Engineering (UE26ME141A/B — PES University)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET (Zero External JS Dependencies)
+       ========================================================================== */
+    :root {
+      --bg-deep: #0B1324;
+      --bg-card: #13203B;
+      --bg-glass: rgba(19, 32, 59, 0.85);
+      --bg-panel: rgba(10, 18, 34, 0.84);
+      --blue: #2563EB;
+      --sky: #38BDF8;
+      --orange: #F97316;
+      --orange-deep: #D97724;
+      --orange-lt: #FDBA74;
+      --emerald: #4ADE80;
+      --emerald-deep: #16A34A;
+      --red: #F87171;
+      --yellow: #FDE047;
+      --purple: #C084FC;
+      --white: #F8FAFC;
+      --text: #E2E8F0;
+      --muted: #94A3B8;
+      --border: rgba(255, 255, 255, 0.11);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.68);
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: var(--font-sans);
+      background: var(--bg-deep);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. APP SHELL, BLUEPRINT GRID & AMBIENT ORBS
+       ========================================================================== */
+    .lab-app {
+      position: relative;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #0B1324 0%, #070D19 100%);
+      padding-bottom: 56px;
+    }
+
+    .lab-grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(84px);
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 0;
+      animation: orbFloat 16s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 360px; height: 360px; background: var(--blue); top: -90px; left: -70px; }
+    .orb-2 { width: 330px; height: 330px; background: var(--orange); bottom: -80px; right: -60px; animation-delay: -5s; }
+    .orb-3 { width: 240px; height: 240px; background: var(--emerald-deep); top: 44%; right: 14%; animation-delay: -10s; opacity: 0.14; }
+
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(26px, -22px) scale(1.1); }
+    }
+
+    /* ==========================================================================
+       3. STICKY HEADER & 5-TAB NAVIGATION
+       ========================================================================== */
+    .lab-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 19, 36, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+      padding: 12px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .lab-header-inner { max-width: 1280px; margin: 0 auto; }
+
+    .lab-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lab-brand { display: flex; align-items: center; gap: 12px; }
+
+    .lab-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--blue), var(--emerald-deep));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.42);
+      flex-shrink: 0;
+    }
+
+    .lab-course-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--sky);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 3px;
+    }
+
+    .lab-title {
+      font-family: var(--font-display);
+      font-size: clamp(1rem, 1.9vw, 1.28rem);
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.2;
+    }
+
+    .lab-faculty { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, 0.16);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      color: var(--emerald);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .lab-tabs-wrap {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .lab-tabs-wrap::-webkit-scrollbar { display: none; }
+
+    .lab-tabs { display: flex; gap: 8px; min-width: max-content; }
+
+    .lab-tab {
+      background: rgba(255, 255, 255, 0.06);
+      color: #CBD5E1;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+      white-space: nowrap;
+    }
+    .lab-tab:hover { background: rgba(255, 255, 255, 0.14); color: var(--white); }
+    .lab-tab.active {
+      background: linear-gradient(135deg, var(--blue), var(--orange));
+      color: var(--white);
+      border-color: rgba(253, 186, 116, 0.45);
+      box-shadow: 0 6px 16px -4px rgba(56, 189, 248, 0.5);
+    }
+
+    /* ==========================================================================
+       4. WORKSPACE, CARDS, BADGES & CONTROLS
+       ========================================================================== */
+    .lab-main {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 22px auto 0;
+      padding: 0 20px;
+    }
+
+    .lab-panel { display: none; animation: fadeSlide 0.32s var(--ease); }
+    .lab-panel.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .card-dark {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-sky { background: rgba(56, 189, 248, 0.16); color: var(--sky); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-orange { background: rgba(249, 115, 22, 0.18); color: var(--orange-lt); border: 1px solid rgba(253, 186, 116, 0.35); }
+    .badge-emerald { background: rgba(74, 222, 128, 0.16); color: var(--emerald); border: 1px solid rgba(74, 222, 128, 0.35); }
+    .badge-red { background: rgba(248, 113, 113, 0.18); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.38); }
+
+    h2.sec-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.28rem, 2.2vw, 1.72rem);
+      color: var(--white);
+      margin: 8px 0 8px;
+      line-height: 1.2;
+    }
+
+    .muted { color: var(--muted); font-size: 0.91rem; }
+
+    .split-2 { display: grid; grid-template-columns: 1.26fr 0.74fr; gap: 20px; align-items: start; }
+    .split-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+
+    .canvas-box {
+      width: 100%;
+      background: linear-gradient(180deg, #070E1C 0%, #0D182E 100%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: var(--radius-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .canvas-box canvas { display: block; width: 100%; height: 100%; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+    .btn-orange { background: linear-gradient(135deg, var(--orange), #EA580C); border-color: rgba(253, 186, 116, 0.45); }
+    .btn-blue { background: linear-gradient(135deg, var(--blue), #1D4ED8); border-color: rgba(56, 189, 248, 0.45); }
+    .btn-green { background: linear-gradient(135deg, var(--emerald-deep), #15803D); border-color: rgba(74, 222, 128, 0.45); }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+    .pill-btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.80rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .pill-btn:hover { border-color: var(--sky); }
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.34), rgba(249, 115, 22, 0.28));
+      border-color: var(--sky);
+      color: var(--white);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .slider-group { margin-bottom: 12px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+    .slider-val { font-family: var(--font-mono); color: var(--orange-lt); }
+    input[type="range"].range { width: 100%; accent-color: var(--sky); cursor: pointer; height: 6px; }
+
+    .readout-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
+    .readout-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+    .readout {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .readout-lbl { font-size: 0.67rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .readout-num { font-family: var(--font-mono); font-size: 1.08rem; font-weight: 800; color: var(--white); margin-top: 2px; }
+
+    .callout-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 3.5px solid var(--sky);
+      font-size: 0.84rem;
+      color: #E0F2FE;
+      margin-top: 12px;
+    }
+
+    .chk-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 14px; }
+    .chk-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .chk-label input { accent-color: var(--emerald); cursor: pointer; }
+
+    /* ==========================================================================
+       5. GRIDS, CHAIN FLOW & QUIZ
+       ========================================================================== */
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-top: 12px; }
+
+    .sel-card {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+      text-align: left;
+      color: var(--text);
+    }
+    .sel-card:hover { border-color: var(--sky); transform: translateY(-2px); }
+    .sel-card.active {
+      border-color: var(--emerald);
+      background: rgba(22, 163, 74, 0.16);
+      box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.2);
+    }
+    .sel-card h4 { color: var(--white); font-size: 0.94rem; margin: 6px 0 4px; }
+    .sel-card p { font-size: 0.78rem; color: var(--muted); }
+
+    .chain-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 14px 0;
+    }
+    .chain-node {
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--sky);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--white);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .chain-node:hover { background: rgba(56, 189, 248, 0.26); }
+    .chain-node.active {
+      border-color: var(--orange-lt);
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.34), rgba(37, 99, 235, 0.28));
+      box-shadow: 0 0 14px rgba(249, 115, 22, 0.35);
+    }
+    .chain-arr { color: var(--muted); font-weight: 800; }
+
+    .quiz-prog-bg { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.09); border-radius: 999px; overflow: hidden; margin: 12px 0 18px; }
+    .quiz-prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--sky), var(--emerald)); transition: width 0.35s var(--ease); }
+    .quiz-q { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 14px; }
+    .quiz-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+    .q-opt {
+      text-align: left; background: rgba(255, 255, 255, 0.06); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 10px 13px; color: var(--text); font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .q-opt:hover:not(:disabled) { border-color: var(--sky); background: rgba(56, 189, 248, 0.14); }
+    .q-opt.ok { background: rgba(22, 163, 74, 0.24); border-color: var(--emerald); color: #FFF; }
+    .q-opt.no { background: rgba(248, 113, 113, 0.22); border-color: var(--red); color: #FFF; }
+    .q-fb { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 0.84rem; }
+    .q-fb.show { display: block; }
+    .q-fb.ok { background: rgba(22, 163, 74, 0.16); border-left: 3px solid var(--emerald); color: #DCFCE7; }
+    .q-fb.no { background: rgba(248, 113, 113, 0.14); border-left: 3px solid var(--red); color: #FEE2E2; }
+
+    @media (max-width: 920px) {
+      .split-2, .split-eq { grid-template-columns: 1fr; }
+      .readout-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .lab-header { padding: 10px 12px; }
+      .lab-main { padding: 0 12px; }
+      .card { padding: 15px; }
+      .readout-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="lab-app">
+    <div class="lab-grid-bg" aria-hidden="true"></div>
+    <div class="orb orb-1" aria-hidden="true"></div>
+    <div class="orb orb-2" aria-hidden="true"></div>
+    <div class="orb orb-3" aria-hidden="true"></div>
+
+    <!-- ====================================================================
+         STICKY HEADER & 5-TAB NAVIGATION
+         ==================================================================== -->
+    <header class="lab-header">
+      <div class="lab-header-inner">
+        <div class="lab-top-row">
+          <div class="lab-brand">
+            <div class="lab-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+                <circle cx="12" cy="5" r="2"></circle>
+                <path d="M12 7v4"></path>
+                <line x1="8" y1="16" x2="8" y2="16"></line>
+                <line x1="16" y1="16" x2="16" y2="16"></line>
+              </svg>
+            </div>
+            <div>
+              <span class="lab-course-pill">UE26ME141A/B • UNIT 4 LAB 3 • PES UNIVERSITY</span>
+              <div class="lab-title">Industrial Robotics &amp; AI in Mechanical Engineering</div>
+              <div class="lab-faculty">Prof. Ravishankar M K • Department of Mechanical Engineering</div>
+            </div>
+          </div>
+
+          <span class="live-badge" id="topQuizBadge">Quiz: 0 / 8</span>
+        </div>
+
+        <nav class="lab-tabs-wrap" aria-label="Lab Modules">
+          <div class="lab-tabs" id="mainTabs">
+            <button class="lab-tab active" data-tab="0">1. Anatomy &amp; 5 Joints</button>
+            <button class="lab-tab" data-tab="1">2. 5 Robot Configurations</button>
+            <button class="lab-tab" data-tab="2">3. Wrist (R-P-Y) &amp; Applications</button>
+            <button class="lab-tab" data-tab="3">4. AI in Mechanical Engineering</button>
+            <button class="lab-tab" data-tab="4">5. Mastery Quiz (8 Qs)</button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="lab-main">
+
+      <!-- ==================================================================
+           TAB 1: ANATOMY & 5 MECHANICAL JOINTS
+           ================================================================== -->
+      <section class="lab-panel active" id="tab-0">
+        <!-- Overview + 4 Commercial & Technological Importance Cards -->
+        <div class="card">
+          <span class="badge badge-sky">Anthropomorphic Programmable Machine</span>
+          <h2 class="sec-title">Industrial Robotics Overview &amp; Importance</h2>
+          <p class="muted">
+            An <strong>industrial robot</strong> is a general-purpose, programmable machine possessing anthropomorphic (human-like) characteristics—most notably a mechanical arm, sensory responsiveness, inter-machine communication, and decision-making capability.
+          </p>
+          <div class="grid-4" id="impGrid"></div>
+          <div class="callout-box" id="impDetail" style="margin-top:12px;"></div>
+        </div>
+
+        <!-- Interactive Joints & Links Chain -->
+        <div class="card">
+          <span class="badge badge-emerald">Manipulator Kinematic Chain • Click Any Element</span>
+          <h2 class="sec-title">Joints &amp; Links Chain (Link 0 &rarr; End Effector)</h2>
+          <div class="chain-row" id="chainRow"></div>
+          <div class="card-dark" id="chainDetail" style="border-left:4px solid var(--emerald);"></div>
+        </div>
+
+        <!-- Interactive 5 Mechanical Joint Types Simulator -->
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <span class="badge badge-orange">2 Translational (L, O) + 3 Rotary (R, T, V)</span>
+              <h2 class="sec-title" style="margin-bottom:2px;">5 Mechanical Joint Types Simulator</h2>
+            </div>
+            <button class="btn btn-green" id="jointPlayBtn">Pause</button>
+          </div>
+
+          <div class="pill-row" id="jointTypeBtns">
+            <button class="pill-btn active" data-jt="L">1. Linear (L)</button>
+            <button class="pill-btn" data-jt="O">2. Orthogonal (O)</button>
+            <button class="pill-btn" data-jt="R">3. Rotational (R)</button>
+            <button class="pill-btn" data-jt="T">4. Twisting (T)</button>
+            <button class="pill-btn" data-jt="V">5. Revolving (V)</button>
+          </div>
+
+          <div class="split-2">
+            <div class="canvas-box" id="jointSimWrap" style="height:290px;">
+              <canvas id="jointSimCanvas"></canvas>
+            </div>
+            <div class="card-dark">
+              <span class="badge badge-sky" id="jCatBadge">Translational Joint</span>
+              <h3 id="jTitle" style="color:#FFF; margin:10px 0 6px;">Linear Joint (Type L)</h3>
+              <div class="slider-group" style="margin-top:12px;">
+                <div class="slider-head"><span id="jSlideLbl">Displacement</span><span class="slider-val" id="oJointVal">50%</span></div>
+                <input type="range" class="range" id="iJointVal" min="0" max="100" value="50" />
+              </div>
+              <div class="callout-box" id="jDefBox" style="margin-top:8px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 2: 5 ROBOT CONFIGURATIONS & WORK ENVELOPE SIMULATOR
+           ================================================================== -->
+      <section class="lab-panel" id="tab-1">
+        <div class="card">
+          <span class="badge badge-sky">Body &amp; Arm Kinematics (Positioning) + Work Envelope</span>
+          <h2 class="sec-title">5 Industrial Robot Configurations Simulator</h2>
+
+          <div class="pill-row" id="cfgBtns">
+            <button class="pill-btn active" data-cfg="cartesian">1. Cartesian (LOO)</button>
+            <button class="pill-btn" data-cfg="cylindrical">2. Cylindrical (TLO)</button>
+            <button class="pill-btn" data-cfg="polar">3. Polar / Spherical (TRL)</button>
+            <button class="pill-btn" data-cfg="articulated">4. Jointed-Arm (TRR)</button>
+            <button class="pill-btn" data-cfg="scara">5. SCARA (VRO)</button>
+          </div>
+
+          <div class="split-2">
+            <div>
+              <div class="canvas-box" id="cfgWrap" style="height:350px;">
+                <canvas id="cfgCanvas"></canvas>
+              </div>
+              <div class="readout-3">
+                <div class="readout"><div class="readout-lbl">End Effector X</div><div class="readout-num" id="cfgX" style="color:var(--sky);">0.0 mm</div></div>
+                <div class="readout"><div class="readout-lbl">End Effector Y</div><div class="readout-num" id="cfgY" style="color:var(--emerald);">0.0 mm</div></div>
+                <div class="readout"><div class="readout-lbl">End Effector Z</div><div class="readout-num" id="cfgZ" style="color:var(--orange-lt);">0.0 mm</div></div>
+              </div>
+            </div>
+
+            <div class="card-dark">
+              <div class="slider-group"><div class="slider-head"><span id="lblAx1">Axis 1 (X Slide)</span><span class="slider-val" id="oAx1">50</span></div><input type="range" class="range" id="iAx1" min="0" max="100" value="50" /></div>
+              <div class="slider-group"><div class="slider-head"><span id="lblAx2">Axis 2 (Y Slide)</span><span class="slider-val" id="oAx2">50</span></div><input type="range" class="range" id="iAx2" min="0" max="100" value="50" /></div>
+              <div class="slider-group"><div class="slider-head"><span id="lblAx3">Axis 3 (Z Lift)</span><span class="slider-val" id="oAx3">50</span></div><input type="range" class="range" id="iAx3" min="0" max="100" value="50" /></div>
+
+              <div class="chk-row">
+                <label class="chk-label"><input type="checkbox" id="chkEnv" checked /> Show Work Envelope</label>
+                <label class="chk-label"><input type="checkbox" id="chkTrace" /> Trace Path</label>
+              </div>
+
+              <div class="pill-row" id="eeBtns" style="margin:6px 0 10px;">
+                <button class="pill-btn active" data-ee="gripper">Gripper (Hold Part)</button>
+                <button class="pill-btn" data-ee="tool">Welding / Spray Tool</button>
+              </div>
+
+              <div class="callout-box" id="cfgInfoBox" style="margin-top:6px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 3: WRIST (R-P-Y) & INDUSTRIAL APPLICATIONS
+           ================================================================== -->
+      <section class="lab-panel" id="tab-2">
+        <!-- 3D-Projected 3-DOF Wrist Orientation Simulator -->
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <span class="badge badge-orange">3-DOF Orientation • Roll (T) • Pitch (R) • Yaw (R)</span>
+              <h2 class="sec-title" style="margin-bottom:2px;">3D Robot Wrist (R-P-Y) Orientation Simulator</h2>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;" id="wristPresets">
+              <button class="btn btn-blue" data-wp="0,0,0">Home</button>
+              <button class="btn" data-wp="0,-90,0">Vertical Insert</button>
+              <button class="btn" data-wp="90,0,45">Side Weld</button>
+              <button class="btn" data-wp="180,60,0">Overhead</button>
+              <button class="btn btn-orange" data-wp="0,0,0">Reset</button>
+            </div>
+          </div>
+
+          <div class="split-2" style="margin-top:14px;">
+            <div class="canvas-box" id="wristWrap" style="height:310px;">
+              <canvas id="wristCanvas"></canvas>
+            </div>
+
+            <div class="card-dark">
+              <div class="slider-group"><div class="slider-head"><span>Roll (T-Joint • About Arm Axis)</span><span class="slider-val" id="oRoll">0&deg;</span></div><input type="range" class="range" id="iRoll" min="-180" max="180" value="0" /></div>
+              <div class="slider-group"><div class="slider-head"><span>Pitch (R-Joint • Up / Down)</span><span class="slider-val" id="oPitch">0&deg;</span></div><input type="range" class="range" id="iPitch" min="-90" max="90" value="0" /></div>
+              <div class="slider-group"><div class="slider-head"><span>Yaw (R-Joint • Right / Left)</span><span class="slider-val" id="oYaw">0&deg;</span></div><input type="range" class="range" id="iYaw" min="-90" max="90" value="0" /></div>
+
+              <div class="callout-box" style="margin-top:10px;">
+                <strong>Body &amp; Arm vs. Wrist:</strong> The <strong>Body &amp; Arm</strong> positions the end effector in 3D space, while the <strong>3-DOF Wrist</strong> establishes its exact angular <strong>orientation</strong> (Roll, Pitch, Yaw).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Industrial Robot Applications Explorer -->
+        <div class="card">
+          <span class="badge badge-emerald">Animated Mini-Demo • 3 Core Industrial Categories</span>
+          <h2 class="sec-title">Industrial Robot Applications</h2>
+          <div class="grid-3" id="appCards"></div>
+
+          <div class="split-2" style="margin-top:14px;">
+            <div class="canvas-box" id="appWrap" style="height:220px;">
+              <canvas id="appCanvas"></canvas>
+            </div>
+            <div class="card-dark" id="appDetail"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 4: AI IN MECHANICAL ENGINEERING & TOPOLOGY OPTIMIZER
+           ================================================================== -->
+      <section class="lab-panel" id="tab-3">
+        <!-- 3-Pillar Explorer -->
+        <div class="card">
+          <span class="badge badge-sky">3 Core Mechanical Domains • Click Any Pillar</span>
+          <h2 class="sec-title">Applications of AI in Mechanical Engineering</h2>
+          <div class="grid-3" id="aiPillarGrid"></div>
+          <div class="callout-box" id="aiPillarDetail" style="margin-top:12px;"></div>
+        </div>
+
+        <!-- Live AI Generative Design & Topology Optimizer -->
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <span class="badge badge-emerald">Live Interactive Mini-Simulator • Finite Element Mesh</span>
+              <h2 class="sec-title" style="margin-bottom:2px;">AI Generative Design &amp; Topology Optimizer</h2>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-green" id="topoRunBtn">Run AI Optimization</button>
+              <button class="btn" id="topoResetBtn">Reset Full Block</button>
+            </div>
+          </div>
+
+          <div class="split-2" style="margin-top:14px;">
+            <div>
+              <div class="canvas-box" id="topoWrap" style="height:270px;">
+                <canvas id="topoCanvas"></canvas>
+              </div>
+              <div class="readout-4">
+                <div class="readout"><div class="readout-lbl">Original Mass</div><div class="readout-num" id="rOrigM">4.80 kg</div></div>
+                <div class="readout"><div class="readout-lbl">Optimized Mass</div><div class="readout-num" id="rOptM" style="color:var(--emerald);">4.80 kg</div></div>
+                <div class="readout"><div class="readout-lbl">Mass Saved</div><div class="readout-num" id="rSaveM" style="color:var(--orange-lt);">0.0%</div></div>
+                <div class="readout"><div class="readout-lbl">Safety Margin</div><div class="readout-num" id="rSafeM" style="color:var(--sky);">3.2x</div></div>
+              </div>
+            </div>
+
+            <div class="card-dark">
+              <div class="slider-group"><div class="slider-head"><span>Applied Bracket Load (F)</span><span class="slider-val" id="oTopoLoad">15 kN</span></div><input type="range" class="range" id="iTopoLoad" min="5" max="40" step="1" value="15" /></div>
+              <div class="slider-group"><div class="slider-head"><span>Target Factor of Safety</span><span class="slider-val" id="oTopoFos">2.0</span></div><input type="range" class="range" id="iTopoFos" min="1.2" max="3.5" step="0.1" value="2.0" /></div>
+              <div class="callout-box" id="topoNote" style="margin-top:10px;">
+                Click <strong>Run AI Optimization</strong> to iteratively prune low-stress blue finite elements while preserving the high-stress red/orange load paths—ideal for 3D printing (SLS/DMLS)!
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 5: MASTERY QUIZ (8 QUESTIONS)
+           ================================================================== -->
+      <section class="lab-panel" id="tab-4">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <span class="badge badge-orange">Unit 4 Lab 3 Assessment</span>
+              <h2 class="sec-title" style="margin-bottom:0;">Industrial Robotics &amp; AI Mastery Quiz (8 Questions)</h2>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="badge badge-emerald" id="quizScore" style="font-size:0.86rem; padding:7px 14px;">Score: 0 / 8</span>
+              <button class="btn" id="quizResetBtn">Retake Quiz</button>
+            </div>
+          </div>
+          <div class="quiz-prog-bg"><div class="quiz-prog-fill" id="quizProg"></div></div>
+          <div id="quizBox"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. TAB NAVIGATION & HIGH-DPI CANVAS HELPER
+         ---------------------------------------------------------------------- */
+      let activeTab = 0;
+      function fitCanvas(canvas, wrapId) {
+        const wrap = document.getElementById(wrapId);
+        if (!wrap || wrap.clientWidth === 0) return false;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(wrap.clientWidth * dpr);
+        canvas.height = Math.round(wrap.clientHeight * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { w: wrap.clientWidth, h: wrap.clientHeight, ctx };
+      }
+
+      document.getElementById("mainTabs").addEventListener("click", (e) => {
+        const b = e.target.closest(".lab-tab");
+        if (!b) return;
+        activeTab = Number(b.dataset.tab);
+        document.querySelectorAll(".lab-tab").forEach((el) => el.classList.toggle("active", Number(el.dataset.tab) === activeTab));
+        document.querySelectorAll(".lab-panel").forEach((el) => el.classList.toggle("active", el.id === "tab-" + activeTab));
+        if (activeTab === 1) drawCfg();
+        if (activeTab === 2) drawWrist();
+        if (activeTab === 3) drawTopo();
+      });
+
+      /* ----------------------------------------------------------------------
+         2. TAB 1: ANATOMY, IMPORTANCE, CHAIN & 5 MECHANICAL JOINTS
+         ---------------------------------------------------------------------- */
+      const IMP_CARDS = [
+        { k: "Hazardous Environments", d: "Robots safely replace humans in toxic, radioactive, high-heat, or uncomfortable industrial environments." },
+        { k: "Consistency & Repeatability", d: "Performs repetitive work cycles with sub-millimeter precision and repeatability unattainable by humans." },
+        { k: "Reprogrammability", d: "Easily reprogrammed and fitted with new end-of-arm tooling when a production batch ends." },
+        { k: "CIM Integration", d: "Computer-controlled robots network directly with CNCs and factory servers for Computer Integrated Manufacturing." }
+      ];
+      document.getElementById("impGrid").innerHTML = IMP_CARDS.map((c, i) =>
+        `<button class="sel-card${i === 0 ? " active" : ""}" data-im="${i}"><h4>${i + 1}. ${c.k}</h4><p>Click to view</p></button>`
+      ).join("");
+      function showImp(i) {
+        document.querySelectorAll("#impGrid .sel-card").forEach((c) => c.classList.toggle("active", Number(c.dataset.im) === i));
+        document.getElementById("impDetail").innerHTML = `<strong style="color:var(--sky);">${IMP_CARDS[i].k}:</strong> ${IMP_CARDS[i].d}`;
+      }
+      document.getElementById("impGrid").addEventListener("click", (e) => { const c = e.target.closest(".sel-card"); if (c) showImp(Number(c.dataset.im)); });
+      showImp(0);
+
+      // Joints & Links Chain
+      const CHAIN = [
+        { k: "Base (Link 0)", d: "Stationary floor mount; acts as the input link to Joint 1 (the first joint in the kinematic chain)." },
+        { k: "Joint 1", d: "First actuated joint providing controlled relative motion between Link 0 and Link 1." },
+        { k: "Link 1", d: "Rigid structural member serving as output link of Joint 1 and input link to Joint 2." },
+        { k: "Joint 2", d: "Second actuated joint controlling relative motion between Link 1 and Link 2." },
+        { k: "Link 2", d: "Rigid arm member positioning the wrist assembly across the work envelope." },
+        { k: "Wrist Assembly", d: "3-DOF compact joint group (Roll, Pitch, Yaw) that establishes the exact angular orientation." },
+        { k: "End Effector", d: "Task-specific device mounted on the wrist: either a Gripper (holding parts) or a Tool (welding, spraying)." }
+      ];
+      document.getElementById("chainRow").innerHTML = CHAIN.map((c, i) =>
+        `<button class="chain-node${i === 0 ? " active" : ""}" data-ch="${i}">${c.k}</button>` + (i < CHAIN.length - 1 ? `<span class="chain-arr">&rarr;</span>` : "")
+      ).join("");
+      function showChain(i) {
+        document.querySelectorAll(".chain-node").forEach((n) => n.classList.toggle("active", Number(n.dataset.ch) === i));
+        document.getElementById("chainDetail").innerHTML = `<strong style="color:var(--emerald);">${CHAIN[i].k}:</strong> ${CHAIN[i].d}`;
+      }
+      document.getElementById("chainRow").addEventListener("click", (e) => { const n = e.target.closest(".chain-node"); if (n) showChain(Number(n.dataset.ch)); });
+      showChain(0);
+
+      // 5 Mechanical Joint Types Simulator
+      const JOINTS = {
+        L: { cat: "Translational Joint", title: "Linear Joint (Type L)", lbl: "Linear Stroke", def: "Relative sliding motion between input and output links with their axes parallel (collinear)." },
+        O: { cat: "Translational Joint", title: "Orthogonal Joint (Type O)", lbl: "Orthogonal Slide", def: "Translational sliding joint where the input and output links are perpendicular (at 90\u00B0) to each other." },
+        R: { cat: "Rotary Joint", title: "Rotational Joint (Type R)", lbl: "Rotation Angle", def: "Rotary relative motion where the axis of rotation is perpendicular to the axes of both input and output links." },
+        T: { cat: "Rotary Joint", title: "Twisting Joint (Type T)", lbl: "Twist Angle", def: "Rotary motion where the axis of rotation is parallel to the axes of both input and output links." },
+        V: { cat: "Rotary Joint", title: "Revolving Joint (Type V)", lbl: "Revolve Angle", def: "Axis of the input link is parallel to the axis of rotation, while the axis of the output link is perpendicular to it." }
+      };
+      let curJointType = "L", jointPlaying = true, jointPhase = 0;
+      const jointSimCanvas = document.getElementById("jointSimCanvas");
+
+      function setJointType(k) {
+        curJointType = k;
+        const j = JOINTS[k];
+        document.querySelectorAll("#jointTypeBtns .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.jt === k));
+        document.getElementById("jCatBadge").textContent = j.cat;
+        document.getElementById("jCatBadge").className = j.cat.includes("Trans") ? "badge badge-sky" : "badge badge-orange";
+        document.getElementById("jTitle").textContent = j.title;
+        document.getElementById("jSlideLbl").textContent = j.lbl;
+        document.getElementById("jDefBox").innerHTML = `<strong>Definition:</strong> ${j.def}`;
+      }
+      document.getElementById("jointTypeBtns").addEventListener("click", (e) => { const b = e.target.closest(".pill-btn"); if (b) setJointType(b.dataset.jt); });
+      document.getElementById("jointPlayBtn").addEventListener("click", () => {
+        jointPlaying = !jointPlaying;
+        document.getElementById("jointPlayBtn").textContent = jointPlaying ? "Pause" : "Play";
+      });
+      document.getElementById("iJointVal").addEventListener("input", () => {
+        jointPlaying = false; document.getElementById("jointPlayBtn").textContent = "Play";
+      });
+      setJointType("L");
+
+      function drawJointSim() {
+        const res = fitCanvas(jointSimCanvas, "jointSimWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+
+        const v = Number(document.getElementById("iJointVal").value) / 100; // 0..1
+        document.getElementById("oJointVal").textContent = Math.round(v * 100) + "%";
+        const cx = w / 2, cy = h / 2;
+
+        // Joint Axis Dashed Guide
+        ctx.strokeStyle = "#FDE047"; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.8;
+
+        if (curJointType === "L") {
+          ctx.beginPath(); ctx.moveTo(cx - 150, cy); ctx.lineTo(cx + 150, cy); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = "#38BDF8"; ctx.fillRect(cx - 130, cy - 16, 110, 32);
+          ctx.fillStyle = "#F97316"; ctx.fillRect(cx - 20 + v * 75, cy - 11, 100, 22);
+        } else if (curJointType === "O") {
+          ctx.beginPath(); ctx.moveTo(cx, cy - 100); ctx.lineTo(cx, cy + 100); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = "#38BDF8"; ctx.fillRect(cx - 120, cy - 14, 110, 28);
+          ctx.fillStyle = "#F97316"; ctx.fillRect(cx - 12, cy - 75 + v * 85, 24, 90);
+        } else if (curJointType === "R") {
+          ctx.fillStyle = "#38BDF8"; ctx.fillRect(cx - 120, cy - 14, 120, 28);
+          const ang = (v - 0.5) * Math.PI * 0.9;
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
+          ctx.fillStyle = "#F97316"; ctx.fillRect(0, -12, 110, 24);
+          ctx.restore();
+          ctx.fillStyle = "#FDE047"; ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2); ctx.fill();
+        } else if (curJointType === "T") {
+          ctx.beginPath(); ctx.moveTo(cx - 150, cy); ctx.lineTo(cx + 150, cy); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = "#38BDF8"; ctx.fillRect(cx - 125, cy - 16, 110, 32);
+          ctx.fillStyle = "#F97316"; ctx.fillRect(cx + 15, cy - 16, 110, 32);
+          const twistH = Math.sin(v * Math.PI * 2) * 14;
+          ctx.fillStyle = "#FDE047"; ctx.fillRect(cx + 25, cy + twistH - 3, 90, 6);
+        } else {
+          // Revolving V
+          ctx.beginPath(); ctx.moveTo(cx - 140, cy); ctx.lineTo(cx + 40, cy); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = "#38BDF8"; ctx.fillRect(cx - 120, cy - 14, 110, 28);
+          const swing = Math.sin(v * Math.PI * 2) * 75;
+          ctx.fillStyle = "#F97316"; ctx.fillRect(cx - 10, cy, 24, swing);
+          ctx.fillStyle = "#FDE047"; ctx.beginPath(); ctx.arc(cx + 2, cy, 10, 0, Math.PI * 2); ctx.fill();
+        }
+
+        ctx.fillStyle = "#94A3B8"; ctx.font = "bold 11px 'Plus Jakarta Sans'"; ctx.textAlign = "center";
+        ctx.fillText("Blue = Input Link   |   Orange = Output Link   |   Yellow = Joint Axis", cx, h - 14);
+      }
+
+      /* ----------------------------------------------------------------------
+         3. TAB 2: 5 ROBOT CONFIGURATIONS & WORK ENVELOPE SIMULATOR
+         ---------------------------------------------------------------------- */
+      const CFGS = {
+        cartesian:   { ax: ["X Slide (mm)", "Y Slide (mm)", "Z Lift (mm)"], info: "<strong>Cartesian / Rectilinear (LOO):</strong> 3 orthogonal sliding joints. Box-shaped work envelope. Highest rigidity &amp; accuracy for pick-and-place &amp; CNC loading." },
+        cylindrical: { ax: ["Base Rotation (°)", "Vertical Lift (mm)", "Radial Extend (mm)"], info: "<strong>Cylindrical (TLO):</strong> Vertical column with base rotation (T), elevation (L), and radial extension (O). Hollow cylinder work envelope." },
+        polar:       { ax: ["Base Twist (°)", "Arm Pitch (°)", "Arm Extend (mm)"], info: "<strong>Polar / Spherical (TRL):</strong> Sliding arm (L) pivoting on horizontal (R) and vertical (T) axes. Partial spherical work envelope. Great for die casting &amp; welding." },
+        articulated: { ax: ["Base Swivel (°)", "Shoulder Angle (°)", "Elbow Angle (°)"], info: "<strong>Jointed-Arm / Articulated (TRR):</strong> Human-arm geometry with base twist (T), shoulder (R), and elbow (R). Largest irregular spherical workspace for welding &amp; painting." },
+        scara:       { ax: ["Shoulder V1 (°)", "Elbow R2 (°)", "Vertical Insert Z (mm)"], info: "<strong>SCARA (VRO — Selective Compliance Assembly Robot Arm):</strong> Vertical axes make it <strong>rigid vertically</strong> and <strong>compliant horizontally</strong>—ideal for fast vertical assembly insertion!" }
+      };
+      let curCfg = "cartesian", curEE = "gripper", tracePts = [];
+      const cfgCanvas = document.getElementById("cfgCanvas");
+
+      function setCfg(k) {
+        curCfg = k; tracePts = [];
+        document.querySelectorAll("#cfgBtns .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.cfg === k));
+        const c = CFGS[k];
+        document.getElementById("lblAx1").textContent = c.ax[0];
+        document.getElementById("lblAx2").textContent = c.ax[1];
+        document.getElementById("lblAx3").textContent = c.ax[2];
+        document.getElementById("cfgInfoBox").innerHTML = c.info;
+        drawCfg();
+      }
+      document.getElementById("cfgBtns").addEventListener("click", (e) => { const b = e.target.closest(".pill-btn"); if (b) setCfg(b.dataset.cfg); });
+      document.getElementById("eeBtns").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn"); if (!b) return;
+        curEE = b.dataset.ee;
+        document.querySelectorAll("#eeBtns .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        drawCfg();
+      });
+      ["iAx1", "iAx2", "iAx3", "chkEnv", "chkTrace"].forEach((id) => document.getElementById(id).addEventListener("input", drawCfg));
+
+      function drawCfg() {
+        const res = fitCanvas(cfgCanvas, "cfgWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+
+        const a1 = Number(document.getElementById("iAx1").value);
+        const a2 = Number(document.getElementById("iAx2").value);
+        const a3 = Number(document.getElementById("iAx3").value);
+        document.getElementById("oAx1").textContent = a1;
+        document.getElementById("oAx2").textContent = a2;
+        document.getElementById("oAx3").textContent = a3;
+
+        const showEnv = document.getElementById("chkEnv").checked;
+        const showTrace = document.getElementById("chkTrace").checked;
+        const cx = w * 0.45, baseY = h * 0.78;
+        let eeX = cx, eeY = baseY - 100, rx = 0, ry = 0, rz = 0;
+
+        // Draw Work Envelope
+        if (showEnv) {
+          ctx.fillStyle = "rgba(56, 189, 248, 0.1)";
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
+          ctx.setLineDash([6, 4]); ctx.lineWidth = 1.8;
+          if (curCfg === "cartesian") {
+            ctx.fillRect(cx - 90, baseY - 190, 220, 150); ctx.strokeRect(cx - 90, baseY - 190, 220, 150);
+          } else if (curCfg === "cylindrical") {
+            ctx.fillRect(cx + 20, baseY - 190, 140, 150); ctx.strokeRect(cx + 20, baseY - 190, 140, 150);
+          } else {
+            ctx.beginPath(); ctx.arc(cx, baseY - 100, 135, -Math.PI * 0.85, Math.PI * 0.15); ctx.lineTo(cx, baseY - 100); ctx.closePath(); ctx.fill(); ctx.stroke();
+          }
+          ctx.setLineDash([]);
+        }
+
+        // Base Pedestal
+        ctx.fillStyle = "#334155"; ctx.fillRect(cx - 34, baseY, 68, 22);
+
+        if (curCfg === "cartesian") {
+          const px = cx - 80 + (a1 / 100) * 200;
+          const py = baseY - 45 - (a3 / 100) * 135;
+          ctx.strokeStyle = "#64748B"; ctx.lineWidth = 8;
+          ctx.beginPath(); ctx.moveTo(cx - 90, baseY - 190); ctx.lineTo(cx + 130, baseY - 190); ctx.stroke();
+          ctx.strokeStyle = "#38BDF8"; ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.moveTo(px, baseY - 190); ctx.lineTo(px, py); ctx.stroke();
+          eeX = px; eeY = py; rx = a1 * 5; ry = a2 * 5; rz = a3 * 4;
+        } else if (curCfg === "cylindrical") {
+          const liftY = baseY - 45 - (a2 / 100) * 135;
+          const ext = 35 + (a3 / 100) * 120;
+          ctx.fillStyle = "#38BDF8"; ctx.fillRect(cx - 10, baseY - 195, 20, 195);
+          ctx.fillStyle = "#F97316"; ctx.fillRect(cx, liftY - 8, ext, 16);
+          eeX = cx + ext; eeY = liftY;
+          const rad = (a1 / 100) * Math.PI * 2;
+          rx = ext * Math.cos(rad) * 3; ry = ext * Math.sin(rad) * 3; rz = a2 * 4;
+        } else if (curCfg === "polar") {
+          const pitch = -((a2 - 20) / 100) * Math.PI * 0.65;
+          const len = 55 + (a3 / 100) * 95;
+          const sy = baseY - 80;
+          ctx.fillStyle = "#38BDF8"; ctx.fillRect(cx - 12, sy, 24, 80);
+          eeX = cx + len * Math.cos(pitch); eeY = sy + len * Math.sin(pitch);
+          ctx.strokeStyle = "#F97316"; ctx.lineWidth = 10; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(cx, sy); ctx.lineTo(eeX, eeY); ctx.stroke();
+          rx = len * Math.cos(pitch) * 3; ry = (a1 - 50) * 4; rz = -len * Math.sin(pitch) * 3;
+        } else if (curCfg === "articulated") {
+          const sy = baseY - 70;
+          const t1 = -Math.PI * 0.15 - (a2 / 100) * Math.PI * 0.65;
+          const t2 = t1 + ((a3 - 50) / 100) * Math.PI * 1.1;
+          const L1 = 82, L2 = 76;
+          const ex = cx + L1 * Math.cos(t1), ey = sy + L1 * Math.sin(t1);
+          eeX = ex + L2 * Math.cos(t2); eeY = ey + L2 * Math.sin(t2);
+          ctx.fillStyle = "#38BDF8"; ctx.fillRect(cx - 12, sy, 24, 70);
+          ctx.strokeStyle = "#38BDF8"; ctx.lineWidth = 11; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(cx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+          ctx.strokeStyle = "#F97316"; ctx.lineWidth = 9;
+          ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(eeX, eeY); ctx.stroke();
+          ctx.fillStyle = "#FDE047"; ctx.beginPath(); ctx.arc(cx, sy, 8, 0, Math.PI * 2); ctx.arc(ex, ey, 7, 0, Math.PI * 2); ctx.fill();
+          rx = (eeX - cx) * 3; ry = (a1 - 50) * 5; rz = (baseY - eeY) * 3;
+        } else {
+          // SCARA (Top-down + Z quill indicator)
+          const t1 = ((a1 - 50) / 100) * Math.PI * 1.2;
+          const t2 = t1 + ((a2 - 50) / 100) * Math.PI * 1.1;
+          const sy = h * 0.5;
+          const ex = cx + 76 * Math.cos(t1), ey = sy + 76 * Math.sin(t1);
+          eeX = ex + 68 * Math.cos(t2); eeY = ey + 68 * Math.sin(t2);
+          ctx.strokeStyle = "#38BDF8"; ctx.lineWidth = 12; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(cx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+          ctx.strokeStyle = "#4ADE80"; ctx.lineWidth = 10;
+          ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(eeX, eeY); ctx.stroke();
+          rx = (eeX - cx) * 3; ry = (sy - eeY) * 3; rz = a3 * 2;
+        }
+
+        // Trace Path
+        if (showTrace) {
+          tracePts.push([eeX, eeY]);
+          if (tracePts.length > 90) tracePts.shift();
+          ctx.strokeStyle = "#4ADE80"; ctx.lineWidth = 2; ctx.beginPath();
+          tracePts.forEach(([px, py], i) => { if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+          ctx.stroke();
+        } else { tracePts = []; }
+
+        // End Effector Icon (Gripper vs Tool)
+        if (curEE === "gripper") {
+          ctx.strokeStyle = "#4ADE80"; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.moveTo(eeX - 8, eeY + 12); ctx.lineTo(eeX - 8, eeY); ctx.lineTo(eeX + 8, eeY); ctx.lineTo(eeX + 8, eeY + 12); ctx.stroke();
+        } else {
+          ctx.fillStyle = "#FDE047";
+          ctx.beginPath(); ctx.moveTo(eeX - 6, eeY); ctx.lineTo(eeX + 6, eeY); ctx.lineTo(eeX, eeY + 16); ctx.closePath(); ctx.fill();
+        }
+
+        document.getElementById("cfgX").textContent = rx.toFixed(1) + " mm";
+        document.getElementById("cfgY").textContent = ry.toFixed(1) + " mm";
+        document.getElementById("cfgZ").textContent = rz.toFixed(1) + " mm";
+      }
+
+      /* ----------------------------------------------------------------------
+         4. TAB 3: 3D-PROJECTED WRIST (R-P-Y) & INDUSTRIAL APPLICATIONS
+         ---------------------------------------------------------------------- */
+      const wristCanvas = document.getElementById("wristCanvas");
+      function drawWrist() {
+        const res = fitCanvas(wristCanvas, "wristWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+
+        const roll = (Number(document.getElementById("iRoll").value) * Math.PI) / 180;
+        const pitch = (Number(document.getElementById("iPitch").value) * Math.PI) / 180;
+        const yaw = (Number(document.getElementById("iYaw").value) * Math.PI) / 180;
+
+        document.getElementById("oRoll").textContent = document.getElementById("iRoll").value + "\u00B0";
+        document.getElementById("oPitch").textContent = document.getElementById("iPitch").value + "\u00B0";
+        document.getElementById("oYaw").textContent = document.getElementById("iYaw").value + "\u00B0";
+
+        const cx = w / 2, cy = h / 2;
+
+        // 3D Rotation (Roll=X, Pitch=Z, Yaw=Y) & Perspective Projection
+        function rot3D(x, y, z) {
+          // Roll around X
+          let y1 = y * Math.cos(roll) - z * Math.sin(roll);
+          let z1 = y * Math.sin(roll) + z * Math.cos(roll);
+          // Pitch around Z
+          let x2 = x * Math.cos(pitch) - y1 * Math.sin(pitch);
+          let y2 = x * Math.sin(pitch) + y1 * Math.cos(pitch);
+          // Yaw around Y
+          let x3 = x2 * Math.cos(yaw) + z1 * Math.sin(yaw);
+          let z3 = -x2 * Math.sin(yaw) + z1 * Math.cos(yaw);
+          const scale = 320 / (320 + z3);
+          return [cx + x3 * scale, cy + y2 * scale];
+        }
+
+        // Fixed Forearm entering from left
+        ctx.fillStyle = "#334155"; ctx.fillRect(20, cy - 16, cx - 55, 32);
+        ctx.fillStyle = "#FDE047"; ctx.beginPath(); ctx.arc(cx - 25, cy, 14, 0, Math.PI * 2); ctx.fill();
+
+        // 3D Wrist Block & Two-Finger Gripper Vertices
+        const p0 = rot3D(0, 0, 0);
+        const pMid = rot3D(65, 0, 0);
+        const f1a = rot3D(65, -24, -10), f1b = rot3D(115, -24, -10);
+        const f2a = rot3D(65, 24, 10),   f2b = rot3D(115, 24, 10);
+
+        ctx.strokeStyle = "#38BDF8"; ctx.lineWidth = 10; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(pMid[0], pMid[1]); ctx.stroke();
+
+        ctx.strokeStyle = "#F97316"; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(f1a[0], f1a[1]); ctx.lineTo(f2a[0], f2a[1]); ctx.stroke();
+
+        ctx.strokeStyle = "#4ADE80"; ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(f1a[0], f1a[1]); ctx.lineTo(f1b[0], f1b[1]); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(f2a[0], f2a[1]); ctx.lineTo(f2b[0], f2b[1]); ctx.stroke();
+
+        ctx.fillStyle = "#94A3B8"; ctx.font = "bold 11px 'Space Grotesk'"; ctx.textAlign = "center";
+        ctx.fillText("3D Projected Wrist & End-Effector Gripper", cx, h - 14);
+      }
+
+      ["iRoll", "iPitch", "iYaw"].forEach((id) => document.getElementById(id).addEventListener("input", drawWrist));
+      document.getElementById("wristPresets").addEventListener("click", (e) => {
+        const b = e.target.closest(".btn"); if (!b) return;
+        const [r, p, y] = b.dataset.wp.split(",");
+        document.getElementById("iRoll").value = r;
+        document.getElementById("iPitch").value = p;
+        document.getElementById("iYaw").value = y;
+        drawWrist();
+      });
+
+      // Industrial Applications Explorer
+      const APPS = [
+        { k: "Material Handling", sub: "Transfer & Machine Loading", d: "Includes Material Transfer (pick-and-place, palletizing) and Machine Loading/Unloading (tending CNC lathes, presses, and die-casting machines)." },
+        { k: "Processing Operations", sub: "Spot/Arc Welding & Spraying", d: "Robot carries a specialized tool instead of a gripper to perform Spot Welding (car bodies), Continuous Arc Welding, and uniform Spray Painting." },
+        { k: "Assembly & Inspection", sub: "SCARA Insertion & Vision", d: "High-speed SCARA vertical insertion of electronic/mechanical components combined with automated optical vision inspection." }
+      ];
+      let curApp = 0, appT = 0;
+      const appCanvas = document.getElementById("appCanvas");
+      document.getElementById("appCards").innerHTML = APPS.map((a, i) =>
+        `<button class="sel-card${i === 0 ? " active" : ""}" data-ap="${i}"><h4>${a.k}</h4><p>${a.sub}</p></button>`
+      ).join("");
+      function showApp(i) {
+        curApp = i;
+        document.querySelectorAll("#appCards .sel-card").forEach((c) => c.classList.toggle("active", Number(c.dataset.ap) === i));
+        document.getElementById("appDetail").innerHTML = `<span class="badge badge-emerald">${APPS[i].sub}</span><h3 style="color:#FFF; margin:8px 0 6px;">${APPS[i].k}</h3><p class="muted" style="font-size:0.86rem; color:#CBD5E1;">${APPS[i].d}</p>`;
+      }
+      document.getElementById("appCards").addEventListener("click", (e) => { const c = e.target.closest(".sel-card"); if (c) showApp(Number(c.dataset.ap)); });
+      showApp(0);
+
+      function drawAppDemo() {
+        const res = fitCanvas(appCanvas, "appWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+        const cy = h * 0.65;
+        const s = (Math.sin(appT * 2.5) + 1) / 2;
+
+        if (curApp === 0) {
+          // Pick and Place
+          ctx.fillStyle = "#334155"; ctx.fillRect(30, cy, w - 60, 16);
+          const bx = 70 + s * (w - 160);
+          ctx.fillStyle = "#38BDF8"; ctx.fillRect(bx - 16, cy - 26 - Math.sin(s * Math.PI) * 45, 32, 26);
+          ctx.strokeStyle = "#F97316"; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(w / 2, 20); ctx.lineTo(bx, cy - 26 - Math.sin(s * Math.PI) * 45); ctx.stroke();
+        } else if (curApp === 1) {
+          // Spot/Arc Welding Seam
+          ctx.fillStyle = "#475569"; ctx.fillRect(40, cy, w - 80, 24);
+          const wx = 60 + s * (w - 120);
+          ctx.strokeStyle = "#38BDF8"; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(w / 2, 20); ctx.lineTo(wx, cy - 4); ctx.stroke();
+          ctx.fillStyle = "#FDE047"; ctx.beginPath(); ctx.arc(wx, cy, 8, 0, Math.PI * 2); ctx.fill();
+        } else {
+          // SCARA Vertical Insertion
+          ctx.fillStyle = "#475569"; ctx.fillRect(w / 2 - 70, cy, 140, 28);
+          ctx.fillStyle = "#070E1C"; ctx.fillRect(w / 2 - 14, cy, 28, 22);
+          ctx.fillStyle = "#4ADE80"; ctx.fillRect(w / 2 - 10, cy - 58 + s * 56, 20, 24);
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         5. TAB 4: AI IN MECHANICAL ENGINEERING & TOPOLOGY OPTIMIZER
+         ---------------------------------------------------------------------- */
+      const AI_PILLARS = [
+        { k: "Automobile Industry", sub: "ADAS, EV & Diagnostics", d: "Powers autonomous driving perception (ADAS), AI-driven EV battery thermal management, and predictive vehicle diagnostics." },
+        { k: "Manufacturing Industry", sub: "Vision QC & Cobots", d: "Enables real-time predictive maintenance, computer-vision surface defect detection, smart factory scheduling, and adaptive collaborative robots." },
+        { k: "Mechanical Design", sub: "Generative Design & Twins", d: "Accelerates engineering via AI generative design, topology optimization, rapid FEA/CFD surrogate modeling, and live digital twins." }
+      ];
+      document.getElementById("aiPillarGrid").innerHTML = AI_PILLARS.map((p, i) =>
+        `<button class="sel-card${i === 2 ? " active" : ""}" data-ai="${i}"><span class="badge badge-sky">${p.sub}</span><h4>${p.k}</h4></button>`
+      ).join("");
+      function showAiPillar(i) {
+        document.querySelectorAll("#aiPillarGrid .sel-card").forEach((c) => c.classList.toggle("active", Number(c.dataset.ai) === i));
+        document.getElementById("aiPillarDetail").innerHTML = `<strong style="color:var(--sky);">${AI_PILLARS[i].k}:</strong> ${AI_PILLARS[i].d}`;
+      }
+      document.getElementById("aiPillarGrid").addEventListener("click", (e) => { const c = e.target.closest(".sel-card"); if (c) showAiPillar(Number(c.dataset.ai)); });
+      showAiPillar(2);
+
+      // AI Generative Design & Topology Optimizer Canvas
+      const COLS = 20, ROWS = 10;
+      let topoIter = 0, topoRunning = false;
+      const topoCanvas = document.getElementById("topoCanvas");
+
+      // Precompute normalized stress field for a cantilevered bracket (fixed left, load bottom-right)
+      const cellStress = [];
+      for (let r = 0; r < ROWS; r++) {
+        cellStress[r] = [];
+        for (let c = 0; c < COLS; c++) {
+          const x = c / (COLS - 1), y = r / (ROWS - 1);
+          // High stress along top tension chord, bottom compression chord, and diagonal truss ribs
+          const topChord = Math.exp(-Math.pow((y - 0.12) * 5, 2)) * (1.1 - x * 0.45);
+          const botChord = Math.exp(-Math.pow((y - 0.88) * 5, 2)) * (1.0 - x * 0.35);
+          const diag1 = Math.exp(-Math.pow((y - x) * 4.5, 2)) * 0.78;
+          const diag2 = Math.exp(-Math.pow((y - (1 - x)) * 4.5, 2)) * 0.65;
+          const mount = x < 0.12 ? 0.95 : (x > 0.88 && y > 0.72 ? 1.0 : 0);
+          cellStress[r][c] = Math.min(1, Math.max(topChord, botChord, diag1, diag2, mount));
+        }
+      }
+
+      function updateTopoUI() {
+        const load = Number(document.getElementById("iTopoLoad").value);
+        const fos = Number(document.getElementById("iTopoFos").value);
+        document.getElementById("oTopoLoad").textContent = load + " kN";
+        document.getElementById("oTopoFos").textContent = fos.toFixed(1);
+        drawTopo();
+      }
+      ["iTopoLoad", "iTopoFos"].forEach((id) => document.getElementById(id).addEventListener("input", updateTopoUI));
+      document.getElementById("topoRunBtn").addEventListener("click", () => { topoIter = 0; topoRunning = true; });
+      document.getElementById("topoResetBtn").addEventListener("click", () => { topoRunning = false; topoIter = 0; drawTopo(); });
+
+      function drawTopo() {
+        const res = fitCanvas(topoCanvas, "topoWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+
+        const load = Number(document.getElementById("iTopoLoad").value);
+        const fos = Number(document.getElementById("iTopoFos").value);
+        // Higher load or higher target FOS keeps more material (lower pruning threshold)
+        const maxThresh = Math.max(0.18, Math.min(0.68, 0.76 - (load * fos) / 145));
+        const curThresh = maxThresh * (topoIter / 100);
+
+        const padX = 48, padY = 26;
+        const cw = (w - padX * 2) / COLS, ch = (h - padY * 2) / ROWS;
+
+        // Fixed Wall Left
+        ctx.fillStyle = "#475569"; ctx.fillRect(padX - 14, padY - 6, 14, h - padY * 2 + 12);
+
+        let kept = 0;
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const s = cellStress[r][c];
+            if (s >= curThresh) {
+              kept++;
+              const rCol = Math.round(56 + s * 195);
+              const gCol = Math.round(189 - s * 115);
+              const bCol = Math.round(248 - s * 220);
+              ctx.fillStyle = `rgb(${rCol},${gCol},${bCol})`;
+              ctx.fillRect(padX + c * cw + 1, padY + r * ch + 1, cw - 2, ch - 2);
+            }
+          }
+        }
+
+        // Load Arrow at Bottom Right
+        const lx = padX + COLS * cw - 8, ly = padY + ROWS * ch;
+        ctx.strokeStyle = "#FDE047"; ctx.fillStyle = "#FDE047"; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(lx, ly - 10); ctx.lineTo(lx, ly + 18); ctx.stroke();
+        ctx.font = "bold 11px 'Space Grotesk'"; ctx.textAlign = "right";
+        ctx.fillText(`F = ${load} kN`, lx - 10, ly + 16);
+
+        const origMass = 4.80;
+        const optMass = origMass * (kept / (COLS * ROWS));
+        const savedPct = ((origMass - optMass) / origMass) * 100;
+        const safetyMargin = Math.max(fos, (250 / (load * 3.8)) * (kept / (COLS * ROWS) + 0.4));
+
+        document.getElementById("rOrigM").textContent = origMass.toFixed(2) + " kg";
+        document.getElementById("rOptM").textContent = optMass.toFixed(2) + " kg";
+        document.getElementById("rSaveM").textContent = savedPct.toFixed(1) + "%";
+        document.getElementById("rSafeM").textContent = safetyMargin.toFixed(2) + "x";
+      }
+
+      /* ----------------------------------------------------------------------
+         6. TAB 5: MASTERY QUIZ (8 QUESTIONS)
+         ---------------------------------------------------------------------- */
+      const QUIZ = [
+        { q: "1. What is the most obvious anthropomorphic (human-like) characteristic of an industrial robot?", opts: ["Its wheels", "Its programmable mechanical arm (manipulator)", "Its paint color", "Its power cable"], ans: 1, exp: "An industrial robot is a general-purpose programmable machine whose most obvious anthropomorphic feature is its mechanical arm." },
+        { q: "2. How are the 5 standard mechanical joints of an industrial robot categorized?", opts: ["5 rotary joints", "2 translational (L, O) and 3 rotary (R, T, V) joints", "3 translational and 2 rotary joints", "4 linear and 1 twisting joint"], ans: 1, exp: "Linear (L) and Orthogonal (O) provide translational motion; Rotational (R), Twisting (T), and Revolving (V) provide rotary motion." },
+        { q: "3. In standard robot anatomy, what is 'Link 0'?", opts: ["The end effector gripper", "The stationary floor base acting as the input link to Joint 1", "The wrist roll joint", "The computer controller"], ans: 1, exp: "The stationary base mounted on the floor is designated Link 0, serving as the input link to Joint 1." },
+        { q: "4. What is the functional division between the Body & Arm assembly and the Wrist assembly?", opts: ["Body & Arm orients; Wrist positions", "Body & Arm positions the end effector; Wrist orients the end effector", "Both only hold the power supply", "Wrist lifts heavy loads only"], ans: 1, exp: "The Body & Arm positions the end effector in 3D space, while the Wrist establishes its angular orientation." },
+        { q: "5. What does SCARA stand for, and what is its key compliance characteristic?", opts: ["Selective Compliance Assembly Robot Arm — rigid vertically, compliant horizontally", "Simple Cylindrical Automated Robot Arm — rigid horizontally only", "Standard Cartesian Articulated Robot Arm", "Smart Computer Assisted Robotic Actuator"], ans: 0, exp: "SCARA has vertical joint axes, making it rigid vertically and compliant horizontally for fast vertical assembly insertion." },
+        { q: "6. Which joint types accomplish Roll, Pitch, and Yaw in a 3-DOF robot wrist?", opts: ["Roll = L, Pitch = O, Yaw = V", "Roll = T (Twisting), Pitch = R (Rotational), Yaw = R (Rotational)", "All three are Linear joints", "Roll = R, Pitch = T, Yaw = T"], ans: 1, exp: "Roll uses a T-joint about the arm axis; Pitch (up/down) and Yaw (left/right) each use R-joints." },
+        { q: "7. Spot welding, continuous arc welding, and spray painting fall under which robot application category?", opts: ["Material Handling", "Processing Operations", "Assembly & Inspection", "Storage & Retrieval"], ans: 1, exp: "Processing operations equip the robot with a specialized tool (welding gun, spray nozzle) rather than a part-holding gripper." },
+        { q: "8. How is AI Topology Optimization transforming Mechanical Design?", opts: ["By making parts heavier", "By iteratively removing low-stress material to minimize mass while maintaining safety factor", "By eliminating CAD models", "By replacing all metals with wood"], ans: 1, exp: "AI generative design and topology optimization remove under-utilized material to produce lightweight, high-strength parts ideal for 3D printing." }
+      ];
+
+      let qScore = 0, qDone = 0;
+      const quizBox = document.getElementById("quizBox");
+
+      function renderQuiz() {
+        qScore = 0; qDone = 0;
+        document.getElementById("quizScore").textContent = "Score: 0 / 8";
+        document.getElementById("topQuizBadge").textContent = "Quiz: 0 / 8";
+        document.getElementById("quizProg").style.width = "0%";
+        quizBox.innerHTML = QUIZ.map((item, qi) =>
+          `<div class="quiz-q"><div style="font-weight:700; color:#FFF;">${item.q}</div>` +
+          `<div class="quiz-opts">${item.opts.map((o, oi) => `<button class="q-opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join("")}</div>` +
+          `<div class="q-fb" id="qfb-${qi}"></div></div>`
+        ).join("");
+      }
+
+      quizBox.addEventListener("click", (e) => {
+        const b = e.target.closest(".q-opt");
+        if (!b || b.disabled) return;
+        const qi = Number(b.dataset.q), oi = Number(b.dataset.o);
+        const item = QUIZ[qi];
+        const all = b.closest(".quiz-q").querySelectorAll(".q-opt");
+        const fb = document.getElementById("qfb-" + qi);
+        all.forEach((el) => (el.disabled = true));
+        qDone++;
+        document.getElementById("quizProg").style.width = Math.round((qDone / QUIZ.length) * 100) + "%";
+
+        if (oi === item.ans) {
+          b.classList.add("ok");
+          qScore++;
+          document.getElementById("quizScore").textContent = `Score: ${qScore} / ${QUIZ.length}`;
+          document.getElementById("topQuizBadge").textContent = `Quiz: ${qScore} / ${QUIZ.length}`;
+          fb.className = "q-fb show ok";
+          fb.textContent = "Correct! " + item.exp;
+        } else {
+          b.classList.add("no");
+          all[item.ans].classList.add("ok");
+          fb.className = "q-fb show no";
+          fb.textContent = "Not quite. " + item.exp;
+        }
+      });
+
+      document.getElementById("quizResetBtn").addEventListener("click", renderQuiz);
+      renderQuiz();
+
+      /* ----------------------------------------------------------------------
+         7. UNIFIED 60FPS ANIMATION LOOP (PAUSES INACTIVE TABS)
+         ---------------------------------------------------------------------- */
+      function loop() {
+        if (activeTab === 0) {
+          if (jointPlaying) {
+            jointPhase += 0.03;
+            const v = Math.round(((Math.sin(jointPhase) + 1) / 2) * 100);
+            document.getElementById("iJointVal").value = v;
+          }
+          drawJointSim();
+        } else if (activeTab === 2) {
+          appT += 0.025;
+          drawAppDemo();
+        } else if (activeTab === 3 && topoRunning) {
+          topoIter = Math.min(100, topoIter + 1.4);
+          drawTopo();
+          if (topoIter >= 100) topoRunning = false;
+        }
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        setCfg("cartesian");
+        drawWrist();
+        updateTopoUI();
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
