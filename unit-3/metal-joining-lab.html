@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 3 Lab 2: Metal Joining Processes — Welding, Gas &amp; Resistance Welding (UE26ME141A/B — PES University)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET (Zero External JS Dependencies)
+       ========================================================================== */
+    :root {
+      --bg-deep: #0B1324;
+      --bg-card: #13203B;
+      --bg-glass: rgba(19, 32, 59, 0.84);
+      --bg-panel: rgba(10, 18, 34, 0.80);
+      --blue: #3B82F6;
+      --cyan: #38BDF8;
+      --orange: #F97316;
+      --orange-lt: #FDBA74;
+      --emerald: #10B981;
+      --emerald-lt: #4ADE80;
+      --red: #F87171;
+      --yellow: #FDE047;
+      --white: #F8FAFC;
+      --text: #E2E8F0;
+      --muted: #94A3B8;
+      --border: rgba(255, 255, 255, 0.11);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.65);
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: var(--font-sans);
+      background: var(--bg-deep);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. APP SHELL, BLUEPRINT GRID & AMBIENT ORBS
+       ========================================================================== */
+    .lab-app {
+      position: relative;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #0B1324 0%, #070D19 100%);
+      padding-bottom: 56px;
+    }
+
+    .lab-grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.026) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.026) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(78px);
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 0;
+      animation: orbFloat 14s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 340px; height: 340px; background: var(--cyan); top: -80px; left: -60px; }
+    .orb-2 { width: 320px; height: 320px; background: var(--orange); bottom: -80px; right: -60px; animation-delay: -5s; }
+    .orb-3 { width: 240px; height: 240px; background: var(--emerald); top: 45%; right: 16%; animation-delay: -9s; opacity: 0.14; }
+
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(26px, -22px) scale(1.1); }
+    }
+
+    /* ==========================================================================
+       3. STICKY HEADER & 5-TAB NAVIGATION
+       ========================================================================== */
+    .lab-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 19, 36, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .lab-header-inner { max-width: 1280px; margin: 0 auto; }
+
+    .lab-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lab-brand { display: flex; align-items: center; gap: 12px; }
+
+    .lab-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.42);
+      flex-shrink: 0;
+    }
+
+    .lab-pills-top { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 3px; }
+    .lab-course-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .lab-page-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--orange-lt);
+      background: rgba(249, 115, 22, 0.16);
+      border: 1px solid rgba(253, 186, 116, 0.35);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .lab-title {
+      font-family: var(--font-display);
+      font-size: clamp(0.98rem, 1.8vw, 1.24rem);
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.2;
+    }
+
+    .lab-faculty { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      color: var(--emerald-lt);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .lab-tabs-wrap {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .lab-tabs-wrap::-webkit-scrollbar { display: none; }
+
+    .lab-tabs { display: flex; gap: 8px; min-width: max-content; }
+
+    .lab-tab {
+      background: rgba(255, 255, 255, 0.06);
+      color: #CBD5E1;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+      white-space: nowrap;
+    }
+    .lab-tab:hover { background: rgba(255, 255, 255, 0.14); color: var(--white); }
+    .lab-tab.active {
+      background: linear-gradient(135deg, var(--blue), var(--orange));
+      color: var(--white);
+      border-color: rgba(253, 186, 116, 0.45);
+      box-shadow: 0 6px 16px -4px rgba(59, 130, 246, 0.55);
+    }
+
+    /* ==========================================================================
+       4. WORKSPACE, CARDS, BADGES & CONTROLS
+       ========================================================================== */
+    .lab-main {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 22px auto 0;
+      padding: 0 20px;
+    }
+
+    .lab-panel { display: none; animation: fadeSlide 0.32s var(--ease); }
+    .lab-panel.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .card-dark {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-cyan { background: rgba(56, 189, 248, 0.16); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-orange { background: rgba(249, 115, 22, 0.18); color: var(--orange-lt); border: 1px solid rgba(253, 186, 116, 0.35); }
+    .badge-green { background: rgba(16, 185, 129, 0.18); color: var(--emerald-lt); border: 1px solid rgba(74, 222, 128, 0.35); }
+    .badge-red { background: rgba(248, 113, 113, 0.18); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.38); }
+
+    h2.sec-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.28rem, 2.2vw, 1.72rem);
+      color: var(--white);
+      margin: 8px 0 8px;
+      line-height: 1.2;
+    }
+
+    .muted { color: var(--muted); font-size: 0.91rem; }
+
+    .split-2 { display: grid; grid-template-columns: 1.28fr 0.72fr; gap: 20px; align-items: start; }
+    .split-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+
+    .canvas-box {
+      width: 100%;
+      background: linear-gradient(180deg, #070E1C 0%, #0D182E 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .canvas-box canvas { display: block; width: 100%; height: 100%; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+    .btn-orange { background: linear-gradient(135deg, var(--orange), #EA580C); border-color: rgba(253, 186, 116, 0.45); }
+    .btn-blue { background: linear-gradient(135deg, var(--blue), #1D4ED8); border-color: rgba(56, 189, 248, 0.45); }
+    .btn-green { background: linear-gradient(135deg, var(--emerald), #059669); border-color: rgba(74, 222, 128, 0.45); }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+    .pill-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.81rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .pill-btn:hover { border-color: var(--cyan); }
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.34), rgba(249, 115, 22, 0.28));
+      border-color: var(--cyan);
+      color: var(--white);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .slider-group { margin-bottom: 12px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+    .slider-val { font-family: var(--font-mono); color: var(--orange-lt); }
+    input[type="range"].range { width: 100%; accent-color: var(--cyan); cursor: pointer; height: 6px; }
+
+    .readout-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+    .readout-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
+    .readout {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .readout-lbl { font-size: 0.68rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .readout-num { font-family: var(--font-mono); font-size: 1.1rem; font-weight: 800; color: var(--white); margin-top: 2px; }
+
+    .callout-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 3.5px solid var(--cyan);
+      font-size: 0.84rem;
+      color: #E0F2FE;
+      margin-top: 12px;
+    }
+    .callout-warn {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(248, 113, 113, 0.14);
+      border-left: 3.5px solid var(--red);
+      font-size: 0.84rem;
+      color: #FEE2E2;
+      margin-top: 12px;
+    }
+
+    /* ==========================================================================
+       5. TAB 1 & TAB 2: CLASSIFICATION CARDS & EQUIPMENT CHECKLIST
+       ========================================================================== */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .sel-card {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+      text-align: left;
+      color: var(--text);
+    }
+    .sel-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
+    .sel-card.active {
+      border-color: var(--emerald-lt);
+      background: rgba(16, 185, 129, 0.14);
+      box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.2);
+    }
+    .sel-card h4 { color: var(--white); font-size: 0.94rem; margin: 6px 0 4px; }
+    .sel-card p { font-size: 0.79rem; color: var(--muted); }
+
+    .equip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .equip-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .equip-btn:hover { border-color: var(--orange-lt); }
+    .equip-btn.active {
+      background: rgba(249, 115, 22, 0.24);
+      border-color: var(--orange);
+      color: #FFF;
+    }
+
+    /* ==========================================================================
+       6. TAB 4: NUMERICAL SOLVER & EFFICIENCY BAR
+       ========================================================================== */
+    .num-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .num-field label { display: block; font-size: 0.71rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .num-field input {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(7, 14, 28, 0.9); color: var(--white); font-family: var(--font-mono);
+      font-size: 0.86rem; font-weight: 700; outline: none;
+    }
+    .num-field input:focus { border-color: var(--cyan); }
+
+    .step-list { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
+    .step-item {
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 3.5px solid var(--emerald-lt);
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-size: 0.85rem;
+    }
+    .step-item code {
+      display: block;
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      color: var(--orange-lt);
+      font-size: 0.82rem;
+    }
+
+    .eff-bar-bg {
+      width: 100%;
+      height: 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+    }
+    .eff-bar-fill {
+      height: 100%;
+      width: 29.45%;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald-lt));
+      transition: width 0.35s var(--ease);
+    }
+
+    /* ==========================================================================
+       7. TAB 5: MASTERY QUIZ (8 QUESTIONS)
+       ========================================================================== */
+    .quiz-prog-bg { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.09); border-radius: 999px; overflow: hidden; margin: 12px 0 18px; }
+    .quiz-prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--emerald-lt)); transition: width 0.35s var(--ease); }
+    .quiz-q { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 14px; }
+    .quiz-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+    .q-opt {
+      text-align: left; background: rgba(255, 255, 255, 0.06); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 10px 13px; color: var(--text); font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .q-opt:hover:not(:disabled) { border-color: var(--cyan); background: rgba(56, 189, 248, 0.14); }
+    .q-opt.ok { background: rgba(16, 185, 129, 0.24); border-color: var(--emerald-lt); color: #FFF; }
+    .q-opt.no { background: rgba(248, 113, 113, 0.22); border-color: var(--red); color: #FFF; }
+    .q-fb { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 0.84rem; }
+    .q-fb.show { display: block; }
+    .q-fb.ok { background: rgba(16, 185, 129, 0.16); border-left: 3px solid var(--emerald-lt); color: #DCFCE7; }
+    .q-fb.no { background: rgba(248, 113, 113, 0.14); border-left: 3px solid var(--red); color: #FEE2E2; }
+
+    @media (max-width: 920px) {
+      .split-2, .split-eq { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .lab-header { padding: 10px 12px; }
+      .lab-main { padding: 0 12px; }
+      .card { padding: 15px; }
+      .readout-3, .readout-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="lab-app">
+    <div class="lab-grid-bg" aria-hidden="true"></div>
+    <div class="orb orb-1" aria-hidden="true"></div>
+    <div class="orb orb-2" aria-hidden="true"></div>
+    <div class="orb orb-3" aria-hidden="true"></div>
+
+    <!-- ====================================================================
+         STICKY HEADER & 5-TAB NAVIGATION
+         ==================================================================== -->
+    <header class="lab-header">
+      <div class="lab-header-inner">
+        <div class="lab-top-row">
+          <div class="lab-brand">
+            <div class="lab-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <div>
+              <div class="lab-pills-top">
+                <span class="lab-course-pill">PES University • UE26ME141A/B</span>
+                <span class="lab-page-pill">Unit 3 Lab 2 • Metal Joining</span>
+              </div>
+              <div class="lab-title">Unit 3 Lab 2: Metal Joining Processes — Welding, Gas &amp; Resistance Welding</div>
+              <div class="lab-faculty">Prof. Ravishankar M K • Department of Mechanical Engineering</div>
+            </div>
+          </div>
+
+          <span class="live-badge" id="topQuizBadge">Quiz: 0 / 8</span>
+        </div>
+
+        <nav class="lab-tabs-wrap" aria-label="Lab Modules">
+          <div class="lab-tabs" id="mainTabs">
+            <button class="lab-tab active" data-tab="0">1. Joining &amp; Joints</button>
+            <button class="lab-tab" data-tab="1">2. Arc Welding Lab</button>
+            <button class="lab-tab" data-tab="2">3. Gas Welding (OAW)</button>
+            <button class="lab-tab" data-tab="3">4. Resistance Welding</button>
+            <button class="lab-tab" data-tab="4">5. Mastery Quiz</button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="lab-main">
+
+      <!-- ==================================================================
+           TAB 1: JOINING PROCESSES & 5 WELDING JOINTS
+           ================================================================== -->
+      <section class="lab-panel active" id="tab-0">
+        <!-- Classification & Permanence -->
+        <div class="card">
+          <span class="badge badge-cyan">Classification of Metal Joining Processes</span>
+          <h2 class="sec-title">Joining Methods, Permanence &amp; Welding Modes</h2>
+
+          <div class="grid-3" id="joinClassGrid"></div>
+          <div class="callout-box" id="joinClassDetail" style="margin-top:12px;"></div>
+
+          <div class="split-eq" style="margin-top:18px;">
+            <div class="card-dark">
+              <span class="badge badge-orange">Permanence Comparator</span>
+              <div class="pill-row" id="permToggle" style="margin:10px 0;">
+                <button class="pill-btn active" data-pm="temp">Temporary</button>
+                <button class="pill-btn" data-pm="semi">Semi-Permanent</button>
+                <button class="pill-btn" data-pm="perm">Permanent</button>
+              </div>
+              <div id="permDetail" style="font-size:0.86rem; color:#CBD5E1;"></div>
+            </div>
+
+            <div class="card-dark">
+              <span class="badge badge-green">Welding Pressure Classification</span>
+              <div class="pill-row" id="weldModeToggle" style="margin:10px 0;">
+                <button class="pill-btn active" data-wm="plastic">Plastic Welding</button>
+                <button class="pill-btn" data-wm="fusion">Fusion Welding</button>
+              </div>
+              <div id="weldModeDetail" style="font-size:0.86rem; color:#CBD5E1;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Welding Joints Visualizer -->
+        <div class="card">
+          <span class="badge badge-orange">Interactive Canvas • Live Molten Weld Bead</span>
+          <h2 class="sec-title">5 Welding Joints Visualizer</h2>
+          <div class="pill-row" id="jointBtns">
+            <button class="pill-btn active" data-jt="butt">1. Butt Joint</button>
+            <button class="pill-btn" data-jt="lap">2. Lap Joint</button>
+            <button class="pill-btn" data-jt="corner">3. Corner Joint</button>
+            <button class="pill-btn" data-jt="tee">4. Tee Joint</button>
+            <button class="pill-btn" data-jt="edge">5. Edge Joint</button>
+          </div>
+
+          <div class="split-2">
+            <div class="canvas-box" id="jointWrap" style="height:280px;">
+              <canvas id="jointCanvas"></canvas>
+            </div>
+            <div class="card-dark" id="jointInfo"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 2: ELECTRIC ARC WELDING SIMULATOR
+           ================================================================== -->
+      <section class="lab-panel" id="tab-1">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <span class="badge badge-cyan">Live Plasma Arc Physics • ~6000&deg;C Anode Heat</span>
+              <h2 class="sec-title" style="margin-bottom:2px;">Electric Arc Welding Simulator</h2>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-green" id="arcPlayBtn">Pause Travel</button>
+              <button class="btn" id="arcResetBtn">Reset Bead</button>
+            </div>
+          </div>
+
+          <div class="split-2" style="margin-top:14px;">
+            <div>
+              <div class="canvas-box" id="arcWrap" style="height:340px;">
+                <canvas id="arcCanvas"></canvas>
+              </div>
+              <div class="readout-3">
+                <div class="readout"><div class="readout-lbl">Arc Status</div><div class="readout-num" id="arcStatus" style="color:var(--emerald-lt);">OPTIMAL ARC</div></div>
+                <div class="readout"><div class="readout-lbl">Anode Temperature</div><div class="readout-num" id="arcTemp" style="color:var(--orange-lt);">6000 &deg;C</div></div>
+                <div class="readout"><div class="readout-lbl">Electrode Mode</div><div class="readout-num" id="arcModeOut" style="color:var(--cyan);">Consumable</div></div>
+              </div>
+            </div>
+
+            <div class="card-dark">
+              <div class="pill-row" id="elecTypeBtns" style="margin-top:0;">
+                <button class="pill-btn active" data-et="consumable">Consumable (Steel/Al/Cu)</button>
+                <button class="pill-btn" data-et="nonconsumable">Non-Consumable (W / C)</button>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-head"><span>Arc Gap Distance (Optimal: 2–4 mm)</span><span class="slider-val" id="oArcGap">3.0 mm</span></div>
+                <input type="range" class="range" id="iArcGap" min="0" max="8" step="0.5" value="3" />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-head"><span>Welding Current (I)</span><span class="slider-val" id="oArcCur">180 A</span></div>
+                <input type="range" class="range" id="iArcCur" min="50" max="300" step="10" value="180" />
+              </div>
+
+              <div class="callout-box" id="arcPhysicsBox" style="margin-top:10px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Equipment Checklist -->
+        <div class="card">
+          <span class="badge badge-orange">Safety &amp; Setup • Click Any Item</span>
+          <h2 class="sec-title">Arc Welding Equipment Checklist</h2>
+          <div class="equip-grid" id="equipGrid"></div>
+          <div class="callout-box" id="equipDetail" style="margin-top:8px;"></div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 3: OXY-ACETYLENE GAS WELDING (OAW) & SAFETY LAB
+           ================================================================== -->
+      <section class="lab-panel" id="tab-2">
+        <div class="split-eq">
+          <!-- Flame Simulator -->
+          <div class="card">
+            <span class="badge badge-orange">Oxy-Fuel Gas Welding (OAW)</span>
+            <h2 class="sec-title">Oxy-Acetylene Flame Simulator</h2>
+
+            <div class="canvas-box" id="flameWrap" style="height:240px; margin:12px 0;">
+              <canvas id="flameCanvas"></canvas>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head"><span>Oxygen : Acetylene Ratio</span><span class="slider-val" id="oFlameRatio">1.05 : 1 (Neutral)</span></div>
+              <input type="range" class="range" id="iFlameRatio" min="0.80" max="1.50" step="0.05" value="1.05" />
+            </div>
+
+            <div class="readout-2">
+              <div class="readout"><div class="readout-lbl">Flame Type</div><div class="readout-num" id="rFlameType" style="color:var(--cyan);">Neutral Flame</div></div>
+              <div class="readout"><div class="readout-lbl">Peak Temperature</div><div class="readout-num" id="rFlameTemp" style="color:var(--orange-lt);">~3200 &deg;C</div></div>
+            </div>
+
+            <div class="callout-box" id="flameDesc" style="margin-top:8px;"></div>
+          </div>
+
+          <!-- Acetylene Storage Safety Visualizer -->
+          <div class="card">
+            <span class="badge badge-red">Critical Pressure Limit: 200 kPa</span>
+            <h2 class="sec-title">Acetylene Cylinder Safety Lab</h2>
+
+            <div class="canvas-box" id="cylWrap" style="height:240px; margin:12px 0;">
+              <canvas id="cylCanvas"></canvas>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head"><span>Free Acetylene Pressure</span><span class="slider-val" id="oCylP">120 kPa</span></div>
+              <input type="range" class="range" id="iCylP" min="50" max="250" step="10" value="120" />
+            </div>
+
+            <div id="cylAlertBox" class="callout-box"></div>
+
+            <div class="card-dark" style="margin-top:12px; font-size:0.83rem; color:#CBD5E1; border-left:3px solid var(--emerald-lt);">
+              <strong style="color:var(--emerald-lt);">Acetylene Generator Reaction (Instantaneous):</strong><br>
+              <code style="font-family:var(--font-mono); color:var(--orange-lt);">CaC<sub>2</sub> (Calcium Carbide) + 2 H<sub>2</sub>O (Water) &rarr; C<sub>2</sub>H<sub>2</sub> (Acetylene) + Ca(OH)<sub>2</sub></code>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 4: RESISTANCE WELDING + PESU NUMERICAL SOLVER
+           ================================================================== -->
+      <section class="lab-panel" id="tab-3">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <span class="badge badge-orange">Heat + Pressure • No Filler Metal • No Flux</span>
+              <h2 class="sec-title" style="margin-bottom:2px;">Resistance Spot &amp; Seam Welding Simulator</h2>
+            </div>
+            <button class="btn btn-orange" id="resPulseBtn">Trigger Weld Pulse</button>
+          </div>
+
+          <div class="pill-row" id="resModeBtns">
+            <button class="pill-btn active" data-rm="spot">Mode A: Resistance Spot Welding (RSW)</button>
+            <button class="pill-btn" data-rm="seam">Mode B: Resistance Seam Welding (RSEW)</button>
+          </div>
+
+          <div class="split-2">
+            <div class="canvas-box" id="resWrap" style="height:290px;">
+              <canvas id="resCanvas"></canvas>
+            </div>
+            <div class="card-dark" id="resModeInfo"></div>
+          </div>
+        </div>
+
+        <!-- PESU Exam Numerical Solver -->
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <span class="badge badge-green">PESU Exam Numerical • H = I&sup2; R t</span>
+              <h2 class="sec-title" style="margin-bottom:0;">Resistance Welding Melting Efficiency Solver</h2>
+            </div>
+            <button class="btn btn-green" id="loadPesuResBtn" style="padding:7px 13px; font-size:0.8rem;">Load PESU Exam Problem</button>
+          </div>
+
+          <div class="num-inputs" style="margin-top:14px;">
+            <div class="num-field"><label>Current I (A)</label><input type="number" id="rI" value="10000" /></div>
+            <div class="num-field"><label>Time t (s)</label><input type="number" step="0.05" id="rT" value="0.1" /></div>
+            <div class="num-field"><label>Resistance R (&mu;&Omega;)</label><input type="number" id="rR" value="100" /></div>
+            <div class="num-field"><label>Nugget Dia d (mm)</label><input type="number" step="0.5" id="rD" value="5" /></div>
+            <div class="num-field"><label>Nugget Ht h (mm)</label><input type="number" step="0.1" id="rH" value="1.5" /></div>
+            <div class="num-field"><label>Melt Heat (J/mm&sup3;)</label><input type="number" step="0.5" id="rQm" value="10" /></div>
+          </div>
+
+          <div class="step-list" id="resSteps"></div>
+          <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700; margin-top:12px;">
+            <span>Melting Efficiency (&eta;<sub>m</sub>)</span>
+            <span id="resEffPct" style="font-family:var(--font-mono); color:var(--emerald-lt);">29.45%</span>
+          </div>
+          <div class="eff-bar-bg"><div class="eff-bar-fill" id="resEffBar"></div></div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 5: 8-QUESTION MASTERY QUIZ
+           ================================================================== -->
+      <section class="lab-panel" id="tab-4">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <span class="badge badge-cyan">Unit 3 Lab 2 Assessment</span>
+              <h2 class="sec-title" style="margin-bottom:0;">Metal Joining Mastery Quiz (8 Questions)</h2>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="badge badge-green" id="quizScore" style="font-size:0.86rem; padding:7px 14px;">Score: 0 / 8</span>
+              <button class="btn" id="quizResetBtn">Reset Quiz</button>
+            </div>
+          </div>
+          <div class="quiz-prog-bg"><div class="quiz-prog-fill" id="quizProg"></div></div>
+          <div id="quizBox"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. TAB NAVIGATION & HIGH-DPI CANVAS HELPER
+         ---------------------------------------------------------------------- */
+      let activeTab = 0;
+      function fitCanvas(canvas, wrapId) {
+        const wrap = document.getElementById(wrapId);
+        if (!wrap || wrap.clientWidth === 0) return false;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(wrap.clientWidth * dpr);
+        canvas.height = Math.round(wrap.clientHeight * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { w: wrap.clientWidth, h: wrap.clientHeight, ctx };
+      }
+
+      document.getElementById("mainTabs").addEventListener("click", (e) => {
+        const b = e.target.closest(".lab-tab");
+        if (!b) return;
+        activeTab = Number(b.dataset.tab);
+        document.querySelectorAll(".lab-tab").forEach((el) => el.classList.toggle("active", Number(el.dataset.tab) === activeTab));
+        document.querySelectorAll(".lab-panel").forEach((el) => el.classList.toggle("active", el.id === "tab-" + activeTab));
+      });
+
+      /* ----------------------------------------------------------------------
+         2. TAB 1: JOINING CLASSIFICATION & 5 WELDING JOINTS
+         ---------------------------------------------------------------------- */
+      const JOIN_CLASSES = [
+        { tag: "Mechanical", name: "Mechanical Joining", ex: "Bolts, Screws & Rivets", desc: "Joins parts using mechanical fasteners without melting parent metals. Used in bridges, trusses, and serviceable assemblies." },
+        { tag: "Adhesive", name: "Adhesive Bonding", ex: "Synthetic Glues & Epoxy Resins", desc: "Uses chemical bonding agents to join similar or dissimilar materials (metals, composites, polymers) cleanly." },
+        { tag: "Thermal", name: "Thermal Joining", ex: "Welding, Brazing & Soldering", desc: "Uses heat (with or without pressure/filler) to create strong metallurgical coalescence between metal components." }
+      ];
+      const jcGrid = document.getElementById("joinClassGrid");
+      jcGrid.innerHTML = JOIN_CLASSES.map((c, i) =>
+        `<button class="sel-card${i === 0 ? " active" : ""}" data-jc="${i}"><span class="badge badge-cyan">${c.tag}</span><h4>${c.name}</h4><p>${c.ex}</p></button>`
+      ).join("");
+      function showJC(i) {
+        document.querySelectorAll("#joinClassGrid .sel-card").forEach((c) => c.classList.toggle("active", Number(c.dataset.jc) === i));
+        document.getElementById("joinClassDetail").innerHTML = `<strong style="color:var(--cyan);">${JOIN_CLASSES[i].name}:</strong> ${JOIN_CLASSES[i].desc}`;
+      }
+      jcGrid.addEventListener("click", (e) => { const c = e.target.closest(".sel-card"); if (c) showJC(Number(c.dataset.jc)); });
+      showJC(0);
+
+      const PERM_DATA = {
+        temp: `<strong style="color:var(--emerald-lt);">Temporary Joint (Bolts &amp; Screws):</strong> Can be easily assembled and disassembled whenever required without damaging either the fastener or the parent plates.`,
+        semi: `<strong style="color:var(--orange-lt);">Semi-Permanent Joint (Rivets):</strong> Can be separated only by <strong>destroying the rivet</strong> itself, while leaving the parent structural plates unharmed.`,
+        perm: `<strong style="color:var(--red);">Permanent Joint (Welding):</strong> Creates localized metallurgical coalescence—the welded part itself must be broken or cut apart to dismantle it.`
+      };
+      function showPerm(k) {
+        document.querySelectorAll("#permToggle .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.pm === k));
+        document.getElementById("permDetail").innerHTML = PERM_DATA[k];
+      }
+      document.getElementById("permToggle").addEventListener("click", (e) => { const b = e.target.closest(".pill-btn"); if (b) showPerm(b.dataset.pm); });
+      showPerm("temp");
+
+      const WM_DATA = {
+        plastic: `<strong style="color:var(--orange-lt);">Plastic Welding:</strong> Workpieces are heated to their plastic (non-molten) state and joined together by applying <strong>external mechanical pressure</strong> (e.g., Forge Welding, Resistance Welding).`,
+        fusion: `<strong style="color:var(--cyan);">Fusion Welding:</strong> Interface of the two parts is heated <strong>above the melting point</strong> and allowed to solidify (with or without filler metal; e.g., Arc Welding, Oxy-Acetylene Gas Welding).`
+      };
+      function showWM(k) {
+        document.querySelectorAll("#weldModeToggle .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.wm === k));
+        document.getElementById("weldModeDetail").innerHTML = WM_DATA[k];
+      }
+      document.getElementById("weldModeToggle").addEventListener("click", (e) => { const b = e.target.closest(".pill-btn"); if (b) showWM(b.dataset.wm); });
+      showWM("plastic");
+
+      // 5 Welding Joints Visualizer Canvas
+      const JOINT_META = {
+        butt: { name: "Butt Joint", desc: "Two plates lie in the same plane and are joined edge-to-edge.", app: "Pipelines, pressure vessels, ship hulls, and medium-to-thick plates." },
+        lap: { name: "Lap Joint", desc: "Two overlapping plates are welded along the edge(s) of overlap.", app: "Thin sheet metal assemblies, automotive body panels (ideal for spot welding)." },
+        corner: { name: "Corner Joint", desc: "Two plates meet at right angles (90\u00B0) forming an L-shape.", app: "Boxes, frames, sheet metal enclosures, and tanks." },
+        tee: { name: "Tee Joint", desc: "One plate stands perpendicular to the surface of another, forming a T-shape.", app: "Structural I-beams, stiffeners, brackets, and machine frames." },
+        edge: { name: "Edge Joint", desc: "Parallel plates are placed side-by-side and welded along their common top edge.", app: "Thin sheet metal flanges and low-stress muffler/tank seams." }
+      };
+      let curJoint = "butt", jointT = 0;
+      const jointCanvas = document.getElementById("jointCanvas");
+
+      function selectJoint(k) {
+        curJoint = k; jointT = 0;
+        document.querySelectorAll("#jointBtns .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.jt === k));
+        const m = JOINT_META[k];
+        document.getElementById("jointInfo").innerHTML =
+          `<span class="badge badge-orange">${m.name}</span><h3 style="color:#FFF; margin:10px 0 6px;">${m.name}</h3>` +
+          `<p class="muted" style="font-size:0.86rem; color:#CBD5E1; margin-bottom:10px;">${m.desc}</p>` +
+          `<div style="padding:10px 12px; border-radius:9px; background:rgba(16,185,129,0.12); border-left:3px solid var(--emerald-lt); font-size:0.82rem; color:#DCFCE7;"><strong>Typical Application:</strong> ${m.app}</div>`;
+      }
+      document.getElementById("jointBtns").addEventListener("click", (e) => { const b = e.target.closest(".pill-btn"); if (b) selectJoint(b.dataset.jt); });
+      selectJoint("butt");
+
+      function drawJoint() {
+        const res = fitCanvas(jointCanvas, "jointWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w / 2, cy = h / 2 + 10;
+        const slide = Math.min(1, jointT * 2.2); // 0..1 plates slide together
+        const gap = (1 - slide) * 28;
+        const weldP = Math.max(0, Math.min(1, (jointT - 0.45) / 0.55));
+
+        ctx.fillStyle = "#475569";
+        ctx.strokeStyle = "#CBD5E1";
+        ctx.lineWidth = 2;
+
+        let wx = cx, wy = cy;
+        if (curJoint === "butt") {
+          ctx.fillRect(cx - 140 - gap, cy - 18, 136, 36); ctx.strokeRect(cx - 140 - gap, cy - 18, 136, 36);
+          ctx.fillRect(cx + 4 + gap, cy - 18, 136, 36); ctx.strokeRect(cx + 4 + gap, cy - 18, 136, 36);
+          wx = cx; wy = cy - 18;
+        } else if (curJoint === "lap") {
+          ctx.fillRect(cx - 130 - gap, cy - 26, 155, 26); ctx.strokeRect(cx - 130 - gap, cy - 26, 155, 26);
+          ctx.fillRect(cx - 25 + gap, cy, 155, 26); ctx.strokeRect(cx - 25 + gap, cy, 155, 26);
+          wx = cx + 25; wy = cy;
+        } else if (curJoint === "corner") {
+          ctx.fillRect(cx - 100 - gap, cy + 14, 110, 26); ctx.strokeRect(cx - 100 - gap, cy + 14, 110, 26);
+          ctx.fillRect(cx + 10 + gap, cy - 86, 26, 100); ctx.strokeRect(cx + 10 + gap, cy - 86, 26, 100);
+          wx = cx + 10; wy = cy + 14;
+        } else if (curJoint === "tee") {
+          ctx.fillRect(cx - 120, cy + 18, 240, 26); ctx.strokeRect(cx - 120, cy + 18, 240, 26);
+          ctx.fillRect(cx - 13, cy - 82 - gap, 26, 100); ctx.strokeRect(cx - 13, cy - 82 - gap, 26, 100);
+          wx = cx + 13; wy = cy + 18;
+        } else {
+          ctx.fillRect(cx - 28 - gap, cy - 55, 26, 110); ctx.strokeRect(cx - 28 - gap, cy - 55, 26, 110);
+          ctx.fillRect(cx + 2 + gap, cy - 55, 26, 110); ctx.strokeRect(cx + 2 + gap, cy - 55, 26, 110);
+          wx = cx; wy = cy - 55;
+        }
+
+        // Glowing Molten Weld Bead & Sparks
+        if (weldP > 0) {
+          ctx.save();
+          ctx.shadowColor = "#F97316";
+          ctx.shadowBlur = 16;
+          ctx.fillStyle = "#F97316";
+          ctx.beginPath();
+          ctx.arc(wx, wy, 11 * weldP, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#FDE047";
+          ctx.beginPath();
+          ctx.arc(wx, wy, 5.5 * weldP, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          if (weldP < 0.98) {
+            ctx.fillStyle = "#FDBA74";
+            for (let i = 0; i < 6; i++) {
+              const ang = -Math.PI * Math.random();
+              const dist = 10 + Math.random() * 28;
+              ctx.beginPath();
+              ctx.arc(wx + Math.cos(ang) * dist, wy + Math.sin(ang) * dist, 2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         3. TAB 2: ELECTRIC ARC WELDING SIMULATOR & EQUIPMENT
+         ---------------------------------------------------------------------- */
+      let elecType = "consumable";
+      let arcPlaying = true;
+      let arcX = 0.18; // 0.18 to 0.82
+      let arcTick = 0;
+      const arcCanvas = document.getElementById("arcCanvas");
+
+      function updateArcUI() {
+        const gap = Number(document.getElementById("iArcGap").value);
+        const cur = Number(document.getElementById("iArcCur").value);
+        document.getElementById("oArcGap").textContent = gap.toFixed(1) + " mm";
+        document.getElementById("oArcCur").textContent = cur + " A";
+        document.getElementById("arcModeOut").textContent = elecType === "consumable" ? "Consumable" : "Non-Consumable";
+
+        const stEl = document.getElementById("arcStatus");
+        const tmpEl = document.getElementById("arcTemp");
+        const box = document.getElementById("arcPhysicsBox");
+
+        if (gap === 0) {
+          stEl.textContent = "SHORT CIRCUIT!"; stEl.style.color = "var(--red)";
+          tmpEl.textContent = "Stuck";
+          box.className = "callout-warn";
+          box.innerHTML = "<strong>Electrode Stuck (0 mm):</strong> Lift electrode to 2–4 mm immediately to strike the ionized plasma arc!";
+        } else if (gap >= 2 && gap <= 4) {
+          stEl.textContent = "OPTIMAL ARC"; stEl.style.color = "var(--emerald-lt)";
+          tmpEl.textContent = Math.round(5400 + cur * 3.5) + " \u00B0C";
+          box.className = "callout-box";
+          box.innerHTML = elecType === "consumable"
+            ? "<strong>Consumable Electrode:</strong> Electrons stream from cathode to anode (~6000&deg;C). Electrode tip melts into molten metal globules filling the weld pool."
+            : "<strong>Non-Consumable Electrode:</strong> Tungsten works on both AC &amp; DC; Carbon/Graphite is DC-only. A separate filler rod feeds molten metal into the pool.";
+        } else if (gap > 5) {
+          stEl.textContent = "ARC BROKEN!"; stEl.style.color = "var(--red)";
+          tmpEl.textContent = "Extinguished";
+          box.className = "callout-warn";
+          box.innerHTML = "<strong>Arc Extinguished (&gt; 5 mm):</strong> Gap is too wide to sustain the ionized plasma column. Lower the electrode to 2–4 mm.";
+        } else {
+          stEl.textContent = "UNSTABLE ARC"; stEl.style.color = "var(--orange-lt)";
+          tmpEl.textContent = "~4200 \u00B0C";
+          box.className = "callout-box";
+          box.innerHTML = "<strong>Marginal Gap:</strong> Keep the arc gap strictly within <strong>2–4 mm</strong> for stable plasma and clean weld penetration.";
+        }
+      }
+
+      document.getElementById("elecTypeBtns").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (!b) return;
+        elecType = b.dataset.et;
+        document.querySelectorAll("#elecTypeBtns .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        updateArcUI();
+      });
+      document.getElementById("iArcGap").addEventListener("input", updateArcUI);
+      document.getElementById("iArcCur").addEventListener("input", updateArcUI);
+      document.getElementById("arcPlayBtn").addEventListener("click", () => {
+        arcPlaying = !arcPlaying;
+        document.getElementById("arcPlayBtn").textContent = arcPlaying ? "Pause Travel" : "Resume Travel";
+      });
+      document.getElementById("arcResetBtn").addEventListener("click", () => { arcX = 0.18; });
+      updateArcUI();
+
+      function drawArc() {
+        const res = fitCanvas(arcCanvas, "arcWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+
+        const gap = Number(document.getElementById("iArcGap").value);
+        const cur = Number(document.getElementById("iArcCur").value);
+        const plateY = h * 0.72;
+        const ex = w * arcX;
+        const gapPx = gap * 9;
+        const tipY = plateY - gapPx;
+
+        // Workpiece Plate (Anode +)
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(w * 0.10, plateY, w * 0.80, 44);
+        ctx.strokeStyle = "#94A3B8"; ctx.lineWidth = 2;
+        ctx.strokeRect(w * 0.10, plateY, w * 0.80, 44);
+        ctx.fillStyle = "#94A3B8"; ctx.font = "bold 11px 'Space Grotesk'"; ctx.textAlign = "left";
+        ctx.fillText("WORKPIECE (ANODE +)", w * 0.12, plateY + 26);
+
+        // Deposited Cooling Weld Bead behind electrode
+        if (arcX > 0.19) {
+          const beadGrad = ctx.createLinearGradient(w * 0.18, plateY, ex, plateY);
+          beadGrad.addColorStop(0, "#64748B");
+          beadGrad.addColorStop(0.75, "#EA580C");
+          beadGrad.addColorStop(1, "#FDE047");
+          ctx.fillStyle = beadGrad;
+          ctx.beginPath();
+          ctx.roundRect(w * 0.18, plateY - 8, ex - w * 0.18, 12, 6);
+          ctx.fill();
+        }
+
+        // Electrode Holder & Rod (Cathode -)
+        ctx.fillStyle = elecType === "consumable" ? "#CBD5E1" : "#38BDF8";
+        ctx.fillRect(ex - 6, 30, 12, tipY - 30);
+        ctx.fillStyle = "#F97316";
+        ctx.fillRect(ex - 14, 14, 28, 22);
+        ctx.fillStyle = "#CBD5E1"; ctx.font = "bold 10.5px 'Space Grotesk'"; ctx.textAlign = "center";
+        ctx.fillText("ELECTRODE (CATHODE -)", ex, 12);
+
+        // Separate Filler Rod if Non-Consumable
+        if (elecType === "nonconsumable") {
+          ctx.strokeStyle = "#FDBA74"; ctx.lineWidth = 5; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(ex + 65, plateY - 58); ctx.lineTo(ex + 10, plateY - 4); ctx.stroke();
+        }
+
+        // Ionized Plasma Arc Column (when gap > 0 and gap <= 5)
+        if (gap > 0 && gap <= 5) {
+          const intensity = cur / 200;
+          ctx.save();
+          ctx.shadowColor = "#38BDF8";
+          ctx.shadowBlur = 22 * intensity;
+          const arcGrad = ctx.createLinearGradient(ex, tipY, ex, plateY);
+          arcGrad.addColorStop(0, "#FFFFFF");
+          arcGrad.addColorStop(0.5, "#38BDF8");
+          arcGrad.addColorStop(1, "#FDE047");
+          ctx.fillStyle = arcGrad;
+          ctx.beginPath();
+          ctx.moveTo(ex - 6, tipY);
+          ctx.lineTo(ex + 6, tipY);
+          ctx.lineTo(ex + 14 * intensity, plateY);
+          ctx.lineTo(ex - 14 * intensity, plateY);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          // Molten Metal Globules (Consumable) or Electron Stream
+          const dropY = tipY + ((arcTick * 3) % Math.max(8, gapPx));
+          ctx.fillStyle = elecType === "consumable" ? "#F97316" : "#FFFFFF";
+          ctx.beginPath(); ctx.arc(ex, dropY, elecType === "consumable" ? 4.5 : 2.5, 0, Math.PI * 2); ctx.fill();
+
+          // Flying Amber Sparks
+          ctx.fillStyle = "#FDBA74";
+          for (let i = 0; i < 8; i++) {
+            const ang = -Math.PI * Math.random();
+            const r = 12 + Math.random() * 38;
+            ctx.beginPath(); ctx.arc(ex + Math.cos(ang) * r, plateY + Math.sin(ang) * r, 1.8, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+
+      // Equipment Checklist
+      const EQUIP = [
+        { k: "AC/DC Machine", d: "Power source providing low-voltage, high-current supply to sustain the electric arc." },
+        { k: "Electrode & Holder", d: "Insulated clamp holding the consumable or non-consumable electrode safely." },
+        { k: "Earthing Clamps", d: "Connects the workpiece securely to the return ground cable to complete the circuit." },
+        { k: "Chipping Hammer", d: "Used after welding to chip away solidified brittle slag covering the weld bead." },
+        { k: "Wire Brush", d: "Cleans rust, scale, and remaining slag particles from the weld surface." },
+        { k: "Welding Helmet", d: "Protects face and eyes from intense UV/IR arc radiation and molten spatter." },
+        { k: "Safety Goggles", d: "Worn during chipping and grinding to guard eyes against flying slag shards." },
+        { k: "Hand Gloves", d: "Heat-resistant leather gauntlets shielding hands from sparks and radiant heat." }
+      ];
+      document.getElementById("equipGrid").innerHTML = EQUIP.map((e, i) =>
+        `<button class="equip-btn${i === 0 ? " active" : ""}" data-eq="${i}">${e.k}</button>`
+      ).join("");
+      function showEquip(i) {
+        document.querySelectorAll(".equip-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.eq) === i));
+        document.getElementById("equipDetail").innerHTML = `<strong style="color:var(--orange-lt);">${EQUIP[i].k}:</strong> ${EQUIP[i].d}`;
+      }
+      document.getElementById("equipGrid").addEventListener("click", (e) => { const b = e.target.closest(".equip-btn"); if (b) showEquip(Number(b.dataset.eq)); });
+      showEquip(0);
+
+      /* ----------------------------------------------------------------------
+         4. TAB 3: OXY-ACETYLENE GAS WELDING & CYLINDER SAFETY
+         ---------------------------------------------------------------------- */
+      const flameCanvas = document.getElementById("flameCanvas");
+      const cylCanvas = document.getElementById("cylCanvas");
+      let flameT = 0;
+
+      function updateFlameUI() {
+        const r = Number(document.getElementById("iFlameRatio").value);
+        let type = "", temp = "", desc = "";
+        if (r < 0.96) {
+          type = "Carburizing Flame"; temp = "~3100 \u00B0C";
+          desc = "<strong>Excess Acetylene (3 Distinct Zones):</strong> Features an inner cone, a bright acetylene feather, and an outer envelope. Used for high-carbon steels and hard-facing.";
+        } else if (r <= 1.15) {
+          type = "Neutral Flame"; temp = "~3200 \u00B0C";
+          desc = "<strong>Balanced 1:1 Ratio (Most Widely Used):</strong> Sharp, luminous blue-white inner cone with no chemical effect on molten metal. Ideal for mild steel, stainless steel, cast iron &amp; aluminium.";
+        } else {
+          type = "Oxidizing Flame"; temp = "~3400 \u00B0C";
+          desc = "<strong>Excess Oxygen:</strong> Short, pointed, roaring inner cone with highest temperature. Used for brazing brass and bronze (oxidizes steel if misused).";
+        }
+        document.getElementById("oFlameRatio").textContent = `${r.toFixed(2)} : 1 (${type.split(" ")[0]})`;
+        document.getElementById("rFlameType").textContent = type;
+        document.getElementById("rFlameTemp").textContent = temp;
+        document.getElementById("flameDesc").innerHTML = desc;
+      }
+      document.getElementById("iFlameRatio").addEventListener("input", updateFlameUI);
+      updateFlameUI();
+
+      function drawFlame() {
+        const res = fitCanvas(flameCanvas, "flameWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+
+        const r = Number(document.getElementById("iFlameRatio").value);
+        const cy = h / 2, tx = 95;
+        const flick = Math.sin(flameT * 10) * 5;
+
+        // Brass Welding Torch Nozzle
+        ctx.fillStyle = "#D97724";
+        ctx.fillRect(16, cy - 12, 62, 24);
+        ctx.beginPath(); ctx.moveTo(78, cy - 12); ctx.lineTo(tx, cy - 6); ctx.lineTo(tx, cy + 6); ctx.lineTo(78, cy + 12); ctx.closePath(); ctx.fill();
+
+        // Outer Envelope
+        const outLen = (r < 0.96 ? 210 : (r <= 1.15 ? 185 : 145)) + flick;
+        ctx.fillStyle = "rgba(249, 115, 22, 0.28)";
+        ctx.beginPath();
+        ctx.moveTo(tx, cy - 6);
+        ctx.quadraticCurveTo(tx + outLen * 0.6, cy - 34, tx + outLen, cy);
+        ctx.quadraticCurveTo(tx + outLen * 0.6, cy + 34, tx, cy + 6);
+        ctx.closePath(); ctx.fill();
+
+        // Carburizing Feather (only when r < 0.96)
+        if (r < 0.96) {
+          ctx.fillStyle = "rgba(253, 224, 71, 0.45)";
+          ctx.beginPath();
+          ctx.moveTo(tx, cy - 5);
+          ctx.quadraticCurveTo(tx + 90, cy - 18, tx + 135 + flick * 0.6, cy);
+          ctx.quadraticCurveTo(tx + 90, cy + 18, tx, cy + 5);
+          ctx.closePath(); ctx.fill();
+        }
+
+        // Bright Blue-White Inner Cone
+        const inLen = (r < 0.96 ? 68 : (r <= 1.15 ? 58 : 38)) + flick * 0.3;
+        ctx.fillStyle = "#E0F2FE";
+        ctx.shadowColor = "#38BDF8"; ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.moveTo(tx, cy - 5);
+        ctx.quadraticCurveTo(tx + inLen * 0.7, cy - 9, tx + inLen, cy);
+        ctx.quadraticCurveTo(tx + inLen * 0.7, cy + 9, tx, cy + 5);
+        ctx.closePath(); ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      function updateCylUI() {
+        const p = Number(document.getElementById("iCylP").value);
+        document.getElementById("oCylP").textContent = p + " kPa";
+        const box = document.getElementById("cylAlertBox");
+        if (p > 200) {
+          box.className = "callout-warn";
+          box.innerHTML = "<strong>DANGER (&gt; 200 kPa):</strong> Free acetylene becomes highly unstable and explosive above 200 kPa! Always store dissolved in acetone inside 80–85% porous calcium silicate.";
+        } else {
+          box.className = "callout-box";
+          box.innerHTML = "<strong>SAFE STORAGE (&le; 200 kPa):</strong> Cylinder is packed with 80–85% porous calcium silicate soaked in acetone, releasing acetylene slowly without explosive pockets.";
+        }
+      }
+      document.getElementById("iCylP").addEventListener("input", updateCylUI);
+      updateCylUI();
+
+      function drawCylinder() {
+        const res = fitCanvas(cylCanvas, "cylWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+
+        const p = Number(document.getElementById("iCylP").value);
+        const danger = p > 200;
+        const cx = w / 2, cw = 110, ch = 175, cy = 42;
+
+        // Cylinder Shell
+        ctx.fillStyle = danger ? "rgba(248,113,113,0.22)" : "rgba(56,189,248,0.14)";
+        ctx.strokeStyle = danger ? "#F87171" : "#94A3B8";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(cx - cw / 2, cy, cw, ch, [28, 28, 8, 8]); ctx.fill(); ctx.stroke();
+
+        // Porous Calcium Silicate + Acetone Matrix (85% fill)
+        ctx.fillStyle = "rgba(253, 186, 116, 0.25)";
+        for (let y = cy + 28; y < cy + ch - 10; y += 14) {
+          for (let x = cx - cw / 2 + 12; x < cx + cw / 2 - 10; x += 14) {
+            ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // Valve Top
+        ctx.fillStyle = "#CBD5E1";
+        ctx.fillRect(cx - 10, cy - 20, 20, 20);
+        ctx.fillStyle = danger ? "#F87171" : "#4ADE80";
+        ctx.font = "bold 12px 'Space Grotesk'"; ctx.textAlign = "center";
+        ctx.fillText(danger ? "EXPLOSION RISK (>200 kPa)!" : "80–85% Porous Calcium Silicate + Acetone", cx, h - 8);
+      }
+
+      /* ----------------------------------------------------------------------
+         5. TAB 4: RESISTANCE WELDING + PESU NUMERICAL SOLVER
+         ---------------------------------------------------------------------- */
+      let resMode = "spot", resPulse = 0, resActive = false, seamX = 0;
+      const resCanvas = document.getElementById("resCanvas");
+
+      function updateResModeUI() {
+        document.getElementById("resModeInfo").innerHTML = resMode === "spot"
+          ? `<span class="badge badge-orange">Resistance Spot Welding (RSW)</span><h3 style="color:#FFF; margin:10px 0 6px;">Cylindrical Copper Electrodes</h3><p class="muted" style="font-size:0.86rem; color:#CBD5E1;">Joins overlapping sheet metal in a lap joint by clamping under pneumatic/rocker-arm pressure and passing ~15,000 A at ~1 V for ~0.25 s. Contact resistance melts a localized <strong>weld nugget</strong> with no filler or flux.</p>`
+          : `<span class="badge badge-cyan">Resistance Seam Welding (RSEW)</span><h3 style="color:#FFF; margin:10px 0 6px;">Rotating Copper Disc Electrodes</h3><p class="muted" style="font-size:0.86rem; color:#CBD5E1;">Specialized spot welding using continuously rotating disc electrodes. Workpieces advance under constant pressure without separating the electrodes, producing a continuous leak-tight seam weld.</p>`;
+      }
+      document.getElementById("resModeBtns").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (!b) return;
+        resMode = b.dataset.rm;
+        document.querySelectorAll("#resModeBtns .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        updateResModeUI();
+      });
+      document.getElementById("resPulseBtn").addEventListener("click", () => { resPulse = 0; resActive = true; });
+      updateResModeUI();
+
+      function drawResistance() {
+        const res = fitCanvas(resCanvas, "resWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w / 2, cy = h / 2;
+        const heat = resActive ? Math.sin(Math.min(1, resPulse) * Math.PI) : 0;
+
+        // Overlapping Steel Sheets (Lap Joint)
+        ctx.fillStyle = "#475569"; ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 2;
+        ctx.fillRect(cx - 170, cy - 16, 340, 16); ctx.strokeRect(cx - 170, cy - 16, 340, 16);
+        ctx.fillRect(cx - 170, cy, 340, 16); ctx.strokeRect(cx - 170, cy, 340, 16);
+
+        if (resMode === "spot") {
+          // Upper & Lower Cylindrical Copper Electrodes
+          ctx.fillStyle = "#D97724";
+          ctx.fillRect(cx - 16, 28, 32, cy - 44);
+          ctx.fillRect(cx - 16, cy + 16, 32, h - cy - 44);
+          // Molten Weld Nugget
+          if (heat > 0.05 || resPulse >= 1) {
+            ctx.save();
+            ctx.shadowColor = "#F97316"; ctx.shadowBlur = 18 * heat;
+            ctx.fillStyle = resPulse >= 1 ? "#94A3B8" : `rgba(249, ${Math.round(115 + heat * 120)}, 22, 0.95)`;
+            ctx.beginPath(); ctx.ellipse(cx, cy, 26, 11, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+        } else {
+          // Rotating Copper Disc Electrodes
+          [cy - 54, cy + 54].forEach((dy, idx) => {
+            ctx.save(); ctx.translate(cx, dy); ctx.rotate((idx === 0 ? 1 : -1) * seamX);
+            ctx.fillStyle = "#D97724"; ctx.strokeStyle = "#FDBA74"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(30, 0); ctx.stroke();
+            ctx.restore();
+          });
+          // Continuous Seam Nuggets
+          for (let i = -3; i <= 0; i++) {
+            ctx.fillStyle = i === 0 ? "#F97316" : "#94A3B8";
+            ctx.beginPath(); ctx.ellipse(cx + i * 24, cy, 14, 7, 0, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+
+      // PESU Resistance Welding Numerical Solver
+      function calcResNum() {
+        const I = Number(document.getElementById("rI").value) || 0;
+        const t = Number(document.getElementById("rT").value) || 0;
+        const R_uOhm = Number(document.getElementById("rR").value) || 0;
+        const d = Number(document.getElementById("rD").value) || 0;
+        const h = Number(document.getElementById("rH").value) || 0;
+        const qm = Number(document.getElementById("rQm").value) || 0;
+
+        const R = R_uOhm * 1e-6;
+        const H_tot = I * I * R * t;
+        const V = (Math.PI / 4) * d * d * h;
+        const H_melt = V * qm;
+        const eff = H_tot > 0 ? (H_melt / H_tot) * 100 : 0;
+
+        document.getElementById("resSteps").innerHTML =
+          `<div class="step-item"><strong>1. Total Heat Supplied (H = I&sup2; &middot; R &middot; t)</strong><code>H_total = ${I}&sup2; &times; (${R_uOhm}&times;10^-6) &times; ${t} = ${H_tot.toFixed(2)} J</code></div>` +
+          `<div class="step-item"><strong>2. Weld Nugget Volume (V = &pi;/4 &middot; d&sup2; &middot; h)</strong><code>V = (\u03C0/4) &times; ${d}&sup2; &times; ${h} = ${V.toFixed(2)} mm&sup3;</code></div>` +
+          `<div class="step-item"><strong>3. Heat Required to Melt Steel (H_melt = V &times; q_melt)</strong><code>H_melt = ${V.toFixed(2)} &times; ${qm} = ${H_melt.toFixed(2)} J</code></div>` +
+          `<div class="step-item"><strong>4. Melting Efficiency (&eta; = H_melt / H_total)</strong><code>&eta; = (${H_melt.toFixed(2)} / ${H_tot.toFixed(2)}) &times; 100 = ${eff.toFixed(2)}%</code></div>`;
+
+        document.getElementById("resEffPct").textContent = eff.toFixed(2) + "%";
+        document.getElementById("resEffBar").style.width = Math.min(100, eff).toFixed(1) + "%";
+      }
+      ["rI", "rT", "rR", "rD", "rH", "rQm"].forEach((id) => document.getElementById(id).addEventListener("input", calcResNum));
+      document.getElementById("loadPesuResBtn").addEventListener("click", () => {
+        document.getElementById("rI").value = 10000; document.getElementById("rT").value = 0.1;
+        document.getElementById("rR").value = 100; document.getElementById("rD").value = 5;
+        document.getElementById("rH").value = 1.5; document.getElementById("rQm").value = 10;
+        calcResNum();
+      });
+      calcResNum();
+
+      /* ----------------------------------------------------------------------
+         6. TAB 5: 8-QUESTION MASTERY QUIZ
+         ---------------------------------------------------------------------- */
+      const QUIZ = [
+        { q: "1. Which fastening device produces a SEMI-PERMANENT joint (separated only by destroying the fastener without harming parent plates)?", opts: ["Bolts & Screws", "Rivets", "Fusion Welding", "Adhesive Glue"], ans: 1, exp: "Rivets are semi-permanent; bolts/screws are temporary; welding is permanent." },
+        { q: "2. How does Plastic Welding differ from Fusion Welding?", opts: ["Plastic welding melts metal completely", "Plastic welding heats parts to plastic state and applies external pressure", "Fusion welding requires no heat", "Plastic welding only joins polymers"], ans: 1, exp: "In plastic welding, parts are heated to a plastic state and joined by external pressure; in fusion welding, the interface is melted above the melting point." },
+        { q: "3. What is the optimal arc gap distance maintained between electrode tip and workpiece in Electric Arc Welding?", opts: ["0 mm (touching)", "2 to 4 mm", "10 to 15 mm", "25 to 30 mm"], ans: 1, exp: "After striking the arc, the electrode is lifted by 2–4 mm to sustain a stable ionized plasma column." },
+        { q: "4. What approximate temperature is generated at the anode in Electric Arc Welding?", opts: ["600\u00B0C", "1500\u00B0C", "6000\u00B0C", "20,000\u00B0C"], ans: 2, exp: "High-velocity electrons striking the anode generate temperatures of the order of 6000\u00B0C." },
+        { q: "5. Which non-consumable electrodes are restricted to DC welding ONLY?", opts: ["Tungsten electrodes", "Carbon and Graphite electrodes", "Steel electrodes", "Aluminium electrodes"], ans: 1, exp: "Carbon and graphite electrodes are used only in DC welding, whereas tungsten electrodes work for both AC and DC." },
+        { q: "6. Above what pressure does free acetylene become unstable/explosive, and how is it safely stored?", opts: ["50 kPa; in water", "200 kPa; dissolved in acetone inside 80–85% porous calcium silicate", "1000 kPa; in liquid nitrogen", "500 kPa; in empty steel cylinders"], ans: 1, exp: "Free acetylene is explosive above 200 kPa, so cylinders are packed with 80–85% porous calcium silicate soaked in acetone." },
+        { q: "7. Which statement is TRUE for Resistance Welding?", opts: ["Requires filler metal and flux", "Applies both heat (H = kI\u00B2Rt) and pressure with NO filler metal or flux", "Uses oxy-acetylene flame", "Operates at 10,000 V and 1 A"], ans: 1, exp: "Resistance welding uses low voltage (~1 V), high current (~15,000 A), heat + pressure, and requires no filler or flux." },
+        { q: "8. What type of electrodes are used in Resistance Seam Welding (RSEW)?", opts: ["Fixed pointed rods", "Continuously rotating copper disc electrodes that do not separate", "Consumable flux-coated rods", "Carbon electrodes"], ans: 1, exp: "Seam welding replaces cylindrical spot electrodes with continuously rotating disc electrodes under constant pressure." }
+      ];
+
+      let qScore = 0, qDone = 0;
+      const quizBox = document.getElementById("quizBox");
+
+      function renderQuiz() {
+        qScore = 0; qDone = 0;
+        document.getElementById("quizScore").textContent = "Score: 0 / 8";
+        document.getElementById("topQuizBadge").textContent = "Quiz: 0 / 8";
+        document.getElementById("quizProg").style.width = "0%";
+        quizBox.innerHTML = QUIZ.map((item, qi) =>
+          `<div class="quiz-q"><div style="font-weight:700; color:#FFF;">${item.q}</div>` +
+          `<div class="quiz-opts">${item.opts.map((o, oi) => `<button class="q-opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join("")}</div>` +
+          `<div class="q-fb" id="qfb-${qi}"></div></div>`
+        ).join("");
+      }
+
+      quizBox.addEventListener("click", (e) => {
+        const b = e.target.closest(".q-opt");
+        if (!b || b.disabled) return;
+        const qi = Number(b.dataset.q), oi = Number(b.dataset.o);
+        const item = QUIZ[qi];
+        const all = b.closest(".quiz-q").querySelectorAll(".q-opt");
+        const fb = document.getElementById("qfb-" + qi);
+        all.forEach((el) => (el.disabled = true));
+        qDone++;
+        document.getElementById("quizProg").style.width = Math.round((qDone / QUIZ.length) * 100) + "%";
+
+        if (oi === item.ans) {
+          b.classList.add("ok");
+          qScore++;
+          document.getElementById("quizScore").textContent = `Score: ${qScore} / ${QUIZ.length}`;
+          document.getElementById("topQuizBadge").textContent = `Quiz: ${qScore} / ${QUIZ.length}`;
+          fb.className = "q-fb show ok";
+          fb.textContent = "Correct! " + item.exp;
+        } else {
+          b.classList.add("no");
+          all[item.ans].classList.add("ok");
+          fb.className = "q-fb show no";
+          fb.textContent = "Not quite. " + item.exp;
+        }
+      });
+
+      document.getElementById("quizResetBtn").addEventListener("click", renderQuiz);
+      renderQuiz();
+
+      /* ----------------------------------------------------------------------
+         7. UNIFIED ANIMATION LOOP (PAUSES INACTIVE TABS)
+         ---------------------------------------------------------------------- */
+      function loop() {
+        if (activeTab === 0) {
+          jointT = Math.min(1, jointT + 0.012);
+          drawJoint();
+        } else if (activeTab === 1) {
+          arcTick++;
+          const gap = Number(document.getElementById("iArcGap").value);
+          if (arcPlaying && gap >= 1 && gap <= 5) {
+            arcX += 0.0022;
+            if (arcX > 0.82) arcX = 0.18;
+          }
+          drawArc();
+        } else if (activeTab === 2) {
+          flameT += 0.04;
+          drawFlame();
+          drawCylinder();
+        } else if (activeTab === 3) {
+          if (resActive) {
+            resPulse += 0.025;
+            if (resPulse >= 1) { resPulse = 1; resActive = false; }
+          }
+          if (resMode === "seam") seamX += 0.04;
+          drawResistance();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
