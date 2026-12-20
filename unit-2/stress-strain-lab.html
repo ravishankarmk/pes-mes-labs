@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 2 Lab 2: Stress, Strain, Hooke's Law &amp; Mechanical Properties — UE25ME141A/B</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET (Zero External JS Frameworks)
+       ========================================================================== */
+    :root {
+      --bg-deep: #0B1324;
+      --bg-card: #13203B;
+      --bg-glass: rgba(19, 32, 59, 0.84);
+      --bg-panel: rgba(10, 18, 34, 0.80);
+      --orange: #F97316;
+      --orange-lt: #FDBA74;
+      --blue: #38BDF8;
+      --blue-deep: #0284C7;
+      --green: #4ADE80;
+      --green-deep: #16A34A;
+      --red: #F87171;
+      --red-deep: #DC2626;
+      --purple: #C084FC;
+      --white: #F8FAFC;
+      --text: #E2E8F0;
+      --muted: #94A3B8;
+      --border: rgba(255, 255, 255, 0.11);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.65);
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: var(--font-sans);
+      background: var(--bg-deep);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. APP SHELL & BLUEPRINT GRID
+       ========================================================================== */
+    .lab-app {
+      position: relative;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(56, 189, 248, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 90% 85%, rgba(249, 115, 22, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 50% 45%, rgba(74, 222, 128, 0.08) 0%, transparent 50%),
+        linear-gradient(180deg, #0B1324 0%, #070D19 100%);
+      padding-bottom: 56px;
+    }
+
+    .lab-grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* ==========================================================================
+       3. STICKY HEADER & 5-TAB NAVIGATION
+       ========================================================================== */
+    .lab-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 19, 36, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .lab-header-inner { max-width: 1280px; margin: 0 auto; }
+
+    .lab-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lab-brand { display: flex; align-items: center; gap: 12px; }
+
+    .lab-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--orange), #C2410C);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.42);
+      flex-shrink: 0;
+    }
+
+    .lab-pills-top { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 3px; }
+    .lab-course-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--blue);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .lab-page-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--orange-lt);
+      background: rgba(249, 115, 22, 0.16);
+      border: 1px solid rgba(253, 186, 116, 0.35);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .lab-title {
+      font-family: var(--font-display);
+      font-size: clamp(0.98rem, 1.8vw, 1.24rem);
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.2;
+    }
+
+    .lab-faculty { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+
+    .header-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(74, 222, 128, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      color: var(--green);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .lab-tabs-wrap {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .lab-tabs-wrap::-webkit-scrollbar { display: none; }
+
+    .lab-tabs { display: flex; gap: 8px; min-width: max-content; }
+
+    .lab-tab {
+      background: rgba(255, 255, 255, 0.06);
+      color: #CBD5E1;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+      white-space: nowrap;
+    }
+    .lab-tab:hover { background: rgba(255, 255, 255, 0.14); color: var(--white); }
+    .lab-tab.active {
+      background: linear-gradient(135deg, var(--orange), #EA580C);
+      color: var(--white);
+      border-color: rgba(253, 186, 116, 0.45);
+      box-shadow: 0 6px 16px -4px rgba(249, 115, 22, 0.55);
+    }
+
+    /* ==========================================================================
+       4. WORKSPACE, CARDS, BADGES & CONTROLS
+       ========================================================================== */
+    .lab-main {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 22px auto 0;
+      padding: 0 20px;
+    }
+
+    .lab-panel { display: none; animation: fadeSlide 0.32s var(--ease); }
+    .lab-panel.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .card-dark {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-orange { background: rgba(249, 115, 22, 0.18); color: var(--orange-lt); border: 1px solid rgba(253, 186, 116, 0.35); }
+    .badge-blue { background: rgba(56, 189, 248, 0.16); color: var(--blue); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-green { background: rgba(74, 222, 128, 0.16); color: var(--green); border: 1px solid rgba(74, 222, 128, 0.35); }
+    .badge-red { background: rgba(248, 113, 113, 0.18); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.38); }
+
+    h2.sec-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.28rem, 2.2vw, 1.72rem);
+      color: var(--white);
+      margin: 8px 0 8px;
+      line-height: 1.2;
+    }
+
+    .muted { color: var(--muted); font-size: 0.91rem; }
+
+    .split-2 { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 20px; align-items: start; }
+    .split-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+    .split-utm { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 16px; align-items: stretch; }
+
+    .canvas-box {
+      width: 100%;
+      background: linear-gradient(180deg, #070E1C 0%, #0D182E 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .canvas-box canvas { display: block; width: 100%; height: 100%; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+    .btn-orange { background: linear-gradient(135deg, var(--orange), #C2410C); border-color: rgba(253, 186, 116, 0.45); }
+    .btn-green { background: linear-gradient(135deg, #22C55E, #15803D); border-color: rgba(74, 222, 128, 0.45); }
+    .btn-blue { background: linear-gradient(135deg, var(--blue-deep), #0369A1); border-color: rgba(56, 189, 248, 0.45); }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+    .pill-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .pill-btn:hover { border-color: var(--blue); }
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.28), rgba(56, 189, 248, 0.22));
+      border-color: var(--orange);
+      color: var(--white);
+      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.2);
+    }
+
+    .slider-group { margin-bottom: 12px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.83rem; font-weight: 700; margin-bottom: 4px; }
+    .slider-val { font-family: var(--font-mono); color: var(--orange-lt); }
+    input[type="range"].range { width: 100%; accent-color: var(--orange); cursor: pointer; height: 6px; }
+
+    select.select-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #070E1C;
+      color: var(--white);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    select.select-input:focus { border-color: var(--blue); }
+
+    .readout-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
+    .readout-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+    .readout {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .readout-lbl { font-size: 0.68rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .readout-num { font-family: var(--font-mono); font-size: 1.12rem; font-weight: 800; color: var(--white); margin-top: 2px; }
+
+    .callout-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 3.5px solid var(--blue);
+      font-size: 0.84rem;
+      color: #E0F2FE;
+      margin-top: 12px;
+    }
+
+    /* ==========================================================================
+       5. MODULE 2: CHECKBOX TOGGLES
+       ========================================================================== */
+    .chk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 10px 0 14px;
+    }
+    .chk-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.81rem;
+      font-weight: 700;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .chk-label input { accent-color: var(--green); cursor: pointer; }
+
+    /* ==========================================================================
+       6. MODULE 3: 10 MECHANICAL PROPERTIES DECK
+       ========================================================================== */
+    .prop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .prop-card {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+      text-align: left;
+      color: var(--text);
+    }
+    .prop-card:hover { border-color: var(--blue); transform: translateY(-2px); }
+    .prop-card.active {
+      border-color: var(--green);
+      background: rgba(74, 222, 128, 0.12);
+      box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.2);
+    }
+    .prop-icon { font-size: 1.35rem; margin-bottom: 6px; display: block; }
+    .prop-card h4 { color: var(--white); font-size: 0.92rem; margin-bottom: 4px; }
+    .prop-card p { font-size: 0.77rem; color: var(--muted); }
+
+    /* ==========================================================================
+       7. MODULE 4: SOLVED NUMERICALS
+       ========================================================================== */
+    .num-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .num-field label {
+      display: block;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .num-field input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(7, 14, 28, 0.9);
+      color: var(--white);
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      outline: none;
+    }
+    .num-field input:focus { border-color: var(--blue); }
+
+    .step-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .step-item {
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 3.5px solid var(--green);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 0.86rem;
+    }
+    .step-item code {
+      display: block;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      color: var(--orange-lt);
+      font-size: 0.83rem;
+    }
+
+    /* ==========================================================================
+       8. MODULE 5: MASTERY QUIZ (8 QS)
+       ========================================================================== */
+    .quiz-prog-bg { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.09); border-radius: 999px; overflow: hidden; margin: 12px 0 18px; }
+    .quiz-prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), var(--green)); transition: width 0.35s var(--ease); }
+    .quiz-q { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 14px; }
+    .quiz-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+    .q-opt {
+      text-align: left; background: rgba(255, 255, 255, 0.06); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 10px 13px; color: var(--text); font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .q-opt:hover:not(:disabled) { border-color: var(--blue); background: rgba(56, 189, 248, 0.14); }
+    .q-opt.ok { background: rgba(74, 222, 128, 0.22); border-color: var(--green); color: #FFF; }
+    .q-opt.no { background: rgba(248, 113, 113, 0.22); border-color: var(--red); color: #FFF; }
+    .q-fb { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 0.84rem; }
+    .q-fb.show { display: block; }
+    .q-fb.ok { background: rgba(74, 222, 128, 0.14); border-left: 3px solid var(--green); color: #DCFCE7; }
+    .q-fb.no { background: rgba(248, 113, 113, 0.14); border-left: 3px solid var(--red); color: #FEE2E2; }
+
+    @media (max-width: 920px) {
+      .split-2, .split-eq, .split-utm { grid-template-columns: 1fr; }
+      .readout-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .lab-header { padding: 10px 12px; }
+      .lab-main { padding: 0 12px; }
+      .card { padding: 15px; }
+      .readout-grid, .readout-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="lab-app">
+    <div class="lab-grid-bg" aria-hidden="true"></div>
+
+    <!-- ====================================================================
+         STICKY TOP NAVIGATION BAR
+         ==================================================================== -->
+    <header class="lab-header">
+      <div class="lab-header-inner">
+        <div class="lab-top-row">
+          <div class="lab-brand">
+            <div class="lab-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+              </svg>
+            </div>
+            <div>
+              <div class="lab-pills-top">
+                <span class="lab-course-pill">PES University • UE25ME141A/B</span>
+                <span class="lab-page-pill">Unit 2 Lab 2 • Stress &amp; Strain</span>
+              </div>
+              <div class="lab-title">Unit 2 Lab 2: Stress, Strain, Hooke's Law &amp; Mechanical Properties</div>
+              <div class="lab-faculty">Prof. Ravishankar M K • Department of Mechanical Engineering</div>
+            </div>
+          </div>
+
+          <div class="header-status">
+            <span class="live-badge" id="topScoreBadge">Quiz: 0 / 8</span>
+          </div>
+        </div>
+
+        <nav class="lab-tabs-wrap" aria-label="Lab Modules">
+          <div class="lab-tabs" id="mainTabs">
+            <button class="lab-tab active" data-tab="0">1. Axial Stress &amp; Poisson's Ratio</button>
+            <button class="lab-tab" data-tab="1">2. Virtual UTM &amp; Stress-Strain</button>
+            <button class="lab-tab" data-tab="2">3. 10 Properties &amp; Shear / FOS</button>
+            <button class="lab-tab" data-tab="3">4. Solved Numericals (5)</button>
+            <button class="lab-tab" data-tab="4">5. Mastery Quiz (8 Qs)</button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="lab-main">
+
+      <!-- ==================================================================
+           MODULE 1: AXIAL STRESS, STRAIN & POISSON'S RATIO SIMULATOR
+           ================================================================== -->
+      <section class="lab-panel active" id="tab-0">
+        <div class="card">
+          <span class="badge badge-blue">Hooke's Law (&sigma; = E&epsilon;) &amp; Poisson's Ratio (&nu; = &minus;&epsilon;' / &epsilon;)</span>
+          <h2 class="sec-title">Axial Stress, Strain &amp; Poisson's Ratio Simulator</h2>
+          <p class="muted">Apply axial Tension (+) or Compression (&minus;) to a prismatic bar to inspect internal resisting stress at section <em>m-n</em>, axial elongation, and lateral Poisson contraction/bulging.</p>
+
+          <div class="split-2" style="margin-top:16px;">
+            <div>
+              <div class="canvas-box" id="axialWrap" style="height:310px;">
+                <canvas id="axialCanvas"></canvas>
+              </div>
+              <div class="readout-3">
+                <div class="readout"><div class="readout-lbl">Normal Stress (&sigma; = P/A)</div><div class="readout-num" id="axStress" style="color:var(--orange-lt);">+159.2 MPa</div></div>
+                <div class="readout"><div class="readout-lbl">Normal Strain (&epsilon; = &delta;/L)</div><div class="readout-num" id="axStrain" style="color:var(--blue);">+0.000758</div></div>
+                <div class="readout"><div class="readout-lbl">Elongation (&delta; = PL/AE)</div><div class="readout-num" id="axDelta" style="color:var(--green);">+0.379 mm</div></div>
+                <div class="readout"><div class="readout-lbl">Lateral Strain (&epsilon;' = &minus;&nu;&epsilon;)</div><div class="readout-num" id="axLatStrain" style="color:var(--purple);">-0.000227</div></div>
+                <div class="readout"><div class="readout-lbl">Diameter Change (&Delta;d)</div><div class="readout-num" id="axDeltaD">-0.0045 mm</div></div>
+                <div class="readout"><div class="readout-lbl">Safety Status</div><div class="readout-num" id="axSafe" style="color:var(--green);">SAFE (Elastic)</div></div>
+              </div>
+            </div>
+
+            <div class="card-dark">
+              <div class="pill-row" id="loadTypeBtns" style="margin-top:0;">
+                <button class="pill-btn active" data-lt="tension">Tension (+ve)</button>
+                <button class="pill-btn" data-lt="compression">Compression (&minus;ve)</button>
+              </div>
+
+              <label style="display:block; font-size:0.78rem; font-weight:700; color:var(--muted); margin-bottom:4px;">Material Preset</label>
+              <select class="select-input" id="axMatSelect">
+                <option value="steel">Structural Steel (E = 210 GPa, &nu; = 0.30, &sigma;y = 250 MPa)</option>
+                <option value="al">Aluminium Alloy (E = 73 GPa, &nu; = 0.33, &sigma;y = 275 MPa)</option>
+                <option value="brass">Brass (E = 80 GPa, &nu; = 0.34, &sigma;y = 200 MPa)</option>
+                <option value="concrete">Concrete (E = 30 GPa, &nu; = 0.15, &sigma;y = 35 MPa)</option>
+                <option value="rubber">Rubber (E = 0.05 GPa, &nu; = 0.49, &sigma;y = 15 MPa)</option>
+              </select>
+
+              <div class="slider-group">
+                <div class="slider-head"><span>Axial Load (P)</span><span class="slider-val" id="oAxP">+50 kN</span></div>
+                <input type="range" class="range" id="iAxP" min="-200" max="200" step="5" value="50" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-head"><span>Bar Diameter (d)</span><span class="slider-val" id="oAxD">20 mm</span></div>
+                <input type="range" class="range" id="iAxD" min="10" max="60" step="2" value="20" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-head"><span>Original Length (L)</span><span class="slider-val" id="oAxL">500 mm</span></div>
+                <input type="range" class="range" id="iAxL" min="100" max="1000" step="25" value="500" />
+              </div>
+
+              <div class="callout-box" id="axNote">
+                <strong>Tension (+ve):</strong> Bar elongates axially (+&delta;) and contracts laterally (&minus;&Delta;d) due to Poisson's effect.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 2: VIRTUAL UTM & STRESS-STRAIN CURVE EXPLORER
+           ================================================================== -->
+      <section class="lab-panel" id="tab-1">
+        <div class="card">
+          <span class="badge badge-orange">Universal Testing Machine (UTM) • Ductile vs. Brittle</span>
+          <h2 class="sec-title">Virtual UTM &amp; Live Stress–Strain Curve Explorer</h2>
+
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+            <div class="pill-row" id="utmMatBtns" style="margin:0;">
+              <button class="pill-btn active" data-umat="steel">1. Mild Steel (Ductile)</button>
+              <button class="pill-btn" data-umat="al">2. Aluminium (0.2% Offset)</button>
+              <button class="pill-btn" data-umat="brittle">3. Cast Iron / Glass (Brittle)</button>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-green" id="utmPlayBtn">Pull Specimen</button>
+              <button class="btn" id="utmResetBtn">Reset</button>
+            </div>
+          </div>
+
+          <div class="chk-row" id="utmOverlays">
+            <label class="chk-label" id="lblTrue"><input type="checkbox" id="chkTrue" checked /> Show True Stress Curve (D&rarr;E')</label>
+            <label class="chk-label" id="lblRes"><input type="checkbox" id="chkRes" /> Shade Modulus of Resilience</label>
+            <label class="chk-label" id="lblTough"><input type="checkbox" id="chkTough" /> Shade Modulus of Toughness</label>
+            <label class="chk-label" id="lblOffset" style="display:none;"><input type="checkbox" id="chkOffset" checked /> Show 0.2% (0.002) Offset Line</label>
+          </div>
+
+          <div class="split-utm">
+            <div class="canvas-box" id="utmWrap" style="height:340px;">
+              <canvas id="utmCanvas"></canvas>
+            </div>
+            <div class="canvas-box" id="curveWrap" style="height:340px;">
+              <canvas id="curveCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="card-dark" style="margin-top:14px;">
+            <div class="slider-group" style="margin-bottom:8px;">
+              <div class="slider-head">
+                <span>Scrub Tensile Strain Progress</span>
+                <span class="slider-val" id="oUtmProg">0% • Region: Unloaded</span>
+              </div>
+              <input type="range" class="range" id="iUtmProg" min="0" max="100" step="0.5" value="0" />
+            </div>
+            <div class="callout-box" id="utmZoneDesc" style="margin-top:6px;">
+              Click <strong>Pull Specimen</strong> or drag the strain slider to step through every mechanical region from Linear Elasticity to Fracture.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 3: 10 MECHANICAL PROPERTIES & SHEAR / FOS LAB
+           ================================================================== -->
+      <section class="lab-panel" id="tab-2">
+        <!-- Part A: 10 Mechanical Properties Deck -->
+        <div class="card">
+          <span class="badge badge-green">Part A • Syllabus Core Definitions</span>
+          <h2 class="sec-title">10 Mechanical Properties of Engineering Materials</h2>
+          <p class="muted">Click any property card below to view its definition and real-world mechanical engineering application:</p>
+          <div class="prop-grid" id="propGrid"></div>
+          <div class="callout-box" id="propDetail" style="margin-top:14px; border-left-color:var(--green);"></div>
+        </div>
+
+        <!-- Part B: Bolted Joint Shear Stress & FOS Simulator -->
+        <div class="card">
+          <span class="badge badge-orange">Part B • Direct Shear (&tau; = V/A) &amp; Factor of Safety</span>
+          <h2 class="sec-title">Bolted Clevis Joint Shear Stress &amp; Factor of Safety Simulator</h2>
+
+          <div class="split-2" style="margin-top:14px;">
+            <div>
+              <div class="canvas-box" id="shearWrap" style="height:280px;">
+                <canvas id="shearCanvas"></canvas>
+              </div>
+              <div class="readout-3">
+                <div class="readout"><div class="readout-lbl">Shear Stress (&tau; = V/A)</div><div class="readout-num" id="shTau" style="color:var(--orange-lt);">127.3 MPa</div></div>
+                <div class="readout"><div class="readout-lbl">Allowable (&tau;<sub>ult</sub>/FOS)</div><div class="readout-num" id="shAllow" style="color:var(--blue);">160.0 MPa</div></div>
+                <div class="readout"><div class="readout-lbl">Design Verdict</div><div class="readout-num" id="shVerdict" style="color:var(--green);">PASS (SAFE)</div></div>
+              </div>
+            </div>
+
+            <div class="card-dark">
+              <div class="pill-row" id="shearModeBtns" style="margin-top:0;">
+                <button class="pill-btn active" data-sm="double">Double Shear (2 Planes, V = P/2)</button>
+                <button class="pill-btn" data-sm="single">Single Shear (1 Plane, V = P)</button>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-head"><span>Applied Tensile Force (P)</span><span class="slider-val" id="oShP">80 kN</span></div>
+                <input type="range" class="range" id="iShP" min="10" max="250" step="5" value="80" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-head"><span>Bolt Diameter (d)</span><span class="slider-val" id="oShD">20 mm</span></div>
+                <input type="range" class="range" id="iShD" min="8" max="40" step="1" value="20" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-head"><span>Ultimate Shear Strength (&tau;<sub>ult</sub>)</span><span class="slider-val" id="oShUlt">400 MPa</span></div>
+                <input type="range" class="range" id="iShUlt" min="150" max="700" step="10" value="400" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-head"><span>Required Factor of Safety (FOS)</span><span class="slider-val" id="oShFos">2.5</span></div>
+                <input type="range" class="range" id="iShFos" min="1.5" max="5.0" step="0.1" value="2.5" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 4: INTERACTIVE SOLVED NUMERICALS STUDIO (5 PESU PROBLEMS)
+           ================================================================== -->
+      <section class="lab-panel" id="tab-3">
+        <div class="card">
+          <span class="badge badge-blue">PESU Unit 2 Exam Problems • Interactive What-If Mode</span>
+          <h2 class="sec-title">Interactive Solved Numericals Studio (All 5 Problems)</h2>
+          <p class="muted">Select any exam problem, inspect the live step-by-step derivation, or modify input values to test "What-If" scenarios.</p>
+
+          <div class="pill-row" id="numTabs">
+            <button class="pill-btn active" data-n="0">1. Young's Modulus E</button>
+            <button class="pill-btn" data-n="1">2. Mild Steel Tensile Test</button>
+            <button class="pill-btn" data-n="2">3. Hollow Cylinder (FOS)</button>
+            <button class="pill-btn" data-n="3">4. Glued Mortise Shear</button>
+            <button class="pill-btn" data-n="4">5. Poisson Rectangular Bar</button>
+          </div>
+
+          <div class="card-dark">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+              <span class="badge badge-orange" id="numTag">Problem 1</span>
+              <button class="btn" id="numResetBtn" style="padding:6px 12px; font-size:0.77rem;">Reset to Slide Values</button>
+            </div>
+            <p id="numStmt" style="font-size:0.93rem; color:#FFF; font-weight:600; margin-bottom:12px;"></p>
+            <div class="num-inputs" id="numInputs"></div>
+            <div class="step-list" id="numSteps"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 5: MASTERY QUIZ (8 QUESTIONS)
+           ================================================================== -->
+      <section class="lab-panel" id="tab-4">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <span class="badge badge-green">Unit 2 Lab 2 Assessment</span>
+              <h2 class="sec-title" style="margin-bottom:0;">Stress &amp; Strain Mastery Quiz (8 Questions)</h2>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="badge badge-blue" id="quizScore" style="font-size:0.86rem; padding:7px 14px;">Score: 0 / 8</span>
+              <button class="btn" id="quizResetBtn">Retake Quiz</button>
+            </div>
+          </div>
+          <div class="quiz-prog-bg"><div class="quiz-prog-fill" id="quizProg"></div></div>
+          <div id="quizBox"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. TAB NAVIGATION & CANVAS RESIZE HELPER
+         ---------------------------------------------------------------------- */
+      let activeTab = 0;
+      function fitCanvas(canvas, wrapId) {
+        const wrap = document.getElementById(wrapId);
+        if (!wrap || wrap.clientWidth === 0) return false;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(wrap.clientWidth * dpr);
+        canvas.height = Math.round(wrap.clientHeight * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { w: wrap.clientWidth, h: wrap.clientHeight, ctx };
+      }
+
+      document.getElementById("mainTabs").addEventListener("click", (e) => {
+        const b = e.target.closest(".lab-tab");
+        if (!b) return;
+        activeTab = Number(b.dataset.tab);
+        document.querySelectorAll(".lab-tab").forEach((el) => el.classList.toggle("active", Number(el.dataset.tab) === activeTab));
+        document.querySelectorAll(".lab-panel").forEach((el) => el.classList.toggle("active", el.id === "tab-" + activeTab));
+        redrawActiveCanvases();
+      });
+
+      function redrawActiveCanvases() {
+        if (activeTab === 0) drawAxial();
+        if (activeTab === 1) { drawUTM(); drawCurve(); }
+        if (activeTab === 2) drawShear();
+      }
+      window.addEventListener("resize", redrawActiveCanvases);
+
+      /* ----------------------------------------------------------------------
+         2. MODULE 1: AXIAL STRESS, STRAIN & POISSON'S RATIO SIMULATOR
+         ---------------------------------------------------------------------- */
+      const MATS = {
+        steel:    { name: "Structural Steel", E: 210,  nu: 0.30, sy: 250 },
+        al:       { name: "Aluminium Alloy",  E: 73,   nu: 0.33, sy: 275 },
+        brass:    { name: "Brass",            E: 80,   nu: 0.34, sy: 200 },
+        concrete: { name: "Concrete",         E: 30,   nu: 0.15, sy: 35  },
+        rubber:   { name: "Rubber",           E: 0.05, nu: 0.49, sy: 15  }
+      };
+
+      const axCanvas = document.getElementById("axialCanvas");
+      let axAnimPhase = 0;
+
+      function getAxialData() {
+        const mat = MATS[document.getElementById("axMatSelect").value];
+        const P_kN = Number(document.getElementById("iAxP").value);
+        const d_mm = Number(document.getElementById("iAxD").value);
+        const L_mm = Number(document.getElementById("iAxL").value);
+
+        const A_mm2 = (Math.PI / 4) * d_mm * d_mm;
+        const sigma = (P_kN * 1000) / A_mm2; // MPa (N/mm^2)
+        const E_MPa = mat.E * 1000;
+        const eps = sigma / E_MPa;
+        const delta = eps * L_mm;
+        const epsLat = -mat.nu * eps;
+        const deltaD = epsLat * d_mm;
+        const yielded = Math.abs(sigma) > mat.sy;
+
+        return { mat, P_kN, d_mm, L_mm, A_mm2, sigma, eps, delta, epsLat, deltaD, yielded };
+      }
+
+      function updateAxialUI() {
+        const d = getAxialData();
+        const sgnP = d.P_kN > 0 ? "+" : "";
+        document.getElementById("oAxP").textContent = `${sgnP}${d.P_kN} kN`;
+        document.getElementById("oAxD").textContent = `${d.d_mm} mm`;
+        document.getElementById("oAxL").textContent = `${d.L_mm} mm`;
+
+        // Sync Tension/Compression toggle pills
+        document.querySelectorAll("#loadTypeBtns .pill-btn").forEach((b) => {
+          b.classList.toggle("active", (b.dataset.lt === "tension" && d.P_kN >= 0) || (b.dataset.lt === "compression" && d.P_kN < 0));
+        });
+
+        document.getElementById("axStress").textContent = `${d.sigma >= 0 ? "+" : ""}${d.sigma.toFixed(1)} MPa`;
+        document.getElementById("axStress").style.color = d.yielded ? "var(--red)" : (d.sigma >= 0 ? "var(--orange-lt)" : "var(--blue)");
+        document.getElementById("axStrain").textContent = `${d.eps >= 0 ? "+" : ""}${d.eps.toFixed(6)}`;
+        document.getElementById("axDelta").textContent = `${d.delta >= 0 ? "+" : ""}${d.delta.toFixed(3)} mm`;
+        document.getElementById("axLatStrain").textContent = `${d.epsLat >= 0 ? "+" : ""}${d.epsLat.toFixed(6)}`;
+        document.getElementById("axDeltaD").textContent = `${d.deltaD >= 0 ? "+" : ""}${d.deltaD.toFixed(4)} mm`;
+
+        const safeEl = document.getElementById("axSafe");
+        if (d.yielded) {
+          safeEl.textContent = "YIELD EXCEEDED!";
+          safeEl.style.color = "var(--red)";
+        } else {
+          safeEl.textContent = "SAFE (Elastic)";
+          safeEl.style.color = "var(--green)";
+        }
+
+        document.getElementById("axNote").innerHTML = d.P_kN >= 0
+          ? `<strong>Tension (+ve):</strong> Bar elongates axially (+&delta;) and contracts laterally (&minus;&Delta;d) with Poisson's ratio &nu; = ${d.mat.nu}.`
+          : `<strong>Compression (&minus;ve):</strong> Bar shortens axially (&minus;&delta;) and bulges laterally (+&Delta;d) with Poisson's ratio &nu; = ${d.mat.nu}.`;
+
+        drawAxial();
+      }
+
+      function drawAxial() {
+        const res = fitCanvas(axCanvas, "axialWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        const d = getAxialData();
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w / 2, cy = h / 2 + 6;
+        const baseLen = Math.min(w * 0.56, 360);
+        const baseH = 44 + (d.d_mm - 10) * 0.65;
+
+        // Visually exaggerated deformation so students clearly see stretching/bulging
+        const loadNorm = d.P_kN / 200; // -1 to +1
+        const stretchPx = loadNorm * 46;
+        const latPx = -loadNorm * d.mat.nu * 26;
+
+        const curLen = baseLen + stretchPx;
+        const curH = Math.max(22, baseH + latPx);
+        const x0 = cx - curLen / 2, y0 = cy - curH / 2;
+
+        // Original ghost outline
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(cx - baseLen / 2, cy - baseH / 2, baseLen, baseH);
+        ctx.setLineDash([]);
+
+        // Deformed Prismatic Bar
+        const grad = ctx.createLinearGradient(x0, y0, x0, y0 + curH);
+        const baseCol = d.yielded ? "#F87171" : (d.P_kN >= 0 ? "#38BDF8" : "#F97316");
+        grad.addColorStop(0, baseCol);
+        grad.addColorStop(0.5, "#1E293B");
+        grad.addColorStop(1, baseCol);
+        ctx.fillStyle = grad;
+        ctx.fillRect(x0, y0, curLen, curH);
+        ctx.strokeStyle = "#F8FAFC";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x0, y0, curLen, curH);
+
+        // Imaginary Cut Section m-n
+        ctx.strokeStyle = "#FDE047";
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, y0 - 22);
+        ctx.lineTo(cx, y0 + curH + 22);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#FDE047";
+        ctx.font = "bold 12px 'Plus Jakarta Sans'";
+        ctx.textAlign = "center";
+        ctx.fillText("Section m–n (Internal σ = P/A)", cx, y0 - 28);
+
+        // Internal Resisting Stress Vectors at Section m-n
+        if (Math.abs(d.P_kN) > 0) {
+          const dir = d.P_kN > 0 ? 1 : -1;
+          ctx.strokeStyle = "#4ADE80";
+          ctx.fillStyle = "#4ADE80";
+          ctx.lineWidth = 2;
+          for (let i = -1; i <= 1; i++) {
+            const sy = cy + i * (curH * 0.28);
+            const sx = cx + 4;
+            const ex = cx + 26 * dir;
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(ex, sy);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(ex, sy, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Animated External Force Arrows (P)
+        if (Math.abs(d.P_kN) > 0) {
+          const pulse = Math.sin(axAnimPhase) * 4;
+          const isT = d.P_kN > 0;
+          ctx.strokeStyle = isT ? "#F97316" : "#38BDF8";
+          ctx.fillStyle = isT ? "#F97316" : "#38BDF8";
+          ctx.lineWidth = 4;
+
+          // Right arrow
+          const rStart = x0 + curLen + 10;
+          const rEnd = rStart + 44 + pulse;
+          drawArrow(ctx, isT ? rStart : rEnd, cy, isT ? rEnd : rStart, cy);
+
+          // Left arrow
+          const lStart = x0 - 10;
+          const lEnd = lStart - 44 - pulse;
+          drawArrow(ctx, isT ? lStart : lEnd, cy, isT ? lEnd : lStart, cy);
+
+          ctx.font = "bold 13px 'Space Grotesk'";
+          ctx.fillText(`P = ${Math.abs(d.P_kN)} kN`, rStart + 24, cy - 14);
+          ctx.fillText(`P = ${Math.abs(d.P_kN)} kN`, lStart - 24, cy - 14);
+        }
+
+        // Legend at bottom
+        ctx.fillStyle = "#94A3B8";
+        ctx.font = "600 11px 'Plus Jakarta Sans'";
+        ctx.textAlign = "center";
+        ctx.fillText("Dashed outline = Original unloaded bar   |   Solid bar = Exaggerated axial & lateral Poisson deformation", cx, h - 14);
+      }
+
+      function drawArrow(ctx, x1, y1, x2, y2) {
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - 11 * Math.cos(ang - 0.45), y2 - 11 * Math.sin(ang - 0.45));
+        ctx.lineTo(x2 - 11 * Math.cos(ang + 0.45), y2 - 11 * Math.sin(ang + 0.45));
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      document.getElementById("loadTypeBtns").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (!b) return;
+        const cur = Math.abs(Number(document.getElementById("iAxP").value)) || 50;
+        document.getElementById("iAxP").value = b.dataset.lt === "tension" ? cur : -cur;
+        updateAxialUI();
+      });
+      ["axMatSelect", "iAxP", "iAxD", "iAxL"].forEach((id) => document.getElementById(id).addEventListener("input", updateAxialUI));
+
+      /* ----------------------------------------------------------------------
+         3. MODULE 2: VIRTUAL UTM & STRESS-STRAIN CURVE EXPLORER
+         ---------------------------------------------------------------------- */
+      let utmMat = "steel"; // steel | al | brittle
+      let utmPlaying = false;
+      let utmProg = 0; // 0 to 100
+
+      const utmCanvas = document.getElementById("utmCanvas");
+      const curveCanvas = document.getElementById("curveCanvas");
+
+      // Normalized curve generators (x: 0..1 strain, y: 0..1 stress)
+      function evalSteel(t) {
+        // t in [0, 1]
+        if (t <= 0.14) return { x: t, y: (t / 0.14) * 0.56, zone: "O–A: Linear Elastic Region (Hooke's Law, σ = Eε)" };
+        if (t <= 0.34) return { x: t, y: 0.58, zone: "B–C: Yielding / Perfect Plasticity (Large strain at constant yield stress)" };
+        if (t <= 0.72) {
+          const u = (t - 0.34) / 0.38;
+          return { x: t, y: 0.58 + Math.sin(u * Math.PI / 2) * 0.32, zone: "C–D: Strain Hardening (Crystalline resistance increases up to Ultimate Stress D)" };
+        }
+        const v = (t - 0.72) / 0.28;
+        return { x: t, y: 0.90 - v * v * 0.24, zone: t >= 0.99 ? "Point E: Ductile Cup-and-Cone Fracture!" : "D–E: Necking (Localized cross-sectional area reduction)" };
+      }
+
+      function evalSteelTrue(t) {
+        if (t <= 0.34) return evalSteel(t);
+        const u = (t - 0.34) / 0.66;
+        return { x: t, y: 0.58 + Math.pow(u, 0.72) * 0.40 };
+      }
+
+      function evalAl(t) {
+        if (t <= 0.16) return { x: t, y: (t / 0.16) * 0.55, zone: "Linear Elastic Region (Proportional up to elastic limit)" };
+        const u = (t - 0.16) / 0.84;
+        const y = 0.55 + Math.sin(u * Math.PI * 0.62) * 0.33 - Math.pow(Math.max(0, u - 0.65), 2) * 0.45;
+        return { x: t, y, zone: t >= 0.99 ? "Fracture! Aluminium has no sharp yield plateau." : "Smooth Plastic Yielding (Use 0.2% Offset Method to define Yield Stress)" };
+      }
+
+      function evalBrittle(t) {
+        const x = t * 0.28;
+        const y = t <= 0.65 ? (t / 0.65) * 0.72 : 0.72 + ((t - 0.65) / 0.35) * 0.16;
+        return { x, y, zone: t >= 0.99 ? "Sudden Brittle Fracture! Negligible necking or plastic warning." : "Steep Linear Elastic Rise (Cast Iron / Glass fails at very low strain)" };
+      }
+
+      function getCurvePt(t) {
+        if (utmMat === "steel") return evalSteel(t);
+        if (utmMat === "al") return evalAl(t);
+        return evalBrittle(t);
+      }
+
+      function drawUTM() {
+        const res = fitCanvas(utmCanvas, "utmWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+
+        const t = utmProg / 100;
+        const cx = w / 2;
+        const fractured = t >= 0.99;
+
+        // Frame columns
+        ctx.fillStyle = "#1E293B";
+        ctx.fillRect(24, 18, 14, h - 36);
+        ctx.fillRect(w - 38, 18, 14, h - 36);
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(18, h - 24, w - 36, 16);
+
+        // Moving upper crosshead
+        const pullPx = t * (utmMat === "brittle" ? 8 : 34);
+        const topGripY = 48 - pullPx * 0.5;
+        const botGripY = h - 78 + pullPx * 0.2;
+
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(20, topGripY - 18, w - 40, 18);
+
+        // Grips
+        ctx.fillStyle = "#64748B";
+        ctx.fillRect(cx - 26, topGripY, 52, 26);
+        ctx.fillRect(cx - 26, botGripY, 52, 26);
+
+        // Dog-bone Specimen
+        const spTop = topGripY + 26;
+        const spBot = botGripY;
+        const spMid = (spTop + spBot) / 2;
+        const neckAmt = (utmMat === "steel" && t > 0.72) ? ((t - 0.72) / 0.28) * 10 : ((utmMat === "al" && t > 0.8) ? ((t - 0.8) / 0.2) * 5 : 0);
+
+        ctx.fillStyle = utmMat === "steel" ? "#94A3B8" : (utmMat === "al" ? "#CBD5E1" : "#64748B");
+        ctx.strokeStyle = "#F8FAFC";
+        ctx.lineWidth = 1.5;
+
+        if (!fractured) {
+          ctx.beginPath();
+          ctx.moveTo(cx - 14, spTop);
+          ctx.quadraticCurveTo(cx - 14 + neckAmt, spMid, cx - 14, spBot);
+          ctx.lineTo(cx + 14, spBot);
+          ctx.quadraticCurveTo(cx + 14 - neckAmt, spMid, cx + 14, spTop);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          // Fractured halves
+          ctx.fillRect(cx - 14, spTop, 28, spMid - spTop - 8);
+          ctx.fillRect(cx - 14, spMid + 8, 28, spBot - spMid - 8);
+          ctx.fillStyle = "#F87171";
+          ctx.font = "bold 12px 'Space Grotesk'";
+          ctx.textAlign = "center";
+          ctx.fillText("FRACTURE!", cx, spMid + 4);
+        }
+
+        // Extensometer arms
+        const extTop = spTop + (spBot - spTop) * 0.25;
+        const extBot = spTop + (spBot - spTop) * 0.75;
+        ctx.strokeStyle = "#38BDF8";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx + 14, extTop); ctx.lineTo(cx + 58, extTop);
+        ctx.moveTo(cx + 14, extBot); ctx.lineTo(cx + 58, extBot);
+        ctx.moveTo(cx + 58, extTop); ctx.lineTo(cx + 58, extBot);
+        ctx.stroke();
+        ctx.fillStyle = "#38BDF8";
+        ctx.font = "bold 10px 'Plus Jakarta Sans'";
+        ctx.textAlign = "left";
+        ctx.fillText("Extensometer", cx + 64, spMid + 3);
+
+        ctx.fillStyle = "#FDBA74";
+        ctx.font = "bold 11.5px 'Space Grotesk'";
+        ctx.textAlign = "center";
+        ctx.fillText("VIRTUAL UTM TENSILE RIG", cx, 16);
+      }
+
+      function drawCurve() {
+        const res = fitCanvas(curveCanvas, "curveWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 50, padB = 40, padT = 26, padR = 24;
+        const pw = w - padL - padR, ph = h - padT - padB;
+        const toX = (nx) => padL + nx * pw;
+        const toY = (ny) => padT + (1 - ny) * ph;
+
+        // Axes
+        ctx.strokeStyle = "#94A3B8";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(padL, padT);
+        ctx.lineTo(padL, h - padB);
+        ctx.lineTo(w - padR, h - padB);
+        ctx.stroke();
+
+        ctx.fillStyle = "#CBD5E1";
+        ctx.font = "bold 12px 'Plus Jakarta Sans'";
+        ctx.textAlign = "right";
+        ctx.fillText("Strain (ε)", w - padR, h - 12);
+        ctx.textAlign = "left";
+        ctx.fillText("Stress (σ)", 10, padT + 4);
+
+        const tCur = utmProg / 100;
+
+        // Optional Shaded Modulus of Toughness (Mild Steel)
+        if (utmMat === "steel" && document.getElementById("chkTough").checked) {
+          ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
+          ctx.beginPath();
+          ctx.moveTo(toX(0), toY(0));
+          for (let i = 0; i <= 100; i++) {
+            const p = evalSteel(i / 100);
+            ctx.lineTo(toX(p.x), toY(p.y));
+          }
+          ctx.lineTo(toX(1), toY(0));
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Optional Shaded Modulus of Resilience (Mild Steel)
+        if (utmMat === "steel" && document.getElementById("chkRes").checked) {
+          ctx.fillStyle = "rgba(74, 222, 128, 0.28)";
+          ctx.beginPath();
+          ctx.moveTo(toX(0), toY(0));
+          const pA = evalSteel(0.14);
+          ctx.lineTo(toX(pA.x), toY(pA.y));
+          ctx.lineTo(toX(pA.x), toY(0));
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Optional Dashed True Stress-Strain Curve (Mild Steel)
+        if (utmMat === "steel" && document.getElementById("chkTrue").checked) {
+          ctx.strokeStyle = "#F87171";
+          ctx.setLineDash([6, 4]);
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          for (let i = 34; i <= 100; i++) {
+            const p = evalSteelTrue(i / 100);
+            if (i === 34) ctx.moveTo(toX(p.x), toY(p.y));
+            else ctx.lineTo(toX(p.x), toY(p.y));
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+          const pE = evalSteelTrue(1);
+          ctx.fillStyle = "#F87171";
+          ctx.font = "bold 11px 'Space Grotesk'";
+          ctx.fillText("E' (True)", toX(pE.x) - 42, toY(pE.y) - 6);
+        }
+
+        // Full ghost reference curve
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i <= 100; i++) {
+          const p = getCurvePt(i / 100);
+          if (i === 0) ctx.moveTo(toX(p.x), toY(p.y));
+          else ctx.lineTo(toX(p.x), toY(p.y));
+        }
+        ctx.stroke();
+
+        // Active plotted curve up to tCur
+        ctx.strokeStyle = "#F97316";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        const steps = Math.max(1, Math.round(tCur * 100));
+        for (let i = 0; i <= steps; i++) {
+          const p = getCurvePt(i / 100);
+          if (i === 0) ctx.moveTo(toX(p.x), toY(p.y));
+          else ctx.lineTo(toX(p.x), toY(p.y));
+        }
+        ctx.stroke();
+
+        // Aluminium 0.2% Offset Line
+        if (utmMat === "al" && document.getElementById("chkOffset").checked) {
+          ctx.strokeStyle = "#4ADE80";
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(toX(0.08), toY(0));
+          ctx.lineTo(toX(0.28), toY(0.69));
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#4ADE80";
+          ctx.beginPath();
+          ctx.arc(toX(0.28), toY(0.69), 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = "bold 11px 'Plus Jakarta Sans'";
+          ctx.fillText("0.2% Offset Yield", toX(0.30), toY(0.69) + 4);
+        }
+
+        // Live tracking dot
+        const cur = getCurvePt(tCur);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.strokeStyle = "#F97316";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(toX(cur.x), toY(cur.y), 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        document.getElementById("oUtmProg").textContent = `${Math.round(utmProg)}%`;
+        document.getElementById("utmZoneDesc").innerHTML = `<strong>Active Stage:</strong> ${cur.zone}`;
+      }
+
+      document.getElementById("utmMatBtns").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (!b) return;
+        utmMat = b.dataset.umat;
+        document.querySelectorAll("#utmMatBtns .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        document.getElementById("lblTrue").style.display = utmMat === "steel" ? "inline-flex" : "none";
+        document.getElementById("lblRes").style.display = utmMat === "steel" ? "inline-flex" : "none";
+        document.getElementById("lblTough").style.display = utmMat === "steel" ? "inline-flex" : "none";
+        document.getElementById("lblOffset").style.display = utmMat === "al" ? "inline-flex" : "none";
+        utmProg = 0;
+        document.getElementById("iUtmProg").value = 0;
+        drawUTM(); drawCurve();
+      });
+
+      document.getElementById("utmPlayBtn").addEventListener("click", () => {
+        if (utmProg >= 100) utmProg = 0;
+        utmPlaying = !utmPlaying;
+        document.getElementById("utmPlayBtn").textContent = utmPlaying ? "Pause Pull" : "Pull Specimen";
+      });
+      document.getElementById("utmResetBtn").addEventListener("click", () => {
+        utmPlaying = false;
+        utmProg = 0;
+        document.getElementById("iUtmProg").value = 0;
+        document.getElementById("utmPlayBtn").textContent = "Pull Specimen";
+        drawUTM(); drawCurve();
+      });
+      document.getElementById("iUtmProg").addEventListener("input", (e) => {
+        utmPlaying = false;
+        document.getElementById("utmPlayBtn").textContent = "Pull Specimen";
+        utmProg = Number(e.target.value);
+        drawUTM(); drawCurve();
+      });
+      ["chkTrue", "chkRes", "chkTough", "chkOffset"].forEach((id) => document.getElementById(id).addEventListener("change", drawCurve));
+
+      /* ----------------------------------------------------------------------
+         4. MODULE 3: 10 MECHANICAL PROPERTIES & SHEAR / FOS SIMULATOR
+         ---------------------------------------------------------------------- */
+      const PROPS = [
+        { icon: "&#128170;", name: "1. Strength", def: "Ability of a material to resist external forces without rupture (tensile, compressive, or shear strength).", ex: "Structural steel beams & bridge trusses." },
+        { icon: "&#129691;", name: "2. Elasticity", def: "Ability of a material to regain its original shape and size after external forces are removed.", ex: "Steel springs, rubber seals." },
+        { icon: "&#128296;", name: "3. Plasticity", def: "Ability of a material to retain permanent deformation produced under load without cracking.", ex: "Sheet metal stamping & forging." },
+        { icon: "&#129521;", name: "4. Stiffness (Rigidity)", def: "Ability of a material to resist deformation under external load (measured by Young's Modulus E).", ex: "Machine tool beds & precision shafts." },
+        { icon: "&#9889;", name: "5. Resilience", def: "Ability to absorb energy when deformed elastically and release it upon unloading (area under elastic curve).", ex: "Essential for coil & leaf springs." },
+        { icon: "&#128737;", name: "6. Toughness", def: "Ability to absorb energy before fracture (total area under the stress-strain curve).", ex: "Impact-loaded gears, bumpers & hammers." },
+        { icon: "&#128295;", name: "7. Malleability", def: "Ability to deform to a great extent without cracking when subjected to compressive force.", ex: "Rolling gold, aluminium & copper into thin sheets." },
+        { icon: "&#129525;", name: "8. Ductility", def: "Ability to deform extensively without cracking under tensile force (drawn into wires).", ex: "Copper wiring, structural mild steel." },
+        { icon: "&#128165;", name: "9. Brittleness", def: "Property of showing negligible plastic deformation before sudden fracture occurs.", ex: "Cast iron, glass, stone, ceramics." },
+        { icon: "&#128142;", name: "10. Hardness", def: "Resistance to penetration, abrasion, scratching, cutting, or shaping. Improved via case hardening.", ex: "Pinions, gears, cams, rails & ball bearings." }
+      ];
+
+      const propGrid = document.getElementById("propGrid");
+      propGrid.innerHTML = PROPS.map((p, i) =>
+        `<button class="prop-card${i === 0 ? " active" : ""}" data-p="${i}"><span class="prop-icon">${p.icon}</span><h4>${p.name}</h4><p>${p.ex}</p></button>`
+      ).join("");
+
+      function showProp(i) {
+        document.querySelectorAll(".prop-card").forEach((c) => c.classList.toggle("active", Number(c.dataset.p) === i));
+        document.getElementById("propDetail").innerHTML =
+          `<strong style="color:var(--green); font-size:0.98rem;">${PROPS[i].name}</strong><br>${PROPS[i].def}<br><span style="color:var(--orange-lt);"><strong>Engineering Example:</strong> ${PROPS[i].ex}</span>`;
+      }
+      propGrid.addEventListener("click", (e) => { const c = e.target.closest(".prop-card"); if (c) showProp(Number(c.dataset.p)); });
+      showProp(0);
+
+      // Part B: Shear Stress & FOS Simulator
+      let shearMode = "double";
+      const shearCanvas = document.getElementById("shearCanvas");
+
+      function drawShear() {
+        const P = Number(document.getElementById("iShP").value);       // kN
+        const d = Number(document.getElementById("iShD").value);       // mm
+        const ult = Number(document.getElementById("iShUlt").value);   // MPa
+        const fos = Number(document.getElementById("iShFos").value);
+
+        document.getElementById("oShP").textContent = P + " kN";
+        document.getElementById("oShD").textContent = d + " mm";
+        document.getElementById("oShUlt").textContent = ult + " MPa";
+        document.getElementById("oShFos").textContent = fos.toFixed(1);
+
+        const A = (Math.PI / 4) * d * d; // mm^2
+        const planes = shearMode === "double" ? 2 : 1;
+        const V = (P * 1000) / planes;   // N per shear plane
+        const tau = V / A;               // MPa
+        const allow = ult / fos;
+        const pass = tau <= allow;
+
+        document.getElementById("shTau").textContent = tau.toFixed(1) + " MPa";
+        document.getElementById("shAllow").textContent = allow.toFixed(1) + " MPa";
+        const vEl = document.getElementById("shVerdict");
+        vEl.textContent = pass ? "PASS (SAFE)" : "FAIL (SHEAR!)";
+        vEl.style.color = pass ? "var(--green)" : "var(--red)";
+
+        const res = fitCanvas(shearCanvas, "shearWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w / 2, cy = h / 2;
+        const boltW = 14 + d * 0.65;
+
+        // Clevis / Plates
+        ctx.fillStyle = "#334155";
+        ctx.strokeStyle = "#94A3B8";
+        ctx.lineWidth = 2;
+        if (shearMode === "double") {
+          // Upper & lower clevis prongs (left)
+          ctx.fillRect(cx - 140, cy - 52, 165, 24);
+          ctx.strokeRect(cx - 140, cy - 52, 165, 24);
+          ctx.fillRect(cx - 140, cy + 28, 165, 24);
+          ctx.strokeRect(cx - 140, cy + 28, 165, 24);
+          // Center bar (right)
+          ctx.fillStyle = "#1E3A5F";
+          ctx.fillRect(cx - 28, cy - 24, 168, 48);
+          ctx.strokeRect(cx - 28, cy - 24, 168, 48);
+        } else {
+          // Single lap joint
+          ctx.fillRect(cx - 140, cy - 36, 168, 34);
+          ctx.strokeRect(cx - 140, cy - 36, 168, 34);
+          ctx.fillStyle = "#1E3A5F";
+          ctx.fillRect(cx - 28, cy + 2, 168, 34);
+          ctx.strokeRect(cx - 28, cy + 2, 168, 34);
+        }
+
+        // Bolt
+        ctx.fillStyle = pass ? "#4ADE80" : "#F87171";
+        ctx.fillRect(cx - boltW / 2, cy - 68, boltW, 136);
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.strokeRect(cx - boltW / 2, cy - 68, boltW, 136);
+
+        // Shear plane dashed lines
+        ctx.strokeStyle = "#FDE047";
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 2.5;
+        if (shearMode === "double") {
+          ctx.beginPath(); ctx.moveTo(cx - 48, cy - 26); ctx.lineTo(cx + 48, cy - 26); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx - 48, cy + 26); ctx.lineTo(cx + 48, cy + 26); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.moveTo(cx - 48, cy); ctx.lineTo(cx + 48, cy); ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        // Force arrows
+        ctx.strokeStyle = "#F97316";
+        ctx.fillStyle = "#F97316";
+        ctx.lineWidth = 3.5;
+        drawArrow(ctx, cx - 145, cy, cx - 190, cy);
+        drawArrow(ctx, cx + 145, cy, cx + 190, cy);
+
+        ctx.fillStyle = pass ? "#4ADE80" : "#F87171";
+        ctx.font = "bold 12px 'Space Grotesk'";
+        ctx.textAlign = "center";
+        ctx.fillText(pass ? `BOLT SAFE (${planes} Shear Plane${planes > 1 ? "s" : ""})` : "WARNING: BOLT SHEAR FAILURE!", cx, 22);
+      }
+
+      document.getElementById("shearModeBtns").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (!b) return;
+        shearMode = b.dataset.sm;
+        document.querySelectorAll("#shearModeBtns .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        drawShear();
+      });
+      ["iShP", "iShD", "iShUlt", "iShFos"].forEach((id) => document.getElementById(id).addEventListener("input", drawShear));
+
+      /* ----------------------------------------------------------------------
+         5. MODULE 4: INTERACTIVE SOLVED NUMERICALS STUDIO (5 PESU PROBLEMS)
+         ---------------------------------------------------------------------- */
+      const NUMS = [
+        {
+          tag: "Problem 1 • Young's Modulus E",
+          stmt: "A circular rod of diameter d is tested for tension. Total elongation on length L is \u03B4 under tensile load P. Determine Young's Modulus E.",
+          defaults: { d: 12, L: 300, delta: 0.22, P: 17 },
+          fields: [
+            { k: "d", lbl: "Diameter d (mm)", step: 1 },
+            { k: "L", lbl: "Length L (mm)", step: 10 },
+            { k: "delta", lbl: "Elongation \u03B4 (mm)", step: 0.01 },
+            { k: "P", lbl: "Load P (kN)", step: 1 }
+          ],
+          solve(v) {
+            const A = (Math.PI / 4) * v.d * v.d;
+            const E_MPa = (v.P * 1000 * v.L) / (A * v.delta);
+            return [
+              { t: "1. Cross-Sectional Area A", c: `A = (\u03C0/4) \u00D7 ${v.d}\u00B2 = ${A.toFixed(2)} mm\u00B2` },
+              { t: "2. Apply \u03B4 = (P\u00B7L) / (A\u00B7E) to find E", c: `E = (P\u00B7L) / (A\u00B7\u03B4) = (${v.P * 1000} \u00D7 ${v.L}) / (${A.toFixed(2)} \u00D7 ${v.delta}) = ${E_MPa.toFixed(0)} MPa = ${(E_MPa / 1000).toFixed(2)} GPa` }
+            ];
+          }
+        },
+        {
+          tag: "Problem 2 • Mild Steel Tensile Test & Ductility",
+          stmt: "A mild steel specimen (d0, L0) has ultimate load P_ult and breaking load P_break. At rupture, gauge length is L1 and diameter is d1. Find stresses & ductility.",
+          defaults: { d0: 10, L0: 50, Pult: 60, Pbrk: 40, L1: 55, d1: 8 },
+          fields: [
+            { k: "d0", lbl: "Orig. Dia d0 (mm)", step: 0.5 },
+            { k: "L0", lbl: "Orig. L0 (mm)", step: 5 },
+            { k: "Pult", lbl: "Ult. Load (kN)", step: 2 },
+            { k: "Pbrk", lbl: "Break Load (kN)", step: 2 },
+            { k: "L1", lbl: "Final L1 (mm)", step: 1 },
+            { k: "d1", lbl: "Final d1 (mm)", step: 0.5 }
+          ],
+          solve(v) {
+            const A0 = (Math.PI / 4) * v.d0 * v.d0;
+            const A1 = (Math.PI / 4) * v.d1 * v.d1;
+            const sUlt = (v.Pult * 1000) / A0;
+            const sBrk = (v.Pbrk * 1000) / A0;
+            const sTrue = (v.Pbrk * 1000) / A1;
+            const pctEl = ((v.L1 - v.L0) / v.L0) * 100;
+            const pctRA = ((A0 - A1) / A0) * 100;
+            return [
+              { t: "1. Original & Final Areas", c: `A0 = ${A0.toFixed(2)} mm\u00B2  |  A1 = ${A1.toFixed(2)} mm\u00B2` },
+              { t: "2. Ultimate, Nominal Breaking & True Breaking Stress", c: `\u03C3_ult = ${sUlt.toFixed(2)} MPa  |  \u03C3_brk(nom) = ${sBrk.toFixed(2)} MPa  |  \u03C3_brk(true) = ${sTrue.toFixed(2)} MPa` },
+              { t: "3. Measures of Ductility", c: `% Elongation = ${pctEl.toFixed(2)}%  |  % Reduction in Area = ${pctRA.toFixed(2)}%` }
+            ];
+          }
+        },
+        {
+          tag: "Problem 3 • Hollow Cast Iron Cylinder with FOS",
+          stmt: "A short hollow circular cast iron cylinder of wall thickness t supports compressive load P. Given ultimate compressive stress \u03C3_ult and Factor of Safety FOS, find minimum outside diameter d.",
+          defaults: { P: 500, sult: 240, t: 25, fos: 3.0 },
+          fields: [
+            { k: "P", lbl: "Load P (kN)", step: 25 },
+            { k: "sult", lbl: "\u03C3_ult (MPa)", step: 10 },
+            { k: "t", lbl: "Wall Thick t (mm)", step: 1 },
+            { k: "fos", lbl: "Factor of Safety", step: 0.5 }
+          ],
+          solve(v) {
+            const sAllow = v.sult / v.fos;
+            const Areq = (v.P * 1000) / sAllow;
+            // A = pi * t * (d - t) => d = A / (pi * t) + t
+            const dMin = Areq / (Math.PI * v.t) + v.t;
+            return [
+              { t: "1. Allowable Stress & Required Area", c: `\u03C3_allow = ${v.sult} / ${v.fos} = ${sAllow.toFixed(2)} MPa  |  A_req = ${v.P * 1000} / ${sAllow.toFixed(2)} = ${Areq.toFixed(1)} mm\u00B2` },
+              { t: "2. Hollow Cylinder Area A = (\u03C0/4)[d\u00B2 \u2212 (d \u2212 2t)\u00B2] = \u03C0\u00B7t\u00B7(d \u2212 t)", c: `d = (A_req / \u03C0\u00B7t) + t = ${dMin.toFixed(2)} mm` }
+            ];
+          }
+        },
+        {
+          tag: "Problem 4 • Glued Mortise Joint Shear",
+          stmt: "Two wooden planks of thickness t are joined by a glued mortise joint with N glued shear surfaces. Given max shear stress \u03C4_allow and axial load P, find minimum cut length d.",
+          defaults: { t: 20, P: 6, tau: 800, N: 7 },
+          fields: [
+            { k: "t", lbl: "Thickness t (mm)", step: 1 },
+            { k: "P", lbl: "Axial Load P (kN)", step: 0.5 },
+            { k: "tau", lbl: "\u03C4_allow (kPa)", step: 50 },
+            { k: "N", lbl: "Glued Surfaces", step: 1 }
+          ],
+          solve(v) {
+            const A_mm2 = ((v.P * 1000) / (v.N * (v.tau / 1000)));
+            const d_mm = A_mm2 / v.t;
+            return [
+              { t: "1. Required Area per Glued Surface (A = P / (N\u00B7\u03C4))", c: `A = ${v.P * 1000} / (${v.N} \u00D7 ${(v.tau / 1000).toFixed(2)}) = ${A_mm2.toFixed(2)} mm\u00B2` },
+              { t: "2. Minimum Allowable Cut Length (d = A / t)", c: `d = ${A_mm2.toFixed(2)} / ${v.t} = ${d_mm.toFixed(2)} mm` }
+            ];
+          }
+        },
+        {
+          tag: "Problem 5 • Poisson's Ratio Rectangular Steel Bar",
+          stmt: "A rectangular steel bar (b \u00D7 h) is subjected to axial tensile force P. Given E and Poisson's ratio \u03BD, determine new cross-section dimensions and % decrease in area.",
+          defaults: { b: 30, h: 20, P: 120, E: 200, nu: 0.30 },
+          fields: [
+            { k: "b", lbl: "Width b (mm)", step: 1 },
+            { k: "h", lbl: "Depth h (mm)", step: 1 },
+            { k: "P", lbl: "Load P (kN)", step: 10 },
+            { k: "E", lbl: "Modulus E (GPa)", step: 10 },
+            { k: "nu", lbl: "Poisson's \u03BD", step: 0.02 }
+          ],
+          solve(v) {
+            const A0 = v.b * v.h;
+            const sig = (v.P * 1000) / A0;
+            const eps = sig / (v.E * 1000);
+            const epsL = -v.nu * eps;
+            const bNew = v.b * (1 + epsL);
+            const hNew = v.h * (1 + epsL);
+            const Anew = bNew * hNew;
+            const pctDec = ((A0 - Anew) / A0) * 100;
+            return [
+              { t: "1. Axial Stress & Axial Strain", c: `\u03C3 = ${v.P * 1000} / ${A0} = ${sig.toFixed(2)} MPa  |  \u03B5 = \u03C3 / E = ${eps.toFixed(6)}` },
+              { t: "2. Lateral Strain & New Dimensions", c: `\u03B5' = \u2212${v.nu} \u00D7 ${eps.toFixed(6)} = ${epsL.toFixed(6)}  |  b_new = ${bNew.toFixed(4)} mm, h_new = ${hNew.toFixed(4)} mm` },
+              { t: "3. Percentage Decrease in Area", c: `% Decrease = [(${A0} \u2212 ${Anew.toFixed(3)}) / ${A0}] \u00D7 100 = ${pctDec.toFixed(3)}%` }
+            ];
+          }
+        }
+      ];
+
+      let curNum = 0, numVals = {};
+      function loadNum(idx) {
+        curNum = idx;
+        const item = NUMS[idx];
+        numVals = { ...item.defaults };
+        document.querySelectorAll("#numTabs .pill-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.n) === idx));
+        document.getElementById("numTag").textContent = item.tag;
+        document.getElementById("numStmt").textContent = item.stmt;
+        document.getElementById("numInputs").innerHTML = item.fields.map((f) =>
+          `<div class="num-field"><label>${f.lbl}</label><input type="number" step="${f.step}" data-k="${f.k}" value="${numVals[f.k]}" /></div>`
+        ).join("");
+        renderNumSteps();
+      }
+      function renderNumSteps() {
+        const steps = NUMS[curNum].solve(numVals);
+        document.getElementById("numSteps").innerHTML = steps.map((s) => `<div class="step-item"><strong>${s.t}</strong><code>${s.c}</code></div>`).join("");
+      }
+
+      document.getElementById("numTabs").addEventListener("click", (e) => { const b = e.target.closest(".pill-btn"); if (b) loadNum(Number(b.dataset.n)); });
+      document.getElementById("numInputs").addEventListener("input", (e) => {
+        if (e.target.dataset.k) {
+          const val = parseFloat(e.target.value);
+          if (!isNaN(val) && val > 0) { numVals[e.target.dataset.k] = val; renderNumSteps(); }
+        }
+      });
+      document.getElementById("numResetBtn").addEventListener("click", () => loadNum(curNum));
+      loadNum(0);
+
+      /* ----------------------------------------------------------------------
+         6. MODULE 5: MASTERY QUIZ (8 QUESTIONS)
+         ---------------------------------------------------------------------- */
+      const QUIZ = [
+        { q: "1. What is the standard sign convention for normal stress and normal strain?", opts: ["Tension is negative, Compression is positive", "Tension is positive (+), Compression is negative (\u2212)", "Both are always positive", "Only shear stress has a sign"], ans: 1, exp: "Tensile stress and elongation strain are defined as positive (+); compressive stress and shortening strain are negative (\u2212)." },
+        { q: "2. During a tension test, how does True Stress compare to Nominal (Engineering) Stress?", opts: ["True stress is always larger because actual area shrinks", "True stress is always smaller", "They are always identical", "True stress is zero after yielding"], ans: 0, exp: "Because the actual cross-sectional area decreases during tension (especially during necking), True Stress (P/A_actual) > Nominal Stress (P/A0)." },
+        { q: "3. Which standard offset strain is used to determine the Offset Yield Stress for materials like Aluminium?", opts: ["0.02% (0.0002)", "0.2% (0.002)", "2.0% (0.02)", "5.0% (0.05)"], ans: 1, exp: "A line parallel to the initial linear elastic slope is drawn at an offset of 0.002 (0.2% strain) to locate the offset yield stress." },
+        { q: "4. What is the difference between Modulus of Resilience and Modulus of Toughness?", opts: ["Resilience = total area; Toughness = elastic area", "Resilience = area up to elastic limit; Toughness = total area up to fracture", "Both measure surface hardness", "Resilience applies only to brittle materials"], ans: 1, exp: "Modulus of Resilience is the elastic energy absorbed (area to elastic limit, vital for springs), while Modulus of Toughness is total energy absorbed before fracture." },
+        { q: "5. Hooke's Law (\u03C3 = E\u03B5) is valid only up to which point on the Stress-Strain diagram?", opts: ["Ultimate Stress (Point D)", "Fracture Point (Point E)", "Proportional Limit (Point A)", "Lower Yield Point (Point C)"], ans: 2, exp: "Stress is linearly proportional to strain only from the origin O up to the Proportional Limit (Point A)." },
+        { q: "6. What is the theoretical upper limit of Poisson's ratio (\u03BD) for isotropic elastic materials (approached by rubber)?", opts: ["0.15", "0.30", "0.50", "1.00"], ans: 2, exp: "Most metals have \u03BD between 0.25 and 0.35; cork is ~0; rubber approaches the theoretical upper limit of 0.50." },
+        { q: "7. In Hooke's Law for shear (\u03C4 = G\u03B3), what does the symbol G represent?", opts: ["Young's Modulus", "Shear Modulus (Modulus of Rigidity)", "Factor of Safety", "Gauge Length"], ans: 1, exp: "G is the Shear Modulus of Elasticity, also known as the Modulus of Rigidity." },
+        { q: "8. How is Factor of Safety (FOS) defined in terms of stress?", opts: ["Allowable Stress / Ultimate Stress", "Ultimate Stress / Allowable Stress", "Yield Strain / Ultimate Strain", "Shear Force / Cross-Sectional Area"], ans: 1, exp: "FOS = Ultimate Load / Allowable Load = Ultimate Stress / Allowable Stress (always > 1 for safe design)." }
+      ];
+
+      let qScore = 0, qDone = 0;
+      const quizBox = document.getElementById("quizBox");
+
+      function renderQuiz() {
+        qScore = 0; qDone = 0;
+        document.getElementById("quizScore").textContent = "Score: 0 / 8";
+        document.getElementById("topScoreBadge").textContent = "Quiz: 0 / 8";
+        document.getElementById("quizProg").style.width = "0%";
+        quizBox.innerHTML = QUIZ.map((item, qi) =>
+          `<div class="quiz-q"><div style="font-weight:700; color:#FFF;">${item.q}</div>` +
+          `<div class="quiz-opts">${item.opts.map((o, oi) => `<button class="q-opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join("")}</div>` +
+          `<div class="q-fb" id="qfb-${qi}"></div></div>`
+        ).join("");
+      }
+
+      quizBox.addEventListener("click", (e) => {
+        const b = e.target.closest(".q-opt");
+        if (!b || b.disabled) return;
+        const qi = Number(b.dataset.q), oi = Number(b.dataset.o);
+        const item = QUIZ[qi];
+        const all = b.closest(".quiz-q").querySelectorAll(".q-opt");
+        const fb = document.getElementById("qfb-" + qi);
+        all.forEach((el) => (el.disabled = true));
+        qDone++;
+        document.getElementById("quizProg").style.width = Math.round((qDone / QUIZ.length) * 100) + "%";
+
+        if (oi === item.ans) {
+          b.classList.add("ok");
+          qScore++;
+          document.getElementById("quizScore").textContent = `Score: ${qScore} / ${QUIZ.length}`;
+          document.getElementById("topScoreBadge").textContent = `Quiz: ${qScore} / ${QUIZ.length}`;
+          fb.className = "q-fb show ok";
+          fb.textContent = "Correct! " + item.exp;
+        } else {
+          b.classList.add("no");
+          all[item.ans].classList.add("ok");
+          fb.className = "q-fb show no";
+          fb.textContent = "Not quite. " + item.exp;
+        }
+      });
+
+      document.getElementById("quizResetBtn").addEventListener("click", renderQuiz);
+      renderQuiz();
+
+      /* ----------------------------------------------------------------------
+         7. ANIMATION LOOP
+         ---------------------------------------------------------------------- */
+      function loop() {
+        if (activeTab === 0) {
+          axAnimPhase += 0.08;
+          drawAxial();
+        }
+        if (activeTab === 1 && utmPlaying) {
+          utmProg = Math.min(100, utmProg + 0.45);
+          document.getElementById("iUtmProg").value = utmProg;
+          drawUTM();
+          drawCurve();
+          if (utmProg >= 100) {
+            utmPlaying = false;
+            document.getElementById("utmPlayBtn").textContent = "Pull Again";
+          }
+        }
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        updateAxialUI();
+        drawUTM();
+        drawCurve();
+        drawShear();
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
