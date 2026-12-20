@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 1 Lab 6: Electric &amp; Hybrid Electric Vehicles (EVs, BEVs, HEVs &amp; PHEVs) — UE26ME141A/B</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET (Zero External JS Dependencies)
+       ========================================================================== */
+    :root {
+      --bg-deep: #0B1324;
+      --bg-card: #13203B;
+      --bg-glass: rgba(19, 32, 59, 0.84);
+      --bg-panel: rgba(10, 18, 34, 0.78);
+      --blue: #2563EB;
+      --blue-lt: #38BDF8;
+      --orange: #F97316;
+      --orange-deep: #D97724;
+      --orange-lt: #FDBA74;
+      --green: #4ADE80;
+      --green-deep: #16A34A;
+      --red: #F87171;
+      --white: #F8FAFC;
+      --text: #E2E8F0;
+      --muted: #94A3B8;
+      --border: rgba(255, 255, 255, 0.11);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.65);
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: var(--font-sans);
+      background: var(--bg-deep);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. APP SHELL & BLUEPRINT GRID
+       ========================================================================== */
+    .lab-app {
+      position: relative;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(74, 222, 128, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(37, 99, 235, 0.2) 0%, transparent 45%),
+        radial-gradient(circle at 55% 40%, rgba(249, 115, 22, 0.08) 0%, transparent 50%),
+        linear-gradient(180deg, #0B1324 0%, #070D19 100%);
+      padding-bottom: 56px;
+    }
+
+    .lab-grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* ==========================================================================
+       3. STICKY HEADER & 5-TAB NAVIGATION
+       ========================================================================== */
+    .lab-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 19, 36, 0.93);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .lab-header-inner { max-width: 1280px; margin: 0 auto; }
+
+    .lab-brand { display: flex; align-items: center; gap: 12px; }
+
+    .lab-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--green-deep), #059669);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(74, 222, 128, 0.35);
+      flex-shrink: 0;
+    }
+
+    .lab-pills-top { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 3px; }
+    .lab-course-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--green);
+      background: rgba(74, 222, 128, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.32);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .lab-page-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--orange-lt);
+      background: rgba(249, 115, 22, 0.16);
+      border: 1px solid rgba(253, 186, 116, 0.35);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .lab-title {
+      font-family: var(--font-display);
+      font-size: clamp(0.98rem, 1.8vw, 1.24rem);
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.2;
+    }
+
+    .lab-faculty { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+
+    .lab-tabs-wrap {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .lab-tabs-wrap::-webkit-scrollbar { display: none; }
+
+    .lab-tabs { display: flex; gap: 8px; min-width: max-content; }
+
+    .lab-tab {
+      background: rgba(255, 255, 255, 0.06);
+      color: #CBD5E1;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+      white-space: nowrap;
+    }
+    .lab-tab:hover { background: rgba(255, 255, 255, 0.14); color: var(--white); }
+    .lab-tab.active {
+      background: linear-gradient(135deg, var(--green-deep), var(--blue));
+      color: var(--white);
+      border-color: rgba(74, 222, 128, 0.4);
+      box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.5);
+    }
+
+    /* ==========================================================================
+       4. WORKSPACE, CARDS, BADGES & CONTROLS
+       ========================================================================== */
+    .lab-main {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 22px auto 0;
+      padding: 0 20px;
+    }
+
+    .lab-panel { display: none; animation: fadeSlide 0.32s var(--ease); }
+    .lab-panel.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .card-dark {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-green { background: rgba(74, 222, 128, 0.16); color: var(--green); border: 1px solid rgba(74, 222, 128, 0.35); }
+    .badge-blue { background: rgba(56, 189, 248, 0.16); color: var(--blue-lt); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-orange { background: rgba(249, 115, 22, 0.18); color: var(--orange-lt); border: 1px solid rgba(253, 186, 116, 0.35); }
+    .badge-red { background: rgba(248, 113, 113, 0.18); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.38); }
+
+    h2.sec-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.3rem, 2.3vw, 1.75rem);
+      color: var(--white);
+      margin: 8px 0 8px;
+      line-height: 1.2;
+    }
+
+    .muted { color: var(--muted); font-size: 0.91rem; }
+
+    .split-2 { display: grid; grid-template-columns: 1.32fr 0.68fr; gap: 20px; align-items: start; }
+    .split-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+
+    .stage {
+      background: linear-gradient(180deg, #070E1C 0%, #0D182E 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      overflow: hidden;
+    }
+    .stage svg { width: 100%; height: auto; display: block; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 16px; }
+    .pill-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .pill-btn:hover { border-color: var(--blue-lt); }
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(74, 222, 128, 0.24), rgba(37, 99, 235, 0.24));
+      border-color: var(--green);
+      color: var(--white);
+      box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.2);
+    }
+
+    .slider-group { margin-bottom: 13px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.84rem; font-weight: 700; margin-bottom: 4px; }
+    .slider-val { font-family: var(--font-mono); color: var(--green); }
+    input[type="range"].range { width: 100%; accent-color: var(--green); cursor: pointer; height: 6px; }
+
+    .readout-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
+    .readout-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
+    .readout {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 10px;
+      text-align: center;
+    }
+    .readout-lbl { font-size: 0.69rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .readout-num { font-family: var(--font-mono); font-size: 1.15rem; font-weight: 800; color: var(--white); margin-top: 2px; }
+
+    /* ==========================================================================
+       5. TAB 1: EV CUTAWAY, CLICKABLE SVG & BATTERY CHEMISTRY
+       ========================================================================== */
+    .intro-banner {
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.16), rgba(37, 99, 235, 0.16));
+      border: 1px solid rgba(74, 222, 128, 0.3);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .intro-banner h4 { color: var(--green); font-size: 0.88rem; margin-bottom: 4px; }
+    .intro-banner p { font-size: 0.82rem; color: #CBD5E1; }
+
+    .ev-comp { cursor: pointer; transition: filter 0.2s ease; }
+    .ev-comp:hover { filter: brightness(1.25); }
+    .ev-comp.selected rect, .ev-comp.selected circle { stroke: #FFFFFF !important; stroke-width: 3.5 !important; }
+
+    .chem-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .chem-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .chem-card h4 { color: var(--white); font-size: 0.96rem; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .bar-row { margin-bottom: 8px; }
+    .bar-lbl { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); margin-bottom: 3px; }
+    .bar-bg { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    /* ==========================================================================
+       6. TAB 2: BEV VS HEV VS PHEV MATRIX
+       ========================================================================== */
+    .ev-class-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin: 16px 0 20px;
+    }
+    .ev-class-card {
+      background: var(--bg-panel);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      transition: all 0.25s var(--ease);
+    }
+    .ev-class-card.hl-match {
+      border-color: var(--green);
+      background: rgba(22, 163, 74, 0.14);
+      box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.22);
+      transform: translateY(-3px);
+    }
+    .ev-class-card.hl-dim { opacity: 0.38; transform: scale(0.98); }
+    .ev-class-card h3 { color: var(--white); font-size: 1.1rem; margin: 8px 0 6px; }
+    .ev-class-card ul { padding-left: 16px; font-size: 0.84rem; color: #CBD5E1; margin: 8px 0; }
+    .ev-class-card li { margin-bottom: 4px; }
+
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table.ref-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 620px; }
+    table.ref-table th, table.ref-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    table.ref-table th { background: rgba(255, 255, 255, 0.06); color: var(--blue-lt); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    /* ==========================================================================
+       7. TAB 3 & 4: LEGEND & ENERGY SPLIT BAR
+       ========================================================================== */
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin: 10px 0 0;
+      justify-content: center;
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+    .leg-dot { width: 11px; height: 11px; border-radius: 50%; }
+
+    .split-bar-track {
+      height: 30px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      display: flex;
+      overflow: hidden;
+      margin: 14px 0 10px;
+    }
+    .sb-seg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #070D19;
+      transition: width 0.35s var(--ease);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .sb-rec { background: linear-gradient(90deg, #16A34A, #4ADE80); }
+    .sb-heat { background: linear-gradient(90deg, #D97724, #F97316); }
+
+    /* ==========================================================================
+       8. TAB 5: MASTERY QUIZ (8 QS)
+       ========================================================================== */
+    .quiz-prog-bg { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.09); border-radius: 999px; overflow: hidden; margin: 12px 0 18px; }
+    .quiz-prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue-lt), var(--green)); transition: width 0.35s var(--ease); }
+    .quiz-q { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 14px; }
+    .quiz-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+    .q-opt {
+      text-align: left; background: rgba(255, 255, 255, 0.06); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 10px 13px; color: var(--text); font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .q-opt:hover:not(:disabled) { border-color: var(--green); background: rgba(74, 222, 128, 0.14); }
+    .q-opt.ok { background: rgba(74, 222, 128, 0.22); border-color: var(--green); color: #FFF; }
+    .q-opt.no { background: rgba(248, 113, 113, 0.22); border-color: var(--red); color: #FFF; }
+    .q-fb { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 0.84rem; }
+    .q-fb.show { display: block; }
+    .q-fb.ok { background: rgba(74, 222, 128, 0.14); border-left: 3px solid var(--green); color: #DCFCE7; }
+    .q-fb.no { background: rgba(248, 113, 113, 0.14); border-left: 3px solid var(--red); color: #FEE2E2; }
+
+    @media (max-width: 900px) {
+      .split-2, .split-eq { grid-template-columns: 1fr; }
+      .readout-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .lab-header { padding: 10px 12px; }
+      .lab-main { padding: 0 12px; }
+      .card { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="lab-app">
+    <div class="lab-grid-bg" aria-hidden="true"></div>
+
+    <!-- ====================================================================
+         STICKY HEADER & 5-TAB NAVIGATION
+         ==================================================================== -->
+    <header class="lab-header">
+      <div class="lab-header-inner">
+        <div class="lab-brand">
+          <div class="lab-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+          </div>
+          <div>
+            <div class="lab-pills-top">
+              <span class="lab-course-pill">PES University • UE26ME141A/B</span>
+              <span class="lab-page-pill">Unit 1 • Pages 139–153</span>
+            </div>
+            <div class="lab-title">Unit 1 Lab 6: Electric &amp; Hybrid Electric Vehicles (EVs, BEVs, HEVs &amp; PHEVs)</div>
+            <div class="lab-faculty">Prof. Ravishankar M K • Department of Mechanical Engineering</div>
+          </div>
+        </div>
+
+        <nav class="lab-tabs-wrap" aria-label="Lab Modules">
+          <div class="lab-tabs" id="mainTabs">
+            <button class="lab-tab active" data-tab="0">1. EV Anatomy &amp; Powertrain</button>
+            <button class="lab-tab" data-tab="1">2. BEV vs HEV vs PHEV</button>
+            <button class="lab-tab" data-tab="2">3. HEV Architectures Lab</button>
+            <button class="lab-tab" data-tab="3">4. Regen &amp; Range Simulator</button>
+            <button class="lab-tab" data-tab="4">5. Mastery Quiz (8 Qs)</button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="lab-main">
+
+      <!-- ==================================================================
+           TAB 1: EV ANATOMY & POWERTRAIN (PAGES 139–144)
+           ================================================================== -->
+      <section class="lab-panel active" id="tab-0">
+        <div class="card">
+          <div class="intro-banner">
+            <div>
+              <h4>Why Electrify Transportation?</h4>
+              <p>Addresses global warming, depleting fossil fuel reserves, and high greenhouse gas (GHG) emissions from the transport sector.</p>
+            </div>
+            <div>
+              <h4>EV Vehicle Categories</h4>
+              <p>Electric 2-wheelers, 3-wheelers (e-rickshaws), passenger cars, electric buses, and commercial trucks.</p>
+            </div>
+            <div>
+              <h4>Onboard Electrical Sources</h4>
+              <p>Propelled by one or more electric motors powered by batteries, fuel cells, ultracapacitors, or flywheels—<strong>no gearbox or clutch</strong>.</p>
+            </div>
+          </div>
+
+          <span class="badge badge-green">Pages 141–144 • Interactive EV Cutaway</span>
+          <h2 class="sec-title">EV Anatomy &amp; Live Powertrain Simulator</h2>
+          <p class="muted">Click any of the 6 components in the EV diagram to inspect its syllabus role, and switch operating modes below.</p>
+
+          <div class="split-2" style="margin-top:14px;">
+            <!-- Left: Interactive Animated EV Cutaway SVG -->
+            <div>
+              <div class="stage">
+                <svg id="evCutSvg" viewBox="0 0 640 300" role="img" aria-label="Interactive Electric Vehicle Cutaway">
+                  <!-- Car Silhouette -->
+                  <path d="M 55 215 L 65 155 Q 115 110 195 100 L 395 96 Q 485 105 555 155 L 585 170 L 585 215 Z" fill="rgba(56,189,248,0.06)" stroke="#475569" stroke-width="2.5"/>
+                  <line x1="20" y1="262" x2="620" y2="262" stroke="#334155" stroke-width="2"/>
+
+                  <!-- AC Plug (Left) -->
+                  <g id="evPlug" opacity="0.35">
+                    <rect x="14" y="132" width="32" height="22" rx="4" fill="#F97316"/>
+                    <text x="30" y="147" text-anchor="middle" fill="#FFF" font-size="9.5" font-weight="800">AC</text>
+                  </g>
+
+                  <!-- Power Flow Paths -->
+                  <path id="pPlugChg" d="M 46 143 L 96 143" stroke="#F97316" stroke-width="3" stroke-dasharray="5 4" opacity="0.35"/>
+                  <path id="pChgBat" d="M 148 164 L 185 188" stroke="#4ADE80" stroke-width="3" stroke-dasharray="5 4" opacity="0.4"/>
+                  <path id="pBatCtrl" d="M 340 198 L 385 176" stroke="#4ADE80" stroke-width="3.5" stroke-dasharray="6 4"/>
+                  <path id="pCtrlMot" d="M 470 176 L 502 204" stroke="#38BDF8" stroke-width="3.5" stroke-dasharray="6 4"/>
+                  <path id="pBatDcdc" d="M 262 178 L 262 146" stroke="#FDBA74" stroke-width="2.5" stroke-dasharray="4 4" opacity="0.45"/>
+                  <path id="pDcdcAux" d="M 310 128 L 545 148" stroke="#FDBA74" stroke-width="2.5" stroke-dasharray="4 4" opacity="0.45"/>
+
+                  <!-- Animated Energy Flow Dots -->
+                  <circle id="dotAC" cx="70" cy="143" r="5" fill="#F97316" opacity="0"/>
+                  <circle id="dotChgDC" cx="165" cy="176" r="5" fill="#4ADE80" opacity="0"/>
+                  <circle id="dotMain1" cx="362" cy="187" r="5.5" fill="#4ADE80"/>
+                  <circle id="dotMain2" cx="486" cy="190" r="5.5" fill="#38BDF8"/>
+                  <circle id="dotAux" cx="420" cy="138" r="4.5" fill="#FDBA74" opacity="0"/>
+
+                  <!-- 1. On-Board Charger -->
+                  <g class="ev-comp" data-comp="charger">
+                    <rect x="96" y="124" width="84" height="40" rx="7" fill="#1E293B" stroke="#F97316" stroke-width="2"/>
+                    <text x="138" y="142" text-anchor="middle" fill="#FDBA74" font-size="9.5" font-weight="800">ON-BOARD</text>
+                    <text x="138" y="155" text-anchor="middle" fill="#FFF" font-size="9.5" font-weight="700">CHARGER</text>
+                  </g>
+
+                  <!-- 2. DC/DC Converter -->
+                  <g class="ev-comp" data-comp="dcdc">
+                    <rect x="214" y="110" width="96" height="36" rx="7" fill="#1E293B" stroke="#FDBA74" stroke-width="2"/>
+                    <text x="262" y="126" text-anchor="middle" fill="#FDBA74" font-size="9.5" font-weight="800">DC/DC CONV.</text>
+                    <text x="262" y="139" text-anchor="middle" fill="#FFF" font-size="9" font-weight="700">13.5V Regulated</text>
+                  </g>
+
+                  <!-- 3. Energy Management System (EMS) -->
+                  <g class="ev-comp" data-comp="ems">
+                    <rect x="334" y="106" width="94" height="36" rx="7" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+                    <text x="381" y="122" text-anchor="middle" fill="#38BDF8" font-size="9.5" font-weight="800">EMS (BRAIN)</text>
+                    <text x="381" y="135" text-anchor="middle" fill="#FFF" font-size="9" font-weight="700">Range Optimizer</text>
+                  </g>
+
+                  <!-- 4. Power Pack (Battery) -->
+                  <g class="ev-comp selected" data-comp="battery">
+                    <rect x="184" y="178" width="156" height="44" rx="8" fill="rgba(22,163,74,0.28)" stroke="#4ADE80" stroke-width="2.5"/>
+                    <text x="262" y="198" text-anchor="middle" fill="#4ADE80" font-size="11" font-weight="800">POWER PACK (BATTERY)</text>
+                    <text x="262" y="213" text-anchor="middle" fill="#E2E8F0" font-size="9.5" font-weight="700">Li-ion / NiMH / Lead-Acid</text>
+                  </g>
+
+                  <!-- 5. Motor Controller -->
+                  <g class="ev-comp" data-comp="controller">
+                    <rect x="384" y="156" width="88" height="42" rx="7" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+                    <text x="428" y="174" text-anchor="middle" fill="#38BDF8" font-size="9.5" font-weight="800">MOTOR</text>
+                    <text x="428" y="188" text-anchor="middle" fill="#FFF" font-size="9.5" font-weight="700">CONTROLLER</text>
+                  </g>
+
+                  <!-- 6. High-Torque Electric Motor -->
+                  <g class="ev-comp" data-comp="motor">
+                    <circle cx="515" cy="212" r="24" fill="rgba(37,99,235,0.32)" stroke="#38BDF8" stroke-width="2.5"/>
+                    <text x="515" y="210" text-anchor="middle" fill="#FFF" font-size="9.5" font-weight="800">ELECTRIC</text>
+                    <text x="515" y="222" text-anchor="middle" fill="#7DD3FC" font-size="9" font-weight="700">MOTOR</text>
+                  </g>
+
+                  <!-- 12V Aux Lights Icon -->
+                  <circle id="auxHeadlight" cx="562" cy="154" r="10" fill="#334155" stroke="#FDBA74" stroke-width="2"/>
+                  <text x="562" y="138" text-anchor="middle" fill="#FDBA74" font-size="9" font-weight="800">12V AUX</text>
+
+                  <!-- Rear Wheel -->
+                  <g id="evWheel1" transform="translate(145,232)">
+                    <circle r="28" fill="#0F172A" stroke="#94A3B8" stroke-width="5"/>
+                    <line x1="-22" y1="0" x2="22" y2="0" stroke="#64748B" stroke-width="3"/>
+                    <line x1="0" y1="-22" x2="0" y2="22" stroke="#64748B" stroke-width="3"/>
+                    <circle r="7" fill="#CBD5E1"/>
+                  </g>
+
+                  <!-- Front Drive Wheel -->
+                  <g id="evWheel2" transform="translate(515,232)">
+                    <circle r="28" fill="#0F172A" stroke="#4ADE80" stroke-width="5"/>
+                    <line x1="-22" y1="0" x2="22" y2="0" stroke="#4ADE80" stroke-width="3"/>
+                    <line x1="0" y1="-22" x2="0" y2="22" stroke="#4ADE80" stroke-width="3"/>
+                    <circle r="7" fill="#FFF"/>
+                  </g>
+
+                  <!-- Status Pill in SVG -->
+                  <rect x="20" y="16" width="235" height="28" rx="14" fill="rgba(11,19,36,0.9)" stroke="#4ADE80" stroke-width="1.5"/>
+                  <text id="evSvgStatus" x="137" y="34" text-anchor="middle" fill="#4ADE80" font-size="11" font-weight="800">MODE: DRIVE (ACCELERATING)</text>
+                </svg>
+              </div>
+
+              <!-- Live Controls -->
+              <div class="card-dark" style="margin-top:12px;">
+                <div class="pill-row" id="evModeBtns" style="margin-top:0;">
+                  <button class="pill-btn active" data-evmode="drive">Drive (Accelerate)</button>
+                  <button class="pill-btn" data-evmode="regen">Regenerative Braking</button>
+                  <button class="pill-btn" data-evmode="charge">AC Grid Charging</button>
+                  <button class="pill-btn" data-evmode="aux">Aux 12V Load</button>
+                </div>
+
+                <div class="slider-group" style="margin-bottom:4px;">
+                  <div class="slider-head">
+                    <span>Accelerator Pedal Input</span>
+                    <span class="slider-val" id="oPedal">60% • 3600 RPM</span>
+                  </div>
+                  <input type="range" class="range" id="iPedal" min="0" max="100" value="60" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Component Inspector Panel -->
+            <div class="card-dark" style="border-left:4px solid var(--green);">
+              <span class="badge badge-blue" id="inspBadge">Component 1 of 6</span>
+              <h3 id="inspTitle" style="color:#FFF; font-size:1.2rem; margin:10px 0 8px;">Power Pack (Battery)</h3>
+              <p id="inspDesc" class="muted" style="font-size:0.88rem; color:#CBD5E1;"></p>
+              <div id="inspNote" style="margin-top:14px; padding:11px 13px; border-radius:10px; background:rgba(74,222,128,0.1); border:1px solid rgba(74,222,128,0.28); font-size:0.82rem; color:#DCFCE7;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Battery Chemistry Comparison Cards -->
+        <div class="card">
+          <span class="badge badge-blue">Page 143 • Rechargeable Battery Technologies</span>
+          <h2 class="sec-title">EV Battery Chemistry Comparison</h2>
+          <div class="chem-grid">
+            <div class="chem-card">
+              <h4>Lead-Acid <span class="badge badge-orange">Legacy</span></h4>
+              <div class="bar-row"><div class="bar-lbl"><span>Energy Density</span><span>Low</span></div><div class="bar-bg"><div class="bar-fill" style="width:28%; background:var(--orange);"></div></div></div>
+              <div class="bar-row"><div class="bar-lbl"><span>Cost Effectiveness</span><span>High</span></div><div class="bar-bg"><div class="bar-fill" style="width:90%; background:var(--green);"></div></div></div>
+              <p class="muted" style="font-size:0.8rem; margin-top:8px;">Heavy and lower range; still used in low-speed e-rickshaws and 12V auxiliary systems.</p>
+            </div>
+            <div class="chem-card">
+              <h4>Nickel-Metal Hydride (NiMH) <span class="badge badge-blue">Hybrids</span></h4>
+              <div class="bar-row"><div class="bar-lbl"><span>Energy Density</span><span>Medium</span></div><div class="bar-bg"><div class="bar-fill" style="width:58%; background:var(--blue-lt);"></div></div></div>
+              <div class="bar-row"><div class="bar-lbl"><span>Cycle Durability</span><span>High</span></div><div class="bar-bg"><div class="bar-fill" style="width:82%; background:var(--green);"></div></div></div>
+              <p class="muted" style="font-size:0.8rem; margin-top:8px;">Reliable and durable; widely adopted in first-generation Hybrid Electric Vehicles (HEVs).</p>
+            </div>
+            <div class="chem-card">
+              <h4>Lithium-Ion (Li-ion) <span class="badge badge-green">Modern EVs</span></h4>
+              <div class="bar-row"><div class="bar-lbl"><span>Energy Density</span><span>Very High</span></div><div class="bar-bg"><div class="bar-fill" style="width:95%; background:var(--green);"></div></div></div>
+              <div class="bar-row"><div class="bar-lbl"><span>Fast Charging &amp; Weight</span><span>Optimal</span></div><div class="bar-bg"><div class="bar-fill" style="width:92%; background:var(--blue-lt);"></div></div></div>
+              <p class="muted" style="font-size:0.8rem; margin-top:8px;">Lightweight with highest range per kg; standard in modern BEVs and PHEVs.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 2: BEV VS HEV VS PHEV (PAGES 145–151)
+           ================================================================== -->
+      <section class="lab-panel" id="tab-1">
+        <div class="card">
+          <span class="badge badge-blue">Pages 145–151 • Classification of EVs</span>
+          <h2 class="sec-title">BEV vs. HEV vs. PHEV — Interactive Capability Matrix</h2>
+          <p class="muted">Click any capability filter below to dynamically highlight which EV classes support that feature:</p>
+
+          <div class="pill-row" id="traitFilters">
+            <button class="pill-btn active" data-trait="all">Show All Classes</button>
+            <button class="pill-btn" data-trait="grid">External Grid Plug-In</button>
+            <button class="pill-btn" data-trait="ice">Internal Combustion Engine (ICE)</button>
+            <button class="pill-btn" data-trait="regen">Regenerative Braking</button>
+            <button class="pill-btn" data-trait="zero">Zero Tailpipe Mode</button>
+          </div>
+
+          <div class="ev-class-grid" id="evClassCards">
+            <div class="ev-class-card" data-traits="grid,regen,zero">
+              <span class="badge badge-green">100% Electric</span>
+              <h3>Battery Electric Vehicle (BEV)</h3>
+              <ul>
+                <li>Runs <strong>entirely</strong> on electric motor &amp; battery (no ICE).</li>
+                <li>Must be plugged into external electricity grid to recharge.</li>
+                <li>Recovers braking energy via regenerative braking.</li>
+              </ul>
+              <div style="font-size:0.8rem; color:var(--green); font-weight:700; margin-top:10px;">Examples: Tesla Model S, Nissan Leaf, BMW i3, Mitsubishi i-MiEV</div>
+            </div>
+
+            <div class="ev-class-card" data-traits="ice,regen">
+              <span class="badge badge-orange">Dual Drive • No Plug</span>
+              <h3>Hybrid Electric Vehicle (HEV)</h3>
+              <ul>
+                <li>Two complementary drive systems: ICE + fuel tank AND electric motor + battery.</li>
+                <li><strong>Cannot</strong> be recharged from the external electricity grid.</li>
+                <li>All energy comes from fuel and regenerative braking.</li>
+              </ul>
+              <div style="font-size:0.8rem; color:var(--orange-lt); font-weight:700; margin-top:10px;">Examples: Standard Toyota Prius, Honda Accord Hybrid</div>
+            </div>
+
+            <div class="ev-class-card" data-traits="grid,ice,regen,zero">
+              <span class="badge badge-blue">Plug-In + ICE Backup</span>
+              <h3>Plug-in Hybrid (PHEV)</h3>
+              <ul>
+                <li>Electric motor + larger battery that plugs into the power grid.</li>
+                <li>ICE recharges the battery or drives wheels when battery is low.</li>
+                <li>Greater fuel cost savings than traditional HEVs.</li>
+              </ul>
+              <div style="font-size:0.8rem; color:var(--blue-lt); font-weight:700; margin-top:10px;">Examples: Cadillac ELR, GM Chevy Volt, Toyota Prius Plug-in</div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="ref-table">
+              <thead>
+                <tr><th>Feature</th><th>BEV</th><th>HEV</th><th>PHEV</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Propulsion</strong></td><td>Electric Motor only</td><td>ICE + Electric Motor</td><td>Electric Motor + ICE backup</td></tr>
+                <tr><td><strong>External Grid Charging</strong></td><td>Yes (Required)</td><td><strong>No</strong></td><td>Yes (Grid + Fuel)</td></tr>
+                <tr><td><strong>Regenerative Braking</strong></td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+                <tr><td><strong>Tailpipe Emissions</strong></td><td>Zero</td><td>Reduced (burns fuel)</td><td>Zero in EV mode; low in hybrid</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 3: HEV ARCHITECTURES LAB (PAGES 148–150)
+           ================================================================== -->
+      <section class="lab-panel" id="tab-2">
+        <div class="card">
+          <span class="badge badge-orange">Pages 148–150 • Interactive Powertrain Schematics</span>
+          <h2 class="sec-title">HEV Architectures Lab (Series, Parallel &amp; Series-Parallel)</h2>
+
+          <div class="pill-row" id="archTabs">
+            <button class="pill-btn active" data-arch="series">1. Series Architecture</button>
+            <button class="pill-btn" data-arch="parallel">2. Parallel Architecture</button>
+            <button class="pill-btn" data-arch="sp">3. Series-Parallel Architecture</button>
+          </div>
+
+          <!-- Parallel Mode Sub-Controls -->
+          <div id="parModeBar" style="display:none; margin-bottom:14px;">
+            <span style="font-size:0.78rem; font-weight:700; color:var(--muted); display:block; margin-bottom:6px;">Select Parallel HEV Operating Mode:</span>
+            <div class="pill-row" id="parModes" style="margin:0;">
+              <button class="pill-btn active" data-pm="ev">EV Only</button>
+              <button class="pill-btn" data-pm="ice">ICE Only</button>
+              <button class="pill-btn" data-pm="both">Combined (ICE + EM)</button>
+              <button class="pill-btn" data-pm="regen">Regenerative Braking</button>
+              <button class="pill-btn" data-pm="charge">ICE Recharging Battery</button>
+            </div>
+          </div>
+
+          <div class="stage">
+            <svg id="archSvg" viewBox="0 0 680 250" role="img" aria-label="HEV Architecture Block Diagram"></svg>
+          </div>
+
+          <div class="legend-row">
+            <span class="leg-item"><span class="leg-dot" style="background:#F97316;"></span>Mechanical Power Path</span>
+            <span class="leg-item"><span class="leg-dot" style="background:#4ADE80;"></span>Electrical Power Path</span>
+          </div>
+
+          <div class="card-dark" id="archExplain" style="margin-top:14px; border-left:4px solid var(--blue-lt);"></div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 4: REGEN & RANGE SIMULATOR
+           ================================================================== -->
+      <section class="lab-panel" id="tab-3">
+        <div class="card">
+          <span class="badge badge-green">Interactive Engineering Calculator</span>
+          <h2 class="sec-title">Regenerative Braking &amp; Range Recovery Simulator</h2>
+          <p class="muted">Adjust vehicle mass, braking speed, recovery efficiency, and battery size to calculate kinetic energy recaptured during urban driving.</p>
+
+          <div class="split-eq" style="margin-top:16px;">
+            <div class="card-dark">
+              <div class="slider-group">
+                <div class="slider-head"><span>Vehicle Mass (m)</span><span class="slider-val" id="oRMass">1500 kg</span></div>
+                <input type="range" class="range" id="iRMass" min="800" max="2500" step="50" value="1500" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-head"><span>Braking Initial Speed (v)</span><span class="slider-val" id="oRSpd">60 km/h</span></div>
+                <input type="range" class="range" id="iRSpd" min="20" max="120" step="5" value="60" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-head"><span>Regen Recovery Efficiency (&eta;<sub>regen</sub>)</span><span class="slider-val" id="oREff">65%</span></div>
+                <input type="range" class="range" id="iREff" min="30" max="80" step="1" value="65" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-head"><span>Battery Pack Capacity</span><span class="slider-val" id="oRBat">50 kWh</span></div>
+                <input type="range" class="range" id="iRBat" min="20" max="100" step="5" value="50" />
+              </div>
+            </div>
+
+            <div class="card-dark">
+              <div class="readout-grid" style="margin-top:0;">
+                <div class="readout"><div class="readout-lbl">Kinetic Energy E<sub>k</sub> = &frac12;mv&sup2;</div><div class="readout-num" id="rEk" style="color:var(--blue-lt);">208.3 kJ</div></div>
+                <div class="readout"><div class="readout-lbl">E<sub>k</sub> in Watt-hours</div><div class="readout-num" id="rEkWh">57.9 Wh</div></div>
+                <div class="readout"><div class="readout-lbl">Recovered to Battery</div><div class="readout-num" id="rRec" style="color:var(--green);">37.6 Wh</div></div>
+                <div class="readout"><div class="readout-lbl">Friction Brake Heat Loss</div><div class="readout-num" id="rHeat" style="color:var(--orange-lt);">20.3 Wh</div></div>
+              </div>
+
+              <div class="split-bar-track">
+                <div class="sb-seg sb-rec" id="sbRec" style="width:65%;">65% Recovered</div>
+                <div class="sb-seg sb-heat" id="sbHeat" style="width:35%;">35% Heat</div>
+              </div>
+
+              <div class="readout" style="border-color:rgba(74,222,128,0.4); background:rgba(22,163,74,0.14); margin-top:12px;">
+                <div class="readout-lbl">Estimated Range Gain per 50 Urban Stops (at 150 Wh/km)</div>
+                <div class="readout-num" id="rRange" style="color:var(--green); font-size:1.45rem;">+12.5 km</div>
+                <div id="rBatPct" style="font-size:0.76rem; color:#CBD5E1; margin-top:3px;">Recovers 3.76% of 50 kWh battery</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 5: MASTERY QUIZ (8 EXAM-READY QUESTIONS)
+           ================================================================== -->
+      <section class="lab-panel" id="tab-4">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <span class="badge badge-green">Unit 1 Lab 6 Assessment</span>
+              <h2 class="sec-title" style="margin-bottom:0;">Mastery Quiz (8 Exam-Ready Questions)</h2>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="badge badge-blue" id="quizScore" style="font-size:0.86rem; padding:7px 14px;">Score: 0 / 8</span>
+              <button class="btn" id="quizResetBtn">Reset Quiz</button>
+            </div>
+          </div>
+          <div class="quiz-prog-bg"><div class="quiz-prog-fill" id="quizProg"></div></div>
+          <div id="quizBox"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. MAIN TAB NAVIGATION
+         ---------------------------------------------------------------------- */
+      let activeTab = 0;
+      document.getElementById("mainTabs").addEventListener("click", (e) => {
+        const b = e.target.closest(".lab-tab");
+        if (!b) return;
+        activeTab = Number(b.dataset.tab);
+        document.querySelectorAll(".lab-tab").forEach((el) => el.classList.toggle("active", Number(el.dataset.tab) === activeTab));
+        document.querySelectorAll(".lab-panel").forEach((el) => el.classList.toggle("active", el.id === "tab-" + activeTab));
+      });
+
+      /* ----------------------------------------------------------------------
+         2. TAB 1: EV ANATOMY & POWERTRAIN SIMULATOR
+         ---------------------------------------------------------------------- */
+      const COMP_INFO = {
+        battery: {
+          num: "Component 1 of 6", title: "Power Pack (Battery)",
+          desc: "Stores electrical energy onboard to power the traction motor. Automobile manufacturers use three main rechargeable types: Lead-Acid, Nickel-Metal Hydride (NiMH), and Lithium-Ion (Li-ion).",
+          note: "Li-ion batteries dominate modern BEVs and PHEVs due to high energy density and low weight."
+        },
+        charger: {
+          num: "Component 2 of 6", title: "On-Board Charger",
+          desc: "Converts incoming Alternating Current (AC) from an external grid outlet into Direct Current (DC) power to safely charge the high-voltage battery power pack.",
+          note: "Active whenever the vehicle is plugged into AC mains."
+        },
+        controller: {
+          num: "Component 3 of 6", title: "Motor Controller",
+          desc: "A computerized power-electronics unit that regulates the flow of electrical energy from the battery pack to the motor in direct proportion to the pressure applied on the accelerator pedal.",
+          note: "Also reverses current flow during regenerative braking to charge the battery."
+        },
+        motor: {
+          num: "Component 4 of 6", title: "High-Torque Electric Motor",
+          desc: "The prime mover of an EV. Converts stored electrical energy into mechanical rotation delivered directly to the wheels or transaxle—eliminating the gearbox and clutch.",
+          note: "While braking, it acts like a generator (regenerative braking) and recharges the battery."
+        },
+        dcdc: {
+          num: "Component 5 of 6", title: "DC/DC Converter",
+          desc: "Taps the high-voltage main battery pack and steps it down to a regulated 13.5 V DC output (similar to an alternator in an ICE car) to charge the 12V auxiliary battery.",
+          note: "Powers all 12V accessories such as headlights, horn, wipers, and infotainment."
+        },
+        ems: {
+          num: "Component 6 of 6", title: "Energy Management System (EMS)",
+          desc: "The computerized 'brain' of the electric vehicle that monitors and controls all energy functions across the battery, controller, charger, and motor.",
+          note: "Optimizes charging and energy output to maximize operating range and improve overall performance."
+        }
+      };
+
+      function selectComp(key) {
+        const d = COMP_INFO[key];
+        document.querySelectorAll(".ev-comp").forEach((g) => g.classList.toggle("selected", g.dataset.comp === key));
+        document.getElementById("inspBadge").textContent = d.num;
+        document.getElementById("inspTitle").textContent = d.title;
+        document.getElementById("inspDesc").textContent = d.desc;
+        document.getElementById("inspNote").textContent = d.note;
+      }
+
+      document.querySelectorAll(".ev-comp").forEach((g) => {
+        g.addEventListener("click", () => selectComp(g.dataset.comp));
+      });
+      selectComp("battery");
+
+      let evMode = "drive";
+      let wheelAngle = 0, evPhase = 0;
+
+      function updateEvModeUI() {
+        const pedal = Number(document.getElementById("iPedal").value);
+        document.getElementById("oPedal").textContent = `${pedal}% \u2022 ${Math.round(pedal * 60)} RPM`;
+        const st = document.getElementById("evSvgStatus");
+        document.getElementById("evPlug").setAttribute("opacity", evMode === "charge" ? "1" : "0.3");
+        document.getElementById("auxHeadlight").setAttribute("fill", evMode === "aux" ? "#FDE047" : "#334155");
+
+        if (evMode === "drive") {
+          st.textContent = "MODE: DRIVE (ACCELERATING)";
+          st.setAttribute("fill", "#4ADE80");
+        } else if (evMode === "regen") {
+          st.textContent = "REGEN BRAKING • RECHARGING BATTERY";
+          st.setAttribute("fill", "#4ADE80");
+        } else if (evMode === "charge") {
+          st.textContent = "MODE: AC GRID CHARGING (AC \u2192 DC)";
+          st.setAttribute("fill", "#FDBA74");
+        } else {
+          st.textContent = "MODE: 12V AUX LOAD (13.5V DC/DC)";
+          st.setAttribute("fill", "#FDBA74");
+        }
+      }
+
+      document.getElementById("evModeBtns").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (!b) return;
+        evMode = b.dataset.evmode;
+        document.querySelectorAll("#evModeBtns .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        updateEvModeUI();
+      });
+      document.getElementById("iPedal").addEventListener("input", updateEvModeUI);
+      updateEvModeUI();
+
+      /* ----------------------------------------------------------------------
+         3. TAB 2: BEV VS HEV VS PHEV CAPABILITY FILTER
+         ---------------------------------------------------------------------- */
+      document.getElementById("traitFilters").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (!b) return;
+        const trait = b.dataset.trait;
+        document.querySelectorAll("#traitFilters .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        document.querySelectorAll("#evClassCards .ev-class-card").forEach((card) => {
+          const list = card.dataset.traits.split(",");
+          card.classList.remove("hl-match", "hl-dim");
+          if (trait !== "all") {
+            if (list.includes(trait)) card.classList.add("hl-match");
+            else card.classList.add("hl-dim");
+          }
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         4. TAB 3: HEV ARCHITECTURES LAB
+         ---------------------------------------------------------------------- */
+      let curArch = "series";
+      let parMode = "ev";
+      let archPhase = 0;
+
+      function renderArchSvg() {
+        const svg = document.getElementById("archSvg");
+        const exp = document.getElementById("archExplain");
+        document.getElementById("parModeBar").style.display = curArch === "parallel" ? "block" : "none";
+
+        if (curArch === "series") {
+          svg.innerHTML = `
+            <rect x="18" y="88" width="84" height="54" rx="8" fill="#1E293B" stroke="#F97316" stroke-width="2.5"/><text x="60" y="119" text-anchor="middle" fill="#FDBA74" font-size="11" font-weight="800">FUEL TANK</text>
+            <rect x="132" y="88" width="76" height="54" rx="8" fill="rgba(249,115,22,0.22)" stroke="#F97316" stroke-width="2.5"/><text x="170" y="119" text-anchor="middle" fill="#FFF" font-size="12" font-weight="800">ICE</text>
+            <rect x="238" y="88" width="96" height="54" rx="8" fill="rgba(56,189,248,0.2)" stroke="#38BDF8" stroke-width="2.5"/><text x="286" y="119" text-anchor="middle" fill="#7DD3FC" font-size="11" font-weight="800">GENERATOR</text>
+            <rect x="364" y="166" width="110" height="54" rx="8" fill="rgba(74,222,128,0.2)" stroke="#4ADE80" stroke-width="2.5"/><text x="419" y="197" text-anchor="middle" fill="#4ADE80" font-size="11" font-weight="800">BATTERY PACK</text>
+            <rect x="364" y="88" width="110" height="54" rx="8" fill="rgba(56,189,248,0.2)" stroke="#38BDF8" stroke-width="2.5"/><text x="419" y="112" text-anchor="middle" fill="#FFF" font-size="10.5" font-weight="800">ELECTRIC</text><text x="419" y="127" text-anchor="middle" fill="#7DD3FC" font-size="10.5" font-weight="800">MOTOR (EM)</text>
+            <rect x="504" y="88" width="76" height="54" rx="8" fill="#1E293B" stroke="#F97316" stroke-width="2.5"/><text x="542" y="119" text-anchor="middle" fill="#FDBA74" font-size="10" font-weight="800">TRANS.</text>
+            <circle cx="634" cy="115" r="28" fill="#0F172A" stroke="#F97316" stroke-width="4"/><text x="634" y="119" text-anchor="middle" fill="#FFF" font-size="10" font-weight="800">WHEELS</text>
+
+            <line x1="102" y1="115" x2="132" y2="115" stroke="#F97316" stroke-width="3.5"/>
+            <line x1="208" y1="115" x2="238" y2="115" stroke="#F97316" stroke-width="3.5"/>
+            <line x1="334" y1="115" x2="364" y2="115" stroke="#4ADE80" stroke-width="3.5"/>
+            <line x1="419" y1="142" x2="419" y2="166" stroke="#4ADE80" stroke-width="3.5"/>
+            <line x1="474" y1="115" x2="504" y2="115" stroke="#F97316" stroke-width="3.5"/>
+            <line x1="580" y1="115" x2="606" y2="115" stroke="#F97316" stroke-width="3.5"/>
+
+            <circle id="ad1" cx="220" cy="115" r="5" fill="#F97316"/>
+            <circle id="ad2" cx="350" cy="115" r="5" fill="#4ADE80"/>
+            <circle id="ad3" cx="490" cy="115" r="5" fill="#F97316"/>
+            <text x="340" y="38" text-anchor="middle" fill="#FDBA74" font-size="12" font-weight="800">NO MECHANICAL LINK FROM ICE TO WHEELS ("ICE-ASSISTED EV")</text>
+          `;
+          exp.innerHTML = `<strong style="color:var(--green);">Series HEV Architecture:</strong> Mechanical output from the ICE is first converted into electricity via a Generator. That electricity either charges the battery or powers the Electric Motor directly to drive the wheels. Conceptually, it is an <strong>ICE-assisted Electric Vehicle</strong>.`;
+        } else if (curArch === "parallel") {
+          const pmInfo = {
+            ev: "EV Only Mode: Clutch 1 open, Clutch 2 closed. Battery powers Electric Motor to drive wheels silently with zero emissions.",
+            ice: "ICE Only Mode: Clutch 1 closed, Clutch 2 open. Internal Combustion Engine drives the wheels directly.",
+            both: "Combined Power Mode: Both Clutches closed. ICE and Electric Motor deliver peak torque together for hard acceleration.",
+            regen: "Regenerative Braking: Wheels drive the EM as a generator, sending electrical energy back into the Battery.",
+            charge: "ICE Recharging Battery: Excess ICE power drives both the wheels and the EM (acting as generator) to recharge the Battery."
+          }[parMode];
+
+          svg.innerHTML = `
+            <rect x="30" y="40" width="90" height="46" rx="8" fill="#1E293B" stroke="#F97316" stroke-width="2.5"/><text x="75" y="67" text-anchor="middle" fill="#FDBA74" font-size="11" font-weight="800">FUEL TANK</text>
+            <rect x="160" y="40" width="96" height="46" rx="8" fill="rgba(249,115,22,0.22)" stroke="#F97316" stroke-width="2.5"/><text x="208" y="67" text-anchor="middle" fill="#FFF" font-size="12" font-weight="800">ICE</text>
+            <rect x="292" y="46" width="66" height="34" rx="6" fill="#0F172A" stroke="#FDBA74" stroke-width="2"/><text x="325" y="67" text-anchor="middle" fill="#FDBA74" font-size="10" font-weight="800">CLUTCH 1</text>
+
+            <rect x="30" y="160" width="90" height="46" rx="8" fill="rgba(74,222,128,0.2)" stroke="#4ADE80" stroke-width="2.5"/><text x="75" y="187" text-anchor="middle" fill="#4ADE80" font-size="11" font-weight="800">BATTERY</text>
+            <rect x="160" y="160" width="96" height="46" rx="8" fill="rgba(56,189,248,0.2)" stroke="#38BDF8" stroke-width="2.5"/><text x="208" y="187" text-anchor="middle" fill="#7DD3FC" font-size="11" font-weight="800">MOTOR (EM)</text>
+            <rect x="292" y="166" width="66" height="34" rx="6" fill="#0F172A" stroke="#4ADE80" stroke-width="2"/><text x="325" y="187" text-anchor="middle" fill="#4ADE80" font-size="10" font-weight="800">CLUTCH 2</text>
+
+            <rect x="415" y="96" width="110" height="54" rx="8" fill="#1E293B" stroke="#F97316" stroke-width="2.5"/><text x="470" y="120" text-anchor="middle" fill="#FFF" font-size="10.5" font-weight="800">DRIVE SHAFT /</text><text x="470" y="135" text-anchor="middle" fill="#FDBA74" font-size="10.5" font-weight="800">TRANSMISSION</text>
+            <circle cx="615" cy="123" r="30" fill="#0F172A" stroke="#F97316" stroke-width="4"/><text x="615" y="127" text-anchor="middle" fill="#FFF" font-size="10.5" font-weight="800">WHEELS</text>
+
+            <line x1="120" y1="63" x2="160" y2="63" stroke="#F97316" stroke-width="3"/>
+            <line x1="256" y1="63" x2="292" y2="63" stroke="#F97316" stroke-width="3"/>
+            <line x1="358" y1="63" x2="415" y2="112" stroke="#F97316" stroke-width="3"/>
+
+            <line x1="120" y1="183" x2="160" y2="183" stroke="#4ADE80" stroke-width="3"/>
+            <line x1="256" y1="183" x2="292" y2="183" stroke="#F97316" stroke-width="3"/>
+            <line x1="358" y1="183" x2="415" y2="134" stroke="#F97316" stroke-width="3"/>
+            <line x1="525" y1="123" x2="585" y2="123" stroke="#F97316" stroke-width="3.5"/>
+
+            <circle id="pdIce" cx="385" cy="86" r="5.5" fill="#F97316"/>
+            <circle id="pdEm" cx="140" cy="183" r="5.5" fill="#4ADE80"/>
+            <circle id="pdOut" cx="555" cy="123" r="5.5" fill="#F97316"/>
+          `;
+          exp.innerHTML = `<strong style="color:var(--green);">Parallel HEV (${parMode.toUpperCase()}):</strong> ${pmInfo}`;
+        } else {
+          svg.innerHTML = `
+            <rect x="28" y="48" width="90" height="48" rx="8" fill="rgba(249,115,22,0.22)" stroke="#F97316" stroke-width="2.5"/><text x="73" y="76" text-anchor="middle" fill="#FFF" font-size="12" font-weight="800">ICE</text>
+            <rect x="165" y="42" width="128" height="60" rx="10" fill="rgba(249,115,22,0.16)" stroke="#FDBA74" stroke-width="2.5"/><text x="229" y="68" text-anchor="middle" fill="#FDBA74" font-size="10.5" font-weight="800">PLANETARY GEAR</text><text x="229" y="84" text-anchor="middle" fill="#FFF" font-size="10" font-weight="700">(Power Split Device)</text>
+            <rect x="165" y="156" width="128" height="50" rx="8" fill="rgba(56,189,248,0.2)" stroke="#38BDF8" stroke-width="2.5"/><text x="229" y="185" text-anchor="middle" fill="#7DD3FC" font-size="10.5" font-weight="800">GENERATOR (EM1)</text>
+            <rect x="342" y="156" width="110" height="50" rx="8" fill="rgba(74,222,128,0.2)" stroke="#4ADE80" stroke-width="2.5"/><text x="397" y="185" text-anchor="middle" fill="#4ADE80" font-size="11" font-weight="800">BATTERY</text>
+            <rect x="488" y="156" width="118" height="50" rx="8" fill="rgba(56,189,248,0.2)" stroke="#38BDF8" stroke-width="2.5"/><text x="547" y="185" text-anchor="middle" fill="#7DD3FC" font-size="10.5" font-weight="800">TRACTION EM2</text>
+            <circle cx="622" cy="72" r="28" fill="#0F172A" stroke="#F97316" stroke-width="4"/><text x="622" y="76" text-anchor="middle" fill="#FFF" font-size="10" font-weight="800">WHEELS</text>
+
+            <line x1="118" y1="72" x2="165" y2="72" stroke="#F97316" stroke-width="3.5"/>
+            <line x1="293" y1="72" x2="594" y2="72" stroke="#F97316" stroke-width="3.5"/>
+            <line x1="229" y1="102" x2="229" y2="156" stroke="#F97316" stroke-width="3"/>
+            <line x1="293" y1="181" x2="342" y2="181" stroke="#4ADE80" stroke-width="3.5"/>
+            <line x1="452" y1="181" x2="488" y2="181" stroke="#4ADE80" stroke-width="3.5"/>
+            <line x1="547" y1="156" x2="598" y2="92" stroke="#F97316" stroke-width="3.5"/>
+
+            <circle id="sp1" cx="420" cy="72" r="5.5" fill="#F97316"/>
+            <circle id="sp2" cx="318" cy="181" r="5.5" fill="#4ADE80"/>
+            <circle id="sp3" cx="470" cy="181" r="5.5" fill="#4ADE80"/>
+          `;
+          exp.innerHTML = `<strong style="color:var(--green);">Series-Parallel HEV Architecture:</strong> Combines the benefits of both Series and Parallel systems. However, it requires an <strong>additional electric machine (EM1 + EM2)</strong> and a <strong>planetary gear unit (power split device)</strong>, making the control strategy complex.`;
+        }
+      }
+
+      document.getElementById("archTabs").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (!b) return;
+        curArch = b.dataset.arch;
+        document.querySelectorAll("#archTabs .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        renderArchSvg();
+      });
+
+      document.getElementById("parModes").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn");
+        if (!b) return;
+        parMode = b.dataset.pm;
+        document.querySelectorAll("#parModes .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        renderArchSvg();
+      });
+      renderArchSvg();
+
+      /* ----------------------------------------------------------------------
+         5. TAB 4: REGEN & RANGE SIMULATOR
+         ---------------------------------------------------------------------- */
+      function updateRegenCalc() {
+        const m = Number(document.getElementById("iRMass").value);
+        const vKmh = Number(document.getElementById("iRSpd").value);
+        const eff = Number(document.getElementById("iREff").value);
+        const batKwh = Number(document.getElementById("iRBat").value);
+
+        document.getElementById("oRMass").textContent = m + " kg";
+        document.getElementById("oRSpd").textContent = vKmh + " km/h";
+        document.getElementById("oREff").textContent = eff + "%";
+        document.getElementById("oRBat").textContent = batKwh + " kWh";
+
+        const vMs = vKmh / 3.6;
+        const ekJ = 0.5 * m * vMs * vMs;
+        const ekKJ = ekJ / 1000;
+        const ekWh = ekJ / 3600;
+        const recWh = ekWh * (eff / 100);
+        const heatWh = ekWh - recWh;
+
+        const rec50Wh = recWh * 50;
+        const rangeGainKm = rec50Wh / 150; // 150 Wh/km typical urban EV consumption
+        const batPct = (rec50Wh / (batKwh * 1000)) * 100;
+
+        document.getElementById("rEk").textContent = ekKJ.toFixed(1) + " kJ";
+        document.getElementById("rEkWh").textContent = ekWh.toFixed(1) + " Wh";
+        document.getElementById("rRec").textContent = recWh.toFixed(1) + " Wh";
+        document.getElementById("rHeat").textContent = heatWh.toFixed(1) + " Wh";
+        document.getElementById("rRange").textContent = "+" + rangeGainKm.toFixed(1) + " km";
+        document.getElementById("rBatPct").textContent = `Recovers ${batPct.toFixed(2)}% of ${batKwh} kWh battery over 50 stops`;
+
+        document.getElementById("sbRec").style.width = eff + "%";
+        document.getElementById("sbRec").textContent = eff + "% Recovered";
+        document.getElementById("sbHeat").style.width = (100 - eff) + "%";
+        document.getElementById("sbHeat").textContent = (100 - eff) + "% Heat";
+      }
+      ["iRMass", "iRSpd", "iREff", "iRBat"].forEach((id) => document.getElementById(id).addEventListener("input", updateRegenCalc));
+      updateRegenCalc();
+
+      /* ----------------------------------------------------------------------
+         6. TAB 5: MASTERY QUIZ (8 QUESTIONS)
+         ---------------------------------------------------------------------- */
+      const QUIZ = [
+        {
+          q: "1. Which component acts as the 'brain' of an EV to optimize charging, energy output, and operating range?",
+          opts: ["On-Board Charger", "DC/DC Converter", "Energy Management System (EMS)", "Transaxle"],
+          ans: 2,
+          exp: "The Energy Management System (EMS) is the computerized brain that monitors and optimizes battery charging and range."
+        },
+        {
+          q: "2. What regulated voltage does the DC/DC converter output to power 12V accessories like lights and horn?",
+          opts: ["5.0 V", "13.5 V", "48.0 V", "230.0 V"],
+          ans: 1,
+          exp: "The DC/DC converter steps down high-voltage pack power to a regulated 13.5 V output, similar to an alternator."
+        },
+        {
+          q: "3. Which traditional mechanical components are eliminated in a pure Electric Vehicle (EV)?",
+          opts: ["Wheels and brakes", "Battery and controller", "Gearbox and clutch", "Headlights and horn"],
+          ans: 2,
+          exp: "Because electric motors deliver high torque directly across a wide speed range, EVs do not need a gearbox or clutch."
+        },
+        {
+          q: "4. During regenerative braking, how does the electric motor operate?",
+          opts: ["It disconnects from the wheels", "It acts as a generator to recharge the battery", "It burns fuel to slow the car", "It converts DC to AC for the headlights"],
+          ans: 1,
+          exp: "During braking, the traction motor reverses operation and acts as a generator, converting kinetic energy back into battery charge."
+        },
+        {
+          q: "5. Which type of Electric Vehicle CANNOT be recharged from the external electricity grid?",
+          opts: ["Battery Electric Vehicle (BEV)", "Hybrid Electric Vehicle (HEV)", "Plug-in Hybrid Electric Vehicle (PHEV)", "All EVs can be plugged in"],
+          ans: 1,
+          exp: "Traditional HEVs cannot be plugged into the grid; all their energy comes from fuel and regenerative braking."
+        },
+        {
+          q: "6. Which HEV architecture is conceptually an 'ICE-assisted EV' where ICE output is first converted to electricity?",
+          opts: ["Series Architecture", "Parallel Architecture", "Manual Transmission", "Direct Mechanical Drive"],
+          ans: 0,
+          exp: "In a Series HEV, the ICE drives a generator to produce electricity, which then powers the electric motor or charges the battery."
+        },
+        {
+          q: "7. What extra hardware is required in a Series-Parallel HEV that makes its control complex?",
+          opts: ["A carburetor and spark plug", "An additional electric machine and a planetary gear unit", "A steam boiler and condenser", "A larger fuel tank only"],
+          ans: 1,
+          exp: "Series-Parallel hybrids require an additional electric machine (generator + motor) and a planetary gear unit (power split device)."
+        },
+        {
+          q: "8. Which of the following is an example of a Plug-in Hybrid Electric Vehicle (PHEV)?",
+          opts: ["Nissan Leaf", "Tesla Model S", "GM Chevy Volt / Toyota Prius Plug-in", "BMW i3 (pure BEV)"],
+          ans: 2,
+          exp: "Cadillac ELR, GM Chevy Volt, and Toyota Prius Plug-in are classic PHEV examples; Tesla Model S and Nissan Leaf are BEVs."
+        }
+      ];
+
+      let qScore = 0, qDone = 0;
+      const quizBox = document.getElementById("quizBox");
+
+      function renderQuiz() {
+        qScore = 0; qDone = 0;
+        document.getElementById("quizScore").textContent = "Score: 0 / 8";
+        document.getElementById("quizProg").style.width = "0%";
+        quizBox.innerHTML = QUIZ.map((item, qi) =>
+          `<div class="quiz-q"><div style="font-weight:700; color:#FFF;">${item.q}</div>` +
+          `<div class="quiz-opts">${item.opts.map((o, oi) => `<button class="q-opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join("")}</div>` +
+          `<div class="q-fb" id="qfb-${qi}"></div></div>`
+        ).join("");
+      }
+
+      quizBox.addEventListener("click", (e) => {
+        const b = e.target.closest(".q-opt");
+        if (!b || b.disabled) return;
+        const qi = Number(b.dataset.q), oi = Number(b.dataset.o);
+        const item = QUIZ[qi];
+        const all = b.closest(".quiz-q").querySelectorAll(".q-opt");
+        const fb = document.getElementById("qfb-" + qi);
+        all.forEach((el) => (el.disabled = true));
+        qDone++;
+        document.getElementById("quizProg").style.width = Math.round((qDone / QUIZ.length) * 100) + "%";
+
+        if (oi === item.ans) {
+          b.classList.add("ok");
+          qScore++;
+          document.getElementById("quizScore").textContent = `Score: ${qScore} / ${QUIZ.length}`;
+          fb.className = "q-fb show ok";
+          fb.textContent = "Correct! " + item.exp;
+        } else {
+          b.classList.add("no");
+          all[item.ans].classList.add("ok");
+          fb.className = "q-fb show no";
+          fb.textContent = "Not quite. " + item.exp;
+        }
+      });
+
+      document.getElementById("quizResetBtn").addEventListener("click", renderQuiz);
+      renderQuiz();
+
+      /* ----------------------------------------------------------------------
+         7. UNIFIED ANIMATION LOOP
+         ---------------------------------------------------------------------- */
+      function loop() {
+        if (activeTab === 0) {
+          const pedal = Number(document.getElementById("iPedal").value);
+          const speed = evMode === "drive" ? (pedal / 12) : (evMode === "regen" ? 1.8 : 0);
+          wheelAngle = (wheelAngle + speed) % 360;
+          document.getElementById("evWheel1").setAttribute("transform", `translate(145,232) rotate(${wheelAngle.toFixed(1)})`);
+          document.getElementById("evWheel2").setAttribute("transform", `translate(515,232) rotate(${wheelAngle.toFixed(1)})`);
+
+          evPhase = (evPhase + 0.016) % 1;
+          const dAC = document.getElementById("dotAC");
+          const dChg = document.getElementById("dotChgDC");
+          const dM1 = document.getElementById("dotMain1");
+          const dM2 = document.getElementById("dotMain2");
+          const dAux = document.getElementById("dotAux");
+
+          dAC.setAttribute("opacity", evMode === "charge" ? "1" : "0");
+          dChg.setAttribute("opacity", evMode === "charge" ? "1" : "0");
+          dAux.setAttribute("opacity", evMode === "aux" ? "1" : "0");
+          dM1.setAttribute("opacity", (evMode === "drive" || evMode === "regen") ? "1" : "0");
+          dM2.setAttribute("opacity", (evMode === "drive" || evMode === "regen") ? "1" : "0");
+
+          if (evMode === "charge") {
+            dAC.setAttribute("cx", (46 + evPhase * 50).toFixed(1));
+            dChg.setAttribute("cx", (148 + evPhase * 37).toFixed(1));
+            dChg.setAttribute("cy", (164 + evPhase * 24).toFixed(1));
+          } else if (evMode === "aux") {
+            dAux.setAttribute("cx", (310 + evPhase * 235).toFixed(1));
+            dAux.setAttribute("cy", (128 + evPhase * 20).toFixed(1));
+          } else {
+            const t = evMode === "drive" ? evPhase : (1 - evPhase);
+            dM1.setAttribute("cx", (340 + t * 45).toFixed(1));
+            dM1.setAttribute("cy", (198 - t * 22).toFixed(1));
+            dM2.setAttribute("cx", (470 + t * 32).toFixed(1));
+            dM2.setAttribute("cy", (176 + t * 28).toFixed(1));
+          }
+        }
+
+        if (activeTab === 2) {
+          archPhase = (archPhase + 0.015) % 1;
+          if (curArch === "series") {
+            const a1 = document.getElementById("ad1");
+            const a2 = document.getElementById("ad2");
+            const a3 = document.getElementById("ad3");
+            if (a1) a1.setAttribute("cx", (208 + archPhase * 30).toFixed(1));
+            if (a2) a2.setAttribute("cx", (334 + archPhase * 30).toFixed(1));
+            if (a3) a3.setAttribute("cx", (474 + archPhase * 30).toFixed(1));
+          } else if (curArch === "parallel") {
+            const pIce = document.getElementById("pdIce");
+            const pEm = document.getElementById("pdEm");
+            const pOut = document.getElementById("pdOut");
+            if (pIce && pEm && pOut) {
+              const showIce = (parMode === "ice" || parMode === "both" || parMode === "charge");
+              const showEm = (parMode === "ev" || parMode === "both" || parMode === "regen" || parMode === "charge");
+              pIce.setAttribute("opacity", showIce ? "1" : "0");
+              pEm.setAttribute("opacity", showEm ? "1" : "0");
+              pIce.setAttribute("cx", (358 + archPhase * 57).toFixed(1));
+              pIce.setAttribute("cy", (63 + archPhase * 49).toFixed(1));
+              const tEm = (parMode === "regen" || parMode === "charge") ? (1 - archPhase) : archPhase;
+              pEm.setAttribute("cx", (120 + tEm * 40).toFixed(1));
+              const tOut = parMode === "regen" ? (1 - archPhase) : archPhase;
+              pOut.setAttribute("cx", (525 + tOut * 60).toFixed(1));
+            }
+          } else {
+            const s1 = document.getElementById("sp1");
+            const s2 = document.getElementById("sp2");
+            const s3 = document.getElementById("sp3");
+            if (s1) s1.setAttribute("cx", (293 + archPhase * 300).toFixed(1));
+            if (s2) s2.setAttribute("cx", (293 + archPhase * 49).toFixed(1));
+            if (s3) s3.setAttribute("cx", (452 + archPhase * 36).toFixed(1));
+          }
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
