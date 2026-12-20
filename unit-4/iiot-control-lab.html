@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 4 Lab 2: Industry 4.0, IIoT &amp; Control Systems — UE26ME141A/B (PES University)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET (Zero External JS Dependencies)
+       ========================================================================== */
+    :root {
+      --bg-deep: #0B1324;
+      --bg-card: #13203B;
+      --bg-glass: rgba(19, 32, 59, 0.85);
+      --bg-panel: rgba(10, 18, 34, 0.84);
+      --orange: #D97724;
+      --orange-bright: #F97316;
+      --orange-lt: #FDBA74;
+      --emerald: #4ADE80;
+      --emerald-deep: #16A34A;
+      --sky: #38BDF8;
+      --blue: #2563EB;
+      --red: #F87171;
+      --yellow: #FDE047;
+      --white: #F8FAFC;
+      --text: #E2E8F0;
+      --muted: #94A3B8;
+      --border: rgba(255, 255, 255, 0.11);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.68);
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: var(--font-sans);
+      background: var(--bg-deep);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. APP SHELL, BLUEPRINT GRID & AMBIENT ORBS
+       ========================================================================== */
+    .lab-app {
+      position: relative;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #0B1324 0%, #070D19 100%);
+      padding-bottom: 56px;
+    }
+
+    .lab-grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(84px);
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 0;
+      animation: orbFloat 16s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 360px; height: 360px; background: var(--sky); top: -90px; left: -70px; }
+    .orb-2 { width: 330px; height: 330px; background: var(--orange); bottom: -80px; right: -60px; animation-delay: -5s; }
+    .orb-3 { width: 240px; height: 240px; background: var(--emerald-deep); top: 44%; right: 14%; animation-delay: -10s; opacity: 0.14; }
+
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(26px, -22px) scale(1.1); }
+    }
+
+    /* ==========================================================================
+       3. STICKY HEADER & 5-TAB NAVIGATION
+       ========================================================================== */
+    .lab-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 19, 36, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+      padding: 12px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .lab-header-inner { max-width: 1280px; margin: 0 auto; }
+
+    .lab-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lab-brand { display: flex; align-items: center; gap: 12px; }
+
+    .lab-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--sky), var(--orange));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.42);
+      flex-shrink: 0;
+    }
+
+    .lab-course-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--orange-lt);
+      background: rgba(217, 119, 36, 0.18);
+      border: 1px solid rgba(253, 186, 116, 0.35);
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 3px;
+    }
+
+    .lab-title {
+      font-family: var(--font-display);
+      font-size: clamp(1rem, 1.9vw, 1.28rem);
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.2;
+    }
+
+    .lab-faculty { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, 0.16);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      color: var(--emerald);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .lab-tabs-wrap {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .lab-tabs-wrap::-webkit-scrollbar { display: none; }
+
+    .lab-tabs { display: flex; gap: 8px; min-width: max-content; }
+
+    .lab-tab {
+      background: rgba(255, 255, 255, 0.06);
+      color: #CBD5E1;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+      white-space: nowrap;
+    }
+    .lab-tab:hover { background: rgba(255, 255, 255, 0.14); color: var(--white); }
+    .lab-tab.active {
+      background: linear-gradient(135deg, var(--blue), var(--orange));
+      color: var(--white);
+      border-color: rgba(253, 186, 116, 0.45);
+      box-shadow: 0 6px 16px -4px rgba(56, 189, 248, 0.5);
+    }
+
+    /* ==========================================================================
+       4. WORKSPACE, CARDS, BADGES & CONTROLS
+       ========================================================================== */
+    .lab-main {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 22px auto 0;
+      padding: 0 20px;
+    }
+
+    .lab-panel { display: none; animation: fadeSlide 0.32s var(--ease); }
+    .lab-panel.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .card-dark {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-sky { background: rgba(56, 189, 248, 0.16); color: var(--sky); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-orange { background: rgba(217, 119, 36, 0.18); color: var(--orange-lt); border: 1px solid rgba(253, 186, 116, 0.35); }
+    .badge-emerald { background: rgba(74, 222, 128, 0.16); color: var(--emerald); border: 1px solid rgba(74, 222, 128, 0.35); }
+    .badge-red { background: rgba(248, 113, 113, 0.18); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.38); }
+
+    h2.sec-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.28rem, 2.2vw, 1.72rem);
+      color: var(--white);
+      margin: 8px 0 8px;
+      line-height: 1.2;
+    }
+
+    .muted { color: var(--muted); font-size: 0.91rem; }
+
+    .split-2 { display: grid; grid-template-columns: 1.26fr 0.74fr; gap: 20px; align-items: start; }
+    .split-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+
+    .canvas-box {
+      width: 100%;
+      background: linear-gradient(180deg, #070E1C 0%, #0D182E 100%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: var(--radius-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .canvas-box canvas { display: block; width: 100%; height: 100%; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+    .btn-orange { background: linear-gradient(135deg, var(--orange), #B45309); border-color: rgba(253, 186, 116, 0.45); }
+    .btn-blue { background: linear-gradient(135deg, var(--blue), #1D4ED8); border-color: rgba(56, 189, 248, 0.45); }
+    .btn-green { background: linear-gradient(135deg, var(--emerald-deep), #15803D); border-color: rgba(74, 222, 128, 0.45); }
+    .btn-red { background: linear-gradient(135deg, #DC2626, #991B1B); border-color: rgba(248, 113, 113, 0.45); }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+    .pill-btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.80rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .pill-btn:hover { border-color: var(--sky); }
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.34), rgba(217, 119, 36, 0.28));
+      border-color: var(--sky);
+      color: var(--white);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .slider-group { margin-bottom: 12px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+    .slider-val { font-family: var(--font-mono); color: var(--orange-lt); }
+    input[type="range"].range { width: 100%; accent-color: var(--orange-bright); cursor: pointer; height: 6px; }
+
+    .readout-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
+    .readout-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+    .readout-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
+    .readout {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .readout-lbl { font-size: 0.67rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .readout-num { font-family: var(--font-mono); font-size: 1.08rem; font-weight: 800; color: var(--white); margin-top: 2px; }
+
+    .callout-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 3.5px solid var(--sky);
+      font-size: 0.84rem;
+      color: #E0F2FE;
+      margin-top: 12px;
+    }
+    .callout-alert {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(248, 113, 113, 0.16);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      border-left: 4px solid var(--red);
+      font-size: 0.85rem;
+      color: #FEE2E2;
+      margin-top: 12px;
+      font-weight: 600;
+    }
+    .callout-ok {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(74, 222, 128, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      border-left: 4px solid var(--emerald);
+      font-size: 0.85rem;
+      color: #DCFCE7;
+      margin-top: 12px;
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       5. TAB 1: TIMELINE, ORBITAL SVG & 5-LAYER IIOT STACK
+       ========================================================================== */
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .era-card {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+      text-align: left;
+      color: var(--text);
+    }
+    .era-card:hover { border-color: var(--sky); transform: translateY(-2px); }
+    .era-card.active {
+      border-color: var(--orange-lt);
+      background: linear-gradient(135deg, rgba(217, 119, 36, 0.22), rgba(56, 189, 248, 0.14));
+      box-shadow: 0 0 0 2px rgba(253, 186, 116, 0.2);
+    }
+    .era-card h4 { color: var(--white); font-size: 0.96rem; margin: 6px 0 3px; }
+    .era-card p { font-size: 0.76rem; color: var(--muted); }
+
+    .iiot-stack {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .iiot-layer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+      text-align: left;
+    }
+    .iiot-layer:hover { border-color: var(--sky); transform: translateX(4px); }
+    .iiot-layer.active {
+      border-color: var(--emerald);
+      background: rgba(22, 163, 74, 0.18);
+      box-shadow: 0 0 18px rgba(74, 222, 128, 0.2);
+    }
+    .iiot-layer strong { color: var(--white); font-size: 0.9rem; }
+    .iiot-layer span { font-size: 0.78rem; color: var(--sky); font-family: var(--font-mono); }
+
+    /* ==========================================================================
+       6. TAB 3: INTERACTIVE CONTROL BLOCK DIAGRAM
+       ========================================================================== */
+    .blk-diagram {
+      background: #070E1C;
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: var(--radius-md);
+      padding: 18px 14px;
+      margin: 14px 0;
+    }
+    .blk-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .blk-node {
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1.5px solid var(--sky);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--white);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .blk-node:hover { background: rgba(56, 189, 248, 0.26); transform: translateY(-2px); }
+    .blk-node.active {
+      border-color: var(--orange-lt);
+      background: rgba(217, 119, 36, 0.32);
+      box-shadow: 0 0 14px rgba(249, 115, 22, 0.4);
+    }
+    .blk-node.missing {
+      border-style: dashed;
+      border-color: var(--red);
+      background: rgba(248, 113, 113, 0.12);
+      color: #FCA5A5;
+    }
+    .blk-arr { color: var(--muted); font-weight: 800; font-size: 0.95rem; }
+    .blk-fb-row {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1.5px dashed rgba(74, 222, 128, 0.35);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       7. TAB 4 & TAB 5: SENSORS, AUTOMATION & QUIZ
+       ========================================================================== */
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 12px; }
+
+    .quiz-prog-bg { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.09); border-radius: 999px; overflow: hidden; margin: 12px 0 18px; }
+    .quiz-prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--sky), var(--emerald)); transition: width 0.35s var(--ease); }
+    .quiz-q { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 14px; }
+    .quiz-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+    .q-opt {
+      text-align: left; background: rgba(255, 255, 255, 0.06); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 10px 13px; color: var(--text); font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .q-opt:hover:not(:disabled) { border-color: var(--sky); background: rgba(56, 189, 248, 0.14); }
+    .q-opt.ok { background: rgba(22, 163, 74, 0.24); border-color: var(--emerald); color: #FFF; }
+    .q-opt.no { background: rgba(248, 113, 113, 0.22); border-color: var(--red); color: #FFF; }
+    .q-fb { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 0.84rem; }
+    .q-fb.show { display: block; }
+    .q-fb.ok { background: rgba(22, 163, 74, 0.16); border-left: 3px solid var(--emerald); color: #DCFCE7; }
+    .q-fb.no { background: rgba(248, 113, 113, 0.14); border-left: 3px solid var(--red); color: #FEE2E2; }
+
+    @media (max-width: 920px) {
+      .split-2, .split-eq { grid-template-columns: 1fr; }
+      .timeline-grid { grid-template-columns: repeat(2, 1fr); }
+      .readout-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .lab-header { padding: 10px 12px; }
+      .lab-main { padding: 0 12px; }
+      .card { padding: 15px; }
+      .timeline-grid, .readout-3, .readout-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="lab-app">
+    <div class="lab-grid-bg" aria-hidden="true"></div>
+    <div class="orb orb-1" aria-hidden="true"></div>
+    <div class="orb orb-2" aria-hidden="true"></div>
+    <div class="orb orb-3" aria-hidden="true"></div>
+
+    <!-- ====================================================================
+         STICKY HEADER & 5-TAB NAVIGATION
+         ==================================================================== -->
+    <header class="lab-header">
+      <div class="lab-header-inner">
+        <div class="lab-top-row">
+          <div class="lab-brand">
+            <div class="lab-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+                <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                <line x1="12" y1="20" x2="12.01" y2="20"></line>
+              </svg>
+            </div>
+            <div>
+              <span class="lab-course-pill">PES UNIVERSITY • UE26ME141A/B • UNIT 4 LAB 2</span>
+              <div class="lab-title">Industry 4.0, IIoT &amp; Control Systems</div>
+              <div class="lab-faculty">Prof. Ravishankar M K • Department of Mechanical Engineering</div>
+            </div>
+          </div>
+
+          <span class="live-badge" id="topQuizBadge">Quiz: 0 / 8</span>
+        </div>
+
+        <nav class="lab-tabs-wrap" aria-label="Lab Modules">
+          <div class="lab-tabs" id="mainTabs">
+            <button class="lab-tab active" data-tab="0">1. Industry 4.0 &amp; IIoT</button>
+            <button class="lab-tab" data-tab="1">2. Predictive Maintenance (IIoT)</button>
+            <button class="lab-tab" data-tab="2">3. Open vs Closed-Loop Control</button>
+            <button class="lab-tab" data-tab="3">4. Sensors, PLCs &amp; Automation</button>
+            <button class="lab-tab" data-tab="4">5. Mastery Quiz (8 Qs)</button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="lab-main">
+
+      <!-- ==================================================================
+           TAB 1: INDUSTRY 4.0 & IIOT ARCHITECTURE
+           ================================================================== -->
+      <section class="lab-panel active" id="tab-0">
+        <!-- Industrial Revolutions Timeline -->
+        <div class="card">
+          <span class="badge badge-orange">Evolution of Manufacturing • Click Any Era</span>
+          <h2 class="sec-title">Industry 1.0 &rarr; Industry 4.0 Timeline</h2>
+          <div class="timeline-grid" id="eraGrid"></div>
+          <div class="callout-box" id="eraDetail" style="margin-top:8px;"></div>
+        </div>
+
+        <!-- Orbital Building Blocks of Industry 4.0 + 5-Layer IIoT Stack -->
+        <div class="split-eq">
+          <!-- 8 Building Blocks Orbital Explorer -->
+          <div class="card">
+            <span class="badge badge-sky">8 Pillars • Click Any Orbital Node</span>
+            <h2 class="sec-title">Building Blocks of Industry 4.0</h2>
+            <div class="canvas-box" style="padding:10px;">
+              <svg id="orbitSvg" viewBox="0 0 420 310" style="width:100%; height:auto; display:block;" role="img" aria-label="8 Building Blocks of Industry 4.0"></svg>
+            </div>
+            <div class="callout-box" id="pillarDetail" style="margin-top:12px;"></div>
+          </div>
+
+          <!-- 5-Layer IIoT Architecture Stack -->
+          <div class="card">
+            <span class="badge badge-emerald">Bottom-to-Top Data Flow • Click Any Layer</span>
+            <h2 class="sec-title">5-Layer IIoT Architecture</h2>
+            <div class="iiot-stack" id="iiotStack"></div>
+            <div class="callout-box" id="iiotDetail" style="margin-top:12px; border-left-color:var(--emerald);"></div>
+          </div>
+        </div>
+
+        <!-- Application Domains + Benefits vs Challenges -->
+        <div class="card">
+          <span class="badge badge-orange">Real-World Industrial Deployments</span>
+          <h2 class="sec-title">IIoT Application Domains, Benefits &amp; Challenges</h2>
+          <div class="pill-row" id="domainBtns">
+            <button class="pill-btn active" data-dm="0">1. Predictive Maintenance</button>
+            <button class="pill-btn" data-dm="1">2. Smart Manufacturing &amp; OEE</button>
+            <button class="pill-btn" data-dm="2">3. Logistics &amp; Supply Chain</button>
+            <button class="pill-btn" data-dm="3">4. Automotive &amp; Transport</button>
+            <button class="pill-btn" data-dm="4">5. Connected Roadways</button>
+          </div>
+          <div class="card-dark" id="domainDetail" style="margin-bottom:16px; border-left:4px solid var(--sky);"></div>
+
+          <div class="split-eq">
+            <div class="card-dark" style="border-top:3px solid var(--emerald);">
+              <strong style="color:var(--emerald); font-size:0.95rem;">Key Benefits of Industry 4.0 / IIoT</strong>
+              <ul style="padding-left:18px; margin-top:8px; font-size:0.84rem; color:#CBD5E1;">
+                <li>Less unplanned downtime &amp; longer asset life</li>
+                <li>Higher product quality, consistency &amp; OEE</li>
+                <li>Lower maintenance &amp; energy costs</li>
+                <li>Improved worker &amp; plant safety</li>
+                <li>Data-driven decisions &amp; full product traceability</li>
+              </ul>
+            </div>
+            <div class="card-dark" style="border-top:3px solid var(--red);">
+              <strong style="color:var(--red); font-size:0.95rem;">Implementation Challenges</strong>
+              <ul style="padding-left:18px; margin-top:8px; font-size:0.84rem; color:#CBD5E1;">
+                <li>Cybersecurity of OT / IT industrial networks</li>
+                <li>Interoperability &amp; communication standards</li>
+                <li>Integrating legacy factory equipment</li>
+                <li>Managing very large real-time data volumes</li>
+                <li>High initial cost &amp; workforce skills gap</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 2: LIVE PREDICTIVE MAINTENANCE (IIOT) SIMULATOR
+           ================================================================== -->
+      <section class="lab-panel" id="tab-1">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <span class="badge badge-emerald">5-Step IIoT Pipeline • Sense &rarr; Transmit &rarr; Analyze &rarr; Predict &rarr; Act</span>
+              <h2 class="sec-title" style="margin-bottom:2px;">Live Predictive Maintenance (IIoT) Simulator</h2>
+            </div>
+            <button class="btn btn-green" id="pdmResetBtn">Reset Healthy State</button>
+          </div>
+
+          <div class="canvas-box" id="pdmPipeWrap" style="height:190px; margin-top:14px;">
+            <canvas id="pdmPipeCanvas"></canvas>
+          </div>
+
+          <div class="split-2" style="margin-top:16px;">
+            <!-- Left: Real-time Scrolling Waveforms + Readouts -->
+            <div>
+              <div class="canvas-box" id="pdmWaveWrap" style="height:220px;">
+                <canvas id="pdmWaveCanvas"></canvas>
+              </div>
+
+              <div class="readout-4">
+                <div class="readout"><div class="readout-lbl">Vibration</div><div class="readout-num" id="rPdmVib" style="color:var(--sky);">1.8 mm/s</div></div>
+                <div class="readout"><div class="readout-lbl">Temperature</div><div class="readout-num" id="rPdmTemp" style="color:var(--orange-lt);">44.0 &deg;C</div></div>
+                <div class="readout"><div class="readout-lbl">Spindle Current</div><div class="readout-num" id="rPdmCur">12.4 A</div></div>
+                <div class="readout"><div class="readout-lbl">RUL / OEE</div><div class="readout-num" id="rPdmRul" style="color:var(--emerald);">1420 h | 94%</div></div>
+              </div>
+            </div>
+
+            <!-- Right: Fault Injection Controls & Alert Banner -->
+            <div class="card-dark">
+              <div class="slider-group">
+                <div class="slider-head"><span>CNC Spindle Load</span><span class="slider-val" id="oPdmLoad">45%</span></div>
+                <input type="range" class="range" id="iPdmLoad" min="10" max="100" value="45" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-head"><span>Bearing Wear Injection</span><span class="slider-val" id="oPdmWear">10%</span></div>
+                <input type="range" class="range" id="iPdmWear" min="0" max="100" value="10" />
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; margin:12px 0; padding:10px 12px; border-radius:10px; background:rgba(255,255,255,0.04); border:1px solid var(--border);">
+                <span style="font-size:0.84rem; font-weight:700;">Spindle Cooling Fan</span>
+                <button class="btn btn-green" id="fanToggleBtn" style="padding:5px 12px;">ON (Active)</button>
+              </div>
+
+              <div id="pdmAlertBox" class="callout-ok">
+                <strong>STATUS: HEALTHY</strong> — Vibration &amp; temperature within normal ML baseline. No maintenance work order required.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 3: OPEN-LOOP VS CLOSED-LOOP CONTROL SIMULATOR
+           ================================================================== -->
+      <section class="lab-panel" id="tab-2">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <span class="badge badge-sky">Live Physics Response • Error = Reference &minus; Measured</span>
+              <h2 class="sec-title" style="margin-bottom:2px;">Open-Loop vs. Closed-Loop Control Simulator</h2>
+            </div>
+            <div class="pill-row" id="ctrlLoopToggle" style="margin:0;">
+              <button class="pill-btn" data-cl="open">Open-Loop (No Feedback)</button>
+              <button class="pill-btn active" data-cl="closed">Closed-Loop (Feedback)</button>
+            </div>
+          </div>
+
+          <div class="pill-row" id="ctrlSysBtns">
+            <button class="pill-btn active" data-cs="room">1. Room Heating (1 kW / 2 kW Electric Fire)</button>
+            <button class="pill-btn" data-cs="tank">2. Steam-Heated Water Tank (Pressure Thermometer P)</button>
+          </div>
+
+          <div class="split-2">
+            <div>
+              <div class="canvas-box" id="ctrlWrap" style="height:280px;">
+                <canvas id="ctrlCanvas"></canvas>
+              </div>
+              <div class="readout-3">
+                <div class="readout"><div class="readout-lbl">Setpoint (Reference)</div><div class="readout-num" id="rCtrlSet" style="color:var(--emerald);">24.0 &deg;C</div></div>
+                <div class="readout"><div class="readout-lbl">Actual Output</div><div class="readout-num" id="rCtrlAct" style="color:var(--orange-lt);">24.0 &deg;C</div></div>
+                <div class="readout"><div class="readout-lbl">Error Signal (Ref &minus; Meas)</div><div class="readout-num" id="rCtrlErr" style="color:var(--sky);">0.0 &deg;C</div></div>
+              </div>
+            </div>
+
+            <div class="card-dark">
+              <div class="slider-group">
+                <div class="slider-head"><span>Desired Setpoint Temperature</span><span class="slider-val" id="oCtrlSet">24 &deg;C</span></div>
+                <input type="range" class="range" id="iCtrlSet" min="18" max="32" step="1" value="24" />
+              </div>
+
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin:12px 0;">
+                <button class="btn btn-red" id="disturbBtn" style="flex:1;">Open Window (Cold Disturbance)</button>
+                <button class="btn" id="ctrlResetBtn">Reset</button>
+              </div>
+
+              <div class="callout-box" id="ctrlExplain" style="margin-top:8px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5-Case PESU Control System Block Diagram Inspector -->
+        <div class="card">
+          <span class="badge badge-orange">All 5 Exact PESU Slide Examples • Click Any Block</span>
+          <h2 class="sec-title">5-Case PESU Control System Block Diagram Inspector</h2>
+          <div class="pill-row" id="caseBtns">
+            <button class="pill-btn active" data-cs5="0">1. Hydraulic Engine Speed</button>
+            <button class="pill-btn" data-cs5="1">2. Boiler Water-Level Float</button>
+            <button class="pill-btn" data-cs5="2">3. Bread Toaster (Open-Loop)</button>
+            <button class="pill-btn" data-cs5="3">4. Automatic Electric Iron</button>
+            <button class="pill-btn" data-cs5="4">5. Steam-Heated Water Tank</button>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:8px;">
+            <span class="badge badge-emerald" id="caseTypeBadge">Closed-Loop (Feedback)</span>
+            <span id="caseJust" class="muted" style="font-size:0.84rem;"></span>
+          </div>
+
+          <div class="blk-diagram" id="blkDiagram"></div>
+          <div class="callout-box" id="blkDetail" style="margin-top:8px;"></div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 4: SENSORS, ACTUATORS, PLCS & AUTOMATION TYPES
+           ================================================================== -->
+      <section class="lab-panel" id="tab-3">
+        <!-- Sensors vs Transducers -->
+        <div class="card">
+          <span class="badge badge-sky">Fundamental Rule • Click Any Device</span>
+          <h2 class="sec-title">Sensors vs. Transducers</h2>
+          <div class="split-eq" style="margin-top:12px;">
+            <div class="card-dark" style="text-align:center;">
+              <svg viewBox="0 0 360 185" style="width:100%; max-width:340px; height:auto; margin:0 auto; display:block;">
+                <circle cx="180" cy="92" r="82" fill="rgba(217,119,36,0.16)" stroke="#FDBA74" stroke-width="2.5"/>
+                <text x="180" y="34" text-anchor="middle" fill="#FDBA74" font-size="13" font-weight="800">TRANSDUCERS (Energy Converters)</text>
+                <circle cx="180" cy="108" r="48" fill="rgba(56,189,248,0.22)" stroke="#38BDF8" stroke-width="2.5"/>
+                <text x="180" y="106" text-anchor="middle" fill="#FFF" font-size="13" font-weight="800">SENSORS</text>
+                <text x="180" y="122" text-anchor="middle" fill="#7DD3FC" font-size="10" font-weight="700">(Measure Physical Qty)</text>
+              </svg>
+              <p style="font-size:0.85rem; color:var(--emerald); font-weight:700; margin-top:8px;">
+                "All sensors are transducers, but not all transducers are sensors."
+              </p>
+            </div>
+
+            <div class="card-dark">
+              <div class="pill-row" id="sensExBtns" style="margin-top:0;">
+                <button class="pill-btn active" data-sx="0">Thermocouple</button>
+                <button class="pill-btn" data-sx="1">LVDT</button>
+                <button class="pill-btn" data-sx="2">Strain Gauge</button>
+                <button class="pill-btn" data-sx="3">LED</button>
+                <button class="pill-btn" data-sx="4">Electric Motor</button>
+                <button class="pill-btn" data-sx="5">Loudspeaker</button>
+              </div>
+              <div class="callout-box" id="sensExDetail" style="margin-top:8px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Microprocessor vs Microcontroller vs PLC -->
+        <div class="card">
+          <span class="badge badge-orange">Industrial Controllers</span>
+          <h2 class="sec-title">Microprocessor vs. Microcontroller vs. PLC</h2>
+          <div class="grid-3">
+            <div class="card-dark" style="border-top:3px solid var(--sky);">
+              <h4 style="color:var(--sky); margin-bottom:6px;">Microprocessor (CPU)</h4>
+              <p class="muted" style="font-size:0.83rem;">General-purpose processing chip requiring external RAM, ROM, and I/O chips. Used in PCs and high-level industrial computing.</p>
+            </div>
+            <div class="card-dark" style="border-top:3px solid var(--orange-lt);">
+              <h4 style="color:var(--orange-lt); margin-bottom:6px;">Embedded Microcontroller</h4>
+              <p class="muted" style="font-size:0.83rem;">Microprocessor + memory + I/O all integrated on a <strong>single chip</strong>, specifically programmed for a dedicated simple task (e.g., washing machine, thermostat).</p>
+            </div>
+            <div class="card-dark" style="border-top:3px solid var(--emerald);">
+              <h4 style="color:var(--emerald); margin-bottom:6px;">PLC (Programmable Logic Controller)</h4>
+              <p class="muted" style="font-size:0.83rem;">Rugged, adaptable industrial controller using programmable memory to execute <strong>logic, sequence, timing, counting &amp; arithmetic</strong>—easily reprogrammed for new factory tasks.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Types of Automation Explorer + Volume vs Variety Chart -->
+        <div class="card">
+          <span class="badge badge-emerald">Fixed, Programmable &amp; Flexible Automation</span>
+          <h2 class="sec-title">Types of Automation — Volume vs. Variety Chart</h2>
+
+          <div class="split-2" style="margin-top:14px;">
+            <div class="canvas-box" id="autoWrap" style="height:270px;">
+              <canvas id="autoCanvas"></canvas>
+            </div>
+
+            <div class="card-dark">
+              <div class="slider-group">
+                <div class="slider-head"><span>Production Volume &harr; Product Variety</span><span class="slider-val" id="oAutoSlide">Medium Volume / Mid Variety</span></div>
+                <input type="range" class="range" id="iAutoSlide" min="0" max="100" value="50" />
+                <div style="display:flex; justify-content:space-between; font-size:0.71rem; color:var(--muted); margin-top:3px;">
+                  <span>Low Vol / High Var</span><span>Mid Vol / Mid Var</span><span>High Vol / Low Var</span>
+                </div>
+              </div>
+              <div class="callout-box" id="autoDetail" style="margin-top:10px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 5: 8-QUESTION PESU MASTERY QUIZ
+           ================================================================== -->
+      <section class="lab-panel" id="tab-4">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <span class="badge badge-orange">Unit 4 Lab 2 Assessment</span>
+              <h2 class="sec-title" style="margin-bottom:0;">Industry 4.0, IIoT &amp; Control Systems Quiz (8 Questions)</h2>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="badge badge-emerald" id="quizScore" style="font-size:0.86rem; padding:7px 14px;">Score: 0 / 8</span>
+              <button class="btn" id="quizResetBtn">Reset Quiz</button>
+            </div>
+          </div>
+          <div class="quiz-prog-bg"><div class="quiz-prog-fill" id="quizProg"></div></div>
+          <div id="quizBox"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. TAB NAVIGATION & HIGH-DPI CANVAS HELPER
+         ---------------------------------------------------------------------- */
+      let activeTab = 0;
+      function fitCanvas(canvas, wrapId) {
+        const wrap = document.getElementById(wrapId);
+        if (!wrap || wrap.clientWidth === 0) return false;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(wrap.clientWidth * dpr);
+        canvas.height = Math.round(wrap.clientHeight * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { w: wrap.clientWidth, h: wrap.clientHeight, ctx };
+      }
+
+      document.getElementById("mainTabs").addEventListener("click", (e) => {
+        const b = e.target.closest(".lab-tab");
+        if (!b) return;
+        activeTab = Number(b.dataset.tab);
+        document.querySelectorAll(".lab-tab").forEach((el) => el.classList.toggle("active", Number(el.dataset.tab) === activeTab));
+        document.querySelectorAll(".lab-panel").forEach((el) => el.classList.toggle("active", el.id === "tab-" + activeTab));
+        if (activeTab === 3) drawAutoChart();
+      });
+
+      /* ----------------------------------------------------------------------
+         2. TAB 1: INDUSTRY 4.0 TIMELINE, 8 BUILDING BLOCKS & 5-LAYER IIOT
+         ---------------------------------------------------------------------- */
+      const ERAS = [
+        { k: "Industry 1.0", yr: "1784", sub: "Mechanization & Steam", desc: "Introduction of mechanical production facilities powered by water and steam engines (e.g., mechanical weaving loom)." },
+        { k: "Industry 2.0", yr: "1870", sub: "Mass Production & Electricity", desc: "Division of labor, moving assembly lines, and electrical energy enabling high-volume mass production." },
+        { k: "Industry 3.0", yr: "1969", sub: "Automation & Computers", desc: "Electronics, PLCs, CNC machines, and IT systems automating production lines." },
+        { k: "Industry 4.0", yr: "Today", sub: "Cyber-Physical Smart Factory", desc: "Interconnected Cyber-Physical Systems (CPS), IIoT, cloud & cognitive computing, and real-time autonomous data exchange." }
+      ];
+      document.getElementById("eraGrid").innerHTML = ERAS.map((e, i) =>
+        `<button class="era-card${i === 3 ? " active" : ""}" data-er="${i}"><span class="badge badge-sky">${e.yr}</span><h4>${e.k}</h4><p>${e.sub}</p></button>`
+      ).join("");
+      function showEra(i) {
+        document.querySelectorAll(".era-card").forEach((c) => c.classList.toggle("active", Number(c.dataset.er) === i));
+        document.getElementById("eraDetail").innerHTML = `<strong style="color:var(--orange-lt);">${ERAS[i].k} (${ERAS[i].yr}):</strong> ${ERAS[i].desc}`;
+      }
+      document.getElementById("eraGrid").addEventListener("click", (e) => { const c = e.target.closest(".era-card"); if (c) showEra(Number(c.dataset.er)); });
+      showEra(3);
+
+      // 8 Building Blocks Orbital SVG
+      const PILLARS = [
+        { n: "Autonomous Robots", d: "Flexible, collaborative robots that sense, interact with humans, and adapt to changing tasks." },
+        { n: "Simulation", d: "Digital twins and real-time virtual simulations to test and optimize factory lines before physical change." },
+        { n: "System Integration", d: "Horizontal & vertical integration connecting shop floor, ERP, suppliers, and customers seamlessly." },
+        { n: "Industrial IoT", d: "Networked sensors, machines, and gateways exchanging real-time operational data." },
+        { n: "Cyber Security", d: "Protecting connected OT/IT industrial networks and critical factory infrastructure from cyber threats." },
+        { n: "Additive Mfg", d: "3D printing (FDM, SLS, DMLS) for rapid prototyping, lightweight designs, and decentralized spare parts." },
+        { n: "Augmented Reality", d: "AR headsets guiding technicians during complex assembly, maintenance, and warehouse picking." },
+        { n: "Big Data Analytics", d: "AI/ML analytics over massive sensor datasets to predict failures and optimize quality." }
+      ];
+      let actPillar = 0;
+      function renderOrbit() {
+        const cx = 210, cy = 155, r = 112;
+        let svg = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(56,189,248,0.28)" stroke-width="2" stroke-dasharray="6 4"/>` +
+          `<circle cx="${cx}" cy="${cy}" r="42" fill="rgba(217,119,36,0.22)" stroke="#FDBA74" stroke-width="2.5"/>` +
+          `<text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#FFF" font-size="12" font-weight="800">INDUSTRY</text>` +
+          `<text x="${cx}" y="${cy + 14}" text-anchor="middle" fill="#FDBA74" font-size="14" font-weight="800">4.0</text>`;
+        PILLARS.forEach((p, i) => {
+          const ang = (i * Math.PI * 2) / 8 - Math.PI / 2;
+          const x = cx + r * Math.cos(ang), y = cy + r * Math.sin(ang);
+          const isAct = i === actPillar;
+          svg += `<g class="orb-node" data-pi="${i}" style="cursor:pointer;">` +
+            `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${isAct ? 26 : 21}" fill="${isAct ? "#2563EB" : "#13203B"}" stroke="${isAct ? "#4ADE80" : "#38BDF8"}" stroke-width="${isAct ? 3 : 1.8}"/>` +
+            `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" fill="#FFF" font-size="8.5" font-weight="700">${p.n.split(" ")[0]}</text></g>`;
+        });
+        document.getElementById("orbitSvg").innerHTML = svg;
+        document.getElementById("pillarDetail").innerHTML = `<strong style="color:var(--sky);">${PILLARS[actPillar].n}:</strong> ${PILLARS[actPillar].d}`;
+      }
+      document.getElementById("orbitSvg").addEventListener("click", (e) => {
+        const g = e.target.closest(".orb-node");
+        if (g) { actPillar = Number(g.dataset.pi); renderOrbit(); }
+      });
+      renderOrbit();
+
+      // 5-Layer IIoT Architecture Stack
+      const IIOT_LAYERS = [
+        { n: "Layer 1: Devices", tech: "Sensors, Actuators, PLCs, RFID", d: "Physical shop-floor assets capturing vibration, temperature, current, and executing control commands." },
+        { n: "Layer 2: Connectivity", tech: "OPC UA, MQTT, Modbus, 5G, Wi-Fi", d: "Industrial communication protocols and networks securely transporting telemetry from machines." },
+        { n: "Layer 3: Edge Computing", tech: "Gateways, Local Filtering, Low Latency", d: "Processes and filters high-frequency sensor data locally near the machine for sub-second responses." },
+        { n: "Layer 4: Cloud / Data Platform", tech: "Storage, AI/ML, Digital Twins", d: "Scalable cloud analytics, historical data lakes, machine learning models, and virtual Digital Twins." },
+        { n: "Layer 5: Applications", tech: "Dashboards, Predictive Maint., MES/ERP", d: "Actionable business apps: live OEE dashboards, automated maintenance work orders, and enterprise ERP." }
+      ];
+      document.getElementById("iiotStack").innerHTML = IIOT_LAYERS.map((l, i) =>
+        `<button class="iiot-layer${i === 4 ? " active" : ""}" data-il="${i}"><strong>${l.n}</strong><span>${l.tech}</span></button>`
+      ).join("");
+      function showIiot(i) {
+        document.querySelectorAll(".iiot-layer").forEach((b) => b.classList.toggle("active", Number(b.dataset.il) === i));
+        document.getElementById("iiotDetail").innerHTML = `<strong style="color:var(--emerald);">${IIOT_LAYERS[i].n}:</strong> ${IIOT_LAYERS[i].d}`;
+      }
+      document.getElementById("iiotStack").addEventListener("click", (e) => { const b = e.target.closest(".iiot-layer"); if (b) showIiot(Number(b.dataset.il)); });
+      showIiot(4);
+
+      // 5 Application Domains
+      const DOMAINS = [
+        { t: "Predictive Maintenance", d: "5-step loop (Sense \u2192 Transmit \u2192 Analyze \u2192 Predict RUL \u2192 Act) monitors motors, pumps, compressors, CNC spindles & turbines to eliminate unplanned breakdowns." },
+        { t: "Smart Manufacturing & OEE", d: "Real-time OEE (Availability \u00D7 Performance \u00D7 Quality) dashboards, vision quality inspection, digital twins, and full part genealogy for recalls & audits." },
+        { t: "Logistics & Supply Chain", d: "GPS/RFID/BLE asset tracking, cold-chain pharma temperature alerts, connected warehouse AGVs, and real-time route optimization." },
+        { t: "Automotive & Transportation", d: "Smart car factories logging bolt torque data, connected vehicles with OTA updates, and rail/aviation engine health monitoring." },
+        { t: "Connected Roadways & Autonomous Vehicles", d: "Self-driving vehicles (like Google's self-driving car) exchanging bidirectional V2X data with smart traffic signals and road infrastructure." }
+      ];
+      function showDomain(i) {
+        document.querySelectorAll("#domainBtns .pill-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.dm) === i));
+        document.getElementById("domainDetail").innerHTML = `<strong style="color:var(--sky);">${DOMAINS[i].t}:</strong> <span style="font-size:0.86rem; color:#CBD5E1;">${DOMAINS[i].d}</span>`;
+      }
+      document.getElementById("domainBtns").addEventListener("click", (e) => { const b = e.target.closest(".pill-btn"); if (b) showDomain(Number(b.dataset.dm)); });
+      showDomain(0);
+
+      /* ----------------------------------------------------------------------
+         3. TAB 2: LIVE PREDICTIVE MAINTENANCE (IIOT) SIMULATOR
+         ---------------------------------------------------------------------- */
+      let fanOn = true, pdmTick = 0;
+      const vibHist = new Array(80).fill(1.5);
+      const tempHist = new Array(80).fill(42);
+      const pdmPipeCanvas = document.getElementById("pdmPipeCanvas");
+      const pdmWaveCanvas = document.getElementById("pdmWaveCanvas");
+
+      function updatePdmControls() {
+        document.getElementById("oPdmLoad").textContent = document.getElementById("iPdmLoad").value + "%";
+        document.getElementById("oPdmWear").textContent = document.getElementById("iPdmWear").value + "%";
+      }
+      document.getElementById("iPdmLoad").addEventListener("input", updatePdmControls);
+      document.getElementById("iPdmWear").addEventListener("input", updatePdmControls);
+      document.getElementById("fanToggleBtn").addEventListener("click", () => {
+        fanOn = !fanOn;
+        const b = document.getElementById("fanToggleBtn");
+        b.textContent = fanOn ? "ON (Active)" : "OFF (Fault!)";
+        b.className = fanOn ? "btn btn-green" : "btn btn-red";
+      });
+      document.getElementById("pdmResetBtn").addEventListener("click", () => {
+        document.getElementById("iPdmLoad").value = 45;
+        document.getElementById("iPdmWear").value = 10;
+        fanOn = true;
+        document.getElementById("fanToggleBtn").textContent = "ON (Active)";
+        document.getElementById("fanToggleBtn").className = "btn btn-green";
+        updatePdmControls();
+      });
+
+      function tickPdm() {
+        const load = Number(document.getElementById("iPdmLoad").value);
+        const wear = Number(document.getElementById("iPdmWear").value);
+
+        const baseVib = 0.8 + (load / 100) * 1.6 + (wear / 100) * 7.2;
+        const vib = Math.max(0.4, baseVib + (Math.random() - 0.5) * (0.4 + wear * 0.03));
+        const temp = 32 + (load / 100) * 24 + (wear / 100) * 32 + (fanOn ? 0 : 24) + (Math.random() - 0.5) * 0.8;
+        const curA = 6 + (load / 100) * 18 + (wear / 100) * 6;
+        const rul = Math.max(8, Math.round(1800 * Math.pow(1 - wear / 105, 1.8) * (fanOn ? 1 : 0.45)));
+        const oee = Math.max(42, Math.round(98 - wear * 0.38 - (fanOn ? 0 : 12)));
+
+        if (pdmTick % 3 === 0) {
+          vibHist.push(vib); vibHist.shift();
+          tempHist.push(temp); tempHist.shift();
+        }
+
+        document.getElementById("rPdmVib").textContent = vib.toFixed(2) + " mm/s";
+        document.getElementById("rPdmTemp").textContent = temp.toFixed(1) + " \u00B0C";
+        document.getElementById("rPdmCur").textContent = curA.toFixed(1) + " A";
+        document.getElementById("rPdmRul").textContent = `${rul} h | ${oee}%`;
+
+        const alert = vib > 5.5 || temp > 78;
+        const ab = document.getElementById("pdmAlertBox");
+        if (alert) {
+          ab.className = "callout-alert";
+          ab.innerHTML = `<strong>ANOMALY DETECTED — WORK ORDER #WO-4092 RAISED!</strong><br>High ${vib > 5.5 ? "Vibration" : "Temperature"} detected. Estimated RUL: <strong>${rul} hrs</strong>. Bearing replacement scheduled.`;
+        } else {
+          ab.className = "callout-ok";
+          ab.innerHTML = `<strong>STATUS: HEALTHY</strong> — Vibration &amp; temperature within normal ML baseline. No maintenance work order required.`;
+        }
+
+        // Draw 5-Step Pipeline Canvas
+        const r1 = fitCanvas(pdmPipeCanvas, "pdmPipeWrap");
+        if (r1) {
+          const { w, h, ctx } = r1;
+          ctx.clearRect(0, 0, w, h);
+          const steps = ["1. SENSE\nCNC Spindle", "2. TRANSMIT\nEdge Gateway", "3. ANALYZE\nCloud ML", "4. PREDICT\nRUL Model", "5. ACT\nWork Order"];
+          const bw = Math.min(145, (w - 40) / 5 - 22);
+          const gap = (w - 40 - 5 * bw) / 4;
+          const cy = h / 2;
+
+          steps.forEach((s, i) => {
+            const x = 20 + i * (bw + gap);
+            const isAlertNode = alert && i >= 2;
+            ctx.fillStyle = isAlertNode ? "rgba(248,113,113,0.2)" : "rgba(56,189,248,0.14)";
+            ctx.strokeStyle = isAlertNode ? "#F87171" : "#38BDF8";
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(x, cy - 36, bw, 72, 10); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#FFF"; ctx.font = "bold 11px 'Plus Jakarta Sans'"; ctx.textAlign = "center";
+            s.split("\n").forEach((l, li) => ctx.fillText(l, x + bw / 2, cy - 4 + li * 16));
+
+            if (i < 4) {
+              ctx.strokeStyle = "#64748B"; ctx.lineWidth = 2.5;
+              ctx.beginPath(); ctx.moveTo(x + bw, cy); ctx.lineTo(x + bw + gap, cy); ctx.stroke();
+              const px = x + bw + ((pdmTick * 0.02 + i * 0.25) % 1) * gap;
+              ctx.fillStyle = alert ? "#F87171" : "#4ADE80";
+              ctx.beginPath(); ctx.arc(px, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+            }
+          });
+        }
+
+        // Draw Live Scrolling Waveform Canvas
+        const r2 = fitCanvas(pdmWaveCanvas, "pdmWaveWrap");
+        if (r2) {
+          const { w, h, ctx } = r2;
+          ctx.clearRect(0, 0, w, h);
+
+          // Threshold line
+          ctx.strokeStyle = "rgba(248,113,113,0.45)"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(0, h * 0.35); ctx.lineTo(w, h * 0.35); ctx.stroke(); ctx.setLineDash([]);
+
+          // Vibration Waveform (Sky Blue)
+          ctx.strokeStyle = "#38BDF8"; ctx.lineWidth = 2.5; ctx.beginPath();
+          vibHist.forEach((v, i) => {
+            const x = (i / (vibHist.length - 1)) * w;
+            const y = h - 18 - (Math.min(12, v) / 12) * (h - 36);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+
+          // Temperature Waveform (Orange)
+          ctx.strokeStyle = "#F97316"; ctx.lineWidth = 2.5; ctx.beginPath();
+          tempHist.forEach((t, i) => {
+            const x = (i / (tempHist.length - 1)) * w;
+            const y = h - 18 - (Math.min(120, Math.max(20, t) - 20) / 100) * (h - 36);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+
+          ctx.font = "bold 11px 'JetBrains Mono'"; ctx.textAlign = "left";
+          ctx.fillStyle = "#38BDF8"; ctx.fillText("Vibration (mm/s)", 12, 18);
+          ctx.fillStyle = "#F97316"; ctx.fillText("Temperature (°C)", 150, 18);
+          ctx.fillStyle = "#F87171"; ctx.textAlign = "right"; ctx.fillText("Anomaly Threshold", w - 12, h * 0.35 - 6);
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         4. TAB 3: OPEN-LOOP VS CLOSED-LOOP SIMULATOR & 5-CASE INSPECTOR
+         ---------------------------------------------------------------------- */
+      let ctrlLoop = "closed", ctrlSys = "room";
+      let ctrlAct = 24.0, ctrlDisturb = 0;
+      const ctrlHist = new Array(90).fill(24);
+      const ctrlCanvas = document.getElementById("ctrlCanvas");
+
+      function updateCtrlUI() {
+        const sp = Number(document.getElementById("iCtrlSet").value);
+        document.getElementById("oCtrlSet").textContent = sp + " \u00B0C";
+        document.getElementById("rCtrlSet").textContent = sp.toFixed(1) + " \u00B0C";
+        document.getElementById("disturbBtn").textContent = ctrlSys === "room" ? "Open Window (Cold Disturbance)" : "Cold Water Inrush Disturbance";
+        document.getElementById("ctrlExplain").innerHTML = ctrlLoop === "open"
+          ? "<strong style='color:var(--red);'>Open-Loop (No Feedback):</strong> Heater/valve stays fixed at its calibrated setting. When a disturbance hits, there is <strong>no sensor feedback</strong>, so temperature drifts permanently off target!"
+          : "<strong style='color:var(--emerald);'>Closed-Loop (Feedback Control):</strong> Sensor measures actual temperature, Comparator computes <strong>Error = Setpoint &minus; Measured</strong>, and Controller boosts heat/steam to restore the Setpoint automatically!";
+      }
+      document.getElementById("ctrlLoopToggle").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn"); if (!b) return;
+        ctrlLoop = b.dataset.cl;
+        document.querySelectorAll("#ctrlLoopToggle .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        updateCtrlUI();
+      });
+      document.getElementById("ctrlSysBtns").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn"); if (!b) return;
+        ctrlSys = b.dataset.cs;
+        document.querySelectorAll("#ctrlSysBtns .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        const sl = document.getElementById("iCtrlSet");
+        if (ctrlSys === "room") { sl.min = 18; sl.max = 32; sl.value = 24; ctrlAct = 24; }
+        else { sl.min = 45; sl.max = 85; sl.value = 65; ctrlAct = 65; }
+        ctrlDisturb = 0;
+        ctrlHist.fill(ctrlAct);
+        updateCtrlUI();
+      });
+      document.getElementById("iCtrlSet").addEventListener("input", updateCtrlUI);
+      document.getElementById("disturbBtn").addEventListener("click", () => { ctrlDisturb = ctrlSys === "room" ? -7.5 : -16; });
+      document.getElementById("ctrlResetBtn").addEventListener("click", () => {
+        ctrlDisturb = 0; ctrlAct = Number(document.getElementById("iCtrlSet").value); ctrlHist.fill(ctrlAct);
+      });
+      updateCtrlUI();
+
+      function tickControl() {
+        const sp = Number(document.getElementById("iCtrlSet").value);
+        const target = ctrlLoop === "open" ? (sp + ctrlDisturb) : sp;
+        if (ctrlLoop === "closed" && ctrlDisturb < 0) {
+          // Brief dip then closed-loop recovery
+          ctrlAct += (sp + ctrlDisturb * 0.4 - ctrlAct) * 0.08;
+          ctrlDisturb *= 0.965;
+        } else {
+          ctrlAct += (target - ctrlAct) * 0.06;
+        }
+        const err = sp - ctrlAct;
+        ctrlHist.push(ctrlAct); ctrlHist.shift();
+
+        document.getElementById("rCtrlAct").textContent = ctrlAct.toFixed(1) + " \u00B0C";
+        document.getElementById("rCtrlErr").textContent = (err >= 0 ? "+" : "") + err.toFixed(1) + " \u00B0C";
+        document.getElementById("rCtrlErr").style.color = Math.abs(err) > 1.5 ? "var(--red)" : "var(--sky)";
+
+        const res = fitCanvas(ctrlCanvas, "ctrlWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+
+        const minT = ctrlSys === "room" ? 10 : 30;
+        const maxT = ctrlSys === "room" ? 36 : 95;
+        const toY = (t) => h - 24 - ((t - minT) / (maxT - minT)) * (h - 48);
+
+        // Setpoint Dashed Green Line
+        ctx.strokeStyle = "#4ADE80"; ctx.setLineDash([7, 5]); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, toY(sp)); ctx.lineTo(w, toY(sp)); ctx.stroke(); ctx.setLineDash([]);
+
+        // Actual Output Glowing Line
+        ctx.strokeStyle = ctrlLoop === "closed" ? "#38BDF8" : "#F97316";
+        ctx.lineWidth = 3; ctx.beginPath();
+        ctrlHist.forEach((v, i) => {
+          const x = (i / (ctrlHist.length - 1)) * w;
+          const y = toY(v);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        ctx.font = "bold 11.5px 'JetBrains Mono'"; ctx.textAlign = "left";
+        ctx.fillStyle = "#4ADE80"; ctx.fillText(`Setpoint: ${sp}°C`, 12, 20);
+        ctx.fillStyle = ctrlLoop === "closed" ? "#38BDF8" : "#F97316";
+        ctx.fillText(`Actual: ${ctrlAct.toFixed(1)}°C (${ctrlLoop.toUpperCase()})`, 155, 20);
+      }
+
+      // 5-Case PESU Control System Block Diagram Inspector
+      const CASES_5 = [
+        {
+          type: "Closed-Loop (Feedback)", isOpen: false,
+          just: "Centrifugal flyball governor continuously senses actual engine speed and feeds it back to adjust the fuel valve.",
+          blocks: {
+            ref: "Speed-setting lever / governor spring preload (Desired engine speed)",
+            comp: "Governor sleeve & lever linkage (Balances flyweight force vs spring force)",
+            ctrl: "Pilot Valve (Hydraulic amplifier directing pressurized oil)",
+            corr: "Hydraulic power cylinder, piston & fuel control valve",
+            proc: "Engine with its external load",
+            out: "Actual Engine Speed (\u03C9)",
+            meas: "Centrifugal (Flyball) Governor",
+            fb: "Governor sleeve motion returned via mechanical linkage"
+          }
+        },
+        {
+          type: "Closed-Loop (Feedback)", isOpen: false,
+          just: "Hollow float ball continuously senses actual boiler water level and operates the inlet valve via a lever.",
+          blocks: {
+            ref: "Desired water level height set by lever/pivot geometry",
+            comp: "Rigid lever arm & pivot linkage",
+            ctrl: "Lever mechanism translating float position into valve stem motion",
+            corr: "Feed-water inlet control valve",
+            proc: "Steam boiler tank (steam leaving, feed water entering)",
+            out: "Actual Water Level in boiler",
+            meas: "Hollow Float Ball riding on water surface",
+            fb: "Mechanical lever feedback from float back to valve stem"
+          }
+        },
+        {
+          type: "Open-Loop (No Feedback)", isOpen: true,
+          just: "Runs strictly for the set timer duration—no sensor checks actual bread browning, so no error signal exists.",
+          blocks: {
+            ref: "Time setting chosen on the dial by user",
+            comp: "NONE (No feedback comparison)",
+            ctrl: "Clockwork / electronic Timer & Switch",
+            corr: "Heating element & spring-loaded bread carriage",
+            proc: "Bread being toasted",
+            out: "Degree of toasting (browning)",
+            meas: "NONE (No browning sensor)",
+            fb: "ABSENT (Open-loop — user's eye acts only after cycle)"
+          }
+        },
+        {
+          type: "Closed-Loop (Feedback)", isOpen: false,
+          just: "Thermostat/bimetallic sensor measures actual soleplate temperature and switches the heater ON/OFF based on error.",
+          blocks: {
+            ref: "Desired temperature / fabric setting on dial",
+            comp: "Summing point at thermostat input",
+            ctrl: "Thermostat (bimetallic strip or electronic controller)",
+            corr: "Heating element & switching contacts",
+            proc: "Clothes being pressed & dried by hot soleplate",
+            out: "Actual soleplate temperature / dryness",
+            meas: "Temperature sensor / thermostat element",
+            fb: "Sensor signal returned to thermostat comparison point"
+          }
+        },
+        {
+          type: "Closed-Loop (Feedback)", isOpen: false,
+          just: "Pressure thermometer P measures actual tank water temperature and feeds it to a comparator actuating the steam valve.",
+          blocks: {
+            ref: "Set-point temperature input to comparator",
+            comp: "Comparator (Computes Error = Set-point \u2212 Measured)",
+            ctrl: "Controller / actuating mechanism acting on error",
+            corr: "Steam control valve (regulates steam flow)",
+            proc: "Water tank with steam injection",
+            out: "Actual temperature of hot water",
+            meas: "Pressure Thermometer 'P' immersed in tank",
+            fb: "Pressure signal from P returned to comparator"
+          }
+        }
+      ];
+
+      let curCase5 = 0, curBlkKey = "ref";
+      const BLK_LABELS = {
+        ref: "Reference Value", comp: "Comparison Element", ctrl: "Control Unit", corr: "Correction Unit",
+        proc: "Process", out: "Controlled Variable", meas: "Measuring Device", fb: "Feedback Path"
+      };
+
+      function renderCase5() {
+        const c = CASES_5[curCase5];
+        document.querySelectorAll("#caseBtns .pill-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.cs5) === curCase5));
+        const tb = document.getElementById("caseTypeBadge");
+        tb.textContent = c.type;
+        tb.className = c.isOpen ? "badge badge-red" : "badge badge-emerald";
+        document.getElementById("caseJust").textContent = c.just;
+
+        const mkBtn = (k, miss) => `<button class="blk-node${curBlkKey === k ? " active" : ""}${miss ? " missing" : ""}" data-bk="${k}">${BLK_LABELS[k]}</button>`;
+        document.getElementById("blkDiagram").innerHTML =
+          `<div class="blk-row">${mkBtn("ref")}<span class="blk-arr">&rarr;</span>${mkBtn("comp", c.isOpen)}<span class="blk-arr">&rarr;</span>${mkBtn("ctrl")}<span class="blk-arr">&rarr;</span>${mkBtn("corr")}<span class="blk-arr">&rarr;</span>${mkBtn("proc")}<span class="blk-arr">&rarr;</span>${mkBtn("out")}</div>` +
+          `<div class="blk-fb-row"><span style="font-size:0.75rem; color:${c.isOpen ? "#FCA5A5" : "#4ADE80"}; font-weight:700;">${c.isOpen ? "MISSING FEEDBACK:" : "FEEDBACK LOOP:"}</span>${mkBtn("meas", c.isOpen)}<span class="blk-arr">&larr;</span>${mkBtn("fb", c.isOpen)}</div>`;
+
+        document.getElementById("blkDetail").innerHTML = `<strong style="color:var(--orange-lt);">${BLK_LABELS[curBlkKey]}:</strong> ${c.blocks[curBlkKey]}`;
+      }
+      document.getElementById("caseBtns").addEventListener("click", (e) => { const b = e.target.closest(".pill-btn"); if (b) { curCase5 = Number(b.dataset.cs5); renderCase5(); } });
+      document.getElementById("blkDiagram").addEventListener("click", (e) => { const b = e.target.closest(".blk-node"); if (b) { curBlkKey = b.dataset.bk; renderCase5(); } });
+      renderCase5();
+
+      /* ----------------------------------------------------------------------
+         5. TAB 4: SENSORS VS TRANSDUCERS & AUTOMATION CHART
+         ---------------------------------------------------------------------- */
+      const SENS_EX = [
+        ["Thermocouple", "BOTH Sensor & Transducer", "Converts thermal energy (temperature) into a measurable voltage signal (Seebeck effect)."],
+        ["LVDT", "BOTH Sensor & Transducer", "Linear Variable Differential Transformer converts linear mechanical displacement into an electrical AC signal."],
+        ["Strain Gauge", "BOTH Sensor & Transducer", "Converts mechanical deformation (strain) into a measurable change in electrical resistance."],
+        ["LED", "Transducer ONLY (Actuator/Output)", "Converts electrical energy into light energy—it does not sense a physical variable."],
+        ["Electric Motor", "Transducer ONLY (Actuator)", "Converts electrical energy into mechanical rotational torque/motion."],
+        ["Loudspeaker", "Transducer ONLY (Output)", "Converts electrical audio signals into acoustic sound waves."]
+      ];
+      function showSensEx(i) {
+        document.querySelectorAll("#sensExBtns .pill-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.sx) === i));
+        const [n, cat, d] = SENS_EX[i];
+        document.getElementById("sensExDetail").innerHTML = `<span class="badge ${cat.includes("BOTH") ? "badge-emerald" : "badge-orange"}" style="margin-bottom:6px;">${cat}</span><br><strong style="color:#FFF;">${n}:</strong> ${d}`;
+      }
+      document.getElementById("sensExBtns").addEventListener("click", (e) => { const b = e.target.closest(".pill-btn"); if (b) showSensEx(Number(b.dataset.sx)); });
+      showSensEx(0);
+
+      // Automation Volume vs Variety Chart
+      const autoCanvas = document.getElementById("autoCanvas");
+      function drawAutoChart() {
+        const val = Number(document.getElementById("iAutoSlide").value); // 0 = Low Vol/High Var, 100 = High Vol/Low Var
+        let type = "", desc = "";
+        if (val < 34) {
+          type = "Programmable Automation";
+          desc = "<strong style='color:var(--sky);'>Programmable Automation (Low–Med Volume, High Variety):</strong> Reprogrammable equipment (CNC machines, Industrial Robots) built for batch production. Requires changeover time between batches.";
+        } else if (val < 68) {
+          type = "Flexible Automation (FMS)";
+          desc = "<strong style='color:var(--emerald);'>Flexible Automation (Medium Volume, Medium Variety):</strong> Extension of programmable automation (Flexible Manufacturing Systems) capable of producing varied parts with <strong>virtually zero changeover time</strong>.";
+        } else {
+          type = "Fixed Automation";
+          desc = "<strong style='color:var(--orange-lt);'>Fixed Automation (Very High Volume, Low Variety):</strong> Operation sequence is fixed by hardware configuration (Transfer lines, Bottling plants). Highest production rate, lowest unit cost, inflexible to design changes.";
+        }
+        document.getElementById("oAutoSlide").textContent = type;
+        document.getElementById("autoDetail").innerHTML = desc;
+
+        const res = fitCanvas(autoCanvas, "autoWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+
+        const padL = 46, padB = 34, padT = 22, padR = 20;
+        ctx.strokeStyle = "#94A3B8"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, h - padB); ctx.lineTo(w - padR, h - padB); ctx.stroke();
+        ctx.fillStyle = "#CBD5E1"; ctx.font = "bold 11px 'Plus Jakarta Sans'";
+        ctx.textAlign = "right"; ctx.fillText("Production Volume \u2192", w - padR, h - 10);
+        ctx.textAlign = "left"; ctx.fillText("Product Variety \u2191", 8, padT + 2);
+
+        const zones = [
+          { lbl: "Programmable\n(CNC / Robots)", x: 0.24, y: 0.28, act: val < 34, col: "#38BDF8" },
+          { lbl: "Flexible\n(FMS)", x: 0.52, y: 0.52, act: val >= 34 && val < 68, col: "#4ADE80" },
+          { lbl: "Fixed\n(Transfer Lines)", x: 0.78, y: 0.74, act: val >= 68, col: "#F97316" }
+        ];
+        zones.forEach((z) => {
+          const zx = padL + z.x * (w - padL - padR), zy = padT + z.y * (h - padT - padB);
+          ctx.fillStyle = z.act ? z.col + "44" : "rgba(255,255,255,0.05)";
+          ctx.strokeStyle = z.act ? z.col : "#64748B";
+          ctx.lineWidth = z.act ? 3 : 1.5;
+          ctx.beginPath(); ctx.ellipse(zx, zy, 56, 30, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#FFF"; ctx.font = "bold 10.5px 'Space Grotesk'"; ctx.textAlign = "center";
+          z.lbl.split("\n").forEach((l, li) => ctx.fillText(l, zx, zy - 2 + li * 13));
+        });
+      }
+      document.getElementById("iAutoSlide").addEventListener("input", drawAutoChart);
+
+      /* ----------------------------------------------------------------------
+         6. TAB 5: 8-QUESTION PESU MASTERY QUIZ
+         ---------------------------------------------------------------------- */
+      const QUIZ = [
+        { q: "1. Which industrial revolution introduced Cyber-Physical Systems (CPS), IIoT, cloud computing, and the smart factory?", opts: ["Industry 1.0", "Industry 2.0", "Industry 3.0", "Industry 4.0"], ans: 3, exp: "Industry 4.0 integrates CPS, IIoT, cloud/cognitive computing, and real-time data exchange." },
+        { q: "2. In the 5-Layer IIoT Architecture, which layer handles local low-latency processing and filtering via gateways?", opts: ["Layer 1: Devices", "Layer 2: Connectivity", "Layer 3: Edge Computing", "Layer 5: Applications"], ans: 2, exp: "Layer 3 (Edge Computing) processes and filters sensor data locally at gateways for low latency." },
+        { q: "3. What is the correct 5-step sequence of IIoT Predictive Maintenance?", opts: ["Act \u2192 Predict \u2192 Sense \u2192 Analyze \u2192 Transmit", "Sense \u2192 Transmit \u2192 Analyze \u2192 Predict (RUL) \u2192 Act", "Transmit \u2192 Act \u2192 Sense \u2192 Predict \u2192 Analyze", "Predict \u2192 Sense \u2192 Transmit \u2192 Act \u2192 Analyze"], ans: 1, exp: "Sensors capture data (Sense) \u2192 Gateway sends it (Transmit) \u2192 ML spots anomalies (Analyze) \u2192 Estimates RUL (Predict) \u2192 Raises Work Order (Act)." },
+        { q: "4. Why is a standard Bread Toaster classified as an OPEN-LOOP control system?", opts: ["It uses a thermostat to measure bread color", "It runs strictly on a timer with NO sensor measuring actual bread browning or feedback", "It uses hydraulic oil", "It has a centrifugal governor"], ans: 1, exp: "No sensor checks actual bread browning, so no feedback or error signal exists." },
+        { q: "5. In a Hydraulic Engine Speed Control System, which component acts as the Measuring Device?", opts: ["Fuel control valve", "Centrifugal (Flyball) Governor", "Hydraulic power cylinder", "Engine load"], ans: 1, exp: "The centrifugal flyball governor senses actual engine speed and converts it into sleeve displacement." },
+        { q: "6. How is the Error Signal defined at the Comparison Element of a closed-loop control system?", opts: ["Reference Value + Measured Value", "Reference Value \u2212 Measured Value", "Measured Value / Reference Value", "Control Output \u00D7 Process"], ans: 1, exp: "Error Signal = Reference Value Signal \u2212 Measured Value Signal." },
+        { q: "7. Which statement correctly describes the relationship between Sensors and Transducers?", opts: ["All transducers are sensors", "All sensors are transducers, but not all transducers are sensors", "Sensors and transducers are completely unrelated", "LEDs and motors are sensors"], ans: 1, exp: "All sensors convert energy (making them transducers), but output transducers like LEDs and motors are not sensors." },
+        { q: "8. Which type of automation is best suited for medium volume & medium variety with virtually ZERO changeover time?", opts: ["Fixed Automation (Transfer lines)", "Programmable Automation (Batch CNC)", "Flexible Automation (FMS)", "Manual operation"], ans: 2, exp: "Flexible Automation (FMS) extends programmable automation to handle varied products with virtually zero changeover time." }
+      ];
+
+      let qScore = 0, qDone = 0;
+      const quizBox = document.getElementById("quizBox");
+
+      function renderQuiz() {
+        qScore = 0; qDone = 0;
+        document.getElementById("quizScore").textContent = "Score: 0 / 8";
+        document.getElementById("topQuizBadge").textContent = "Quiz: 0 / 8";
+        document.getElementById("quizProg").style.width = "0%";
+        quizBox.innerHTML = QUIZ.map((item, qi) =>
+          `<div class="quiz-q"><div style="font-weight:700; color:#FFF;">${item.q}</div>` +
+          `<div class="quiz-opts">${item.opts.map((o, oi) => `<button class="q-opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join("")}</div>` +
+          `<div class="q-fb" id="qfb-${qi}"></div></div>`
+        ).join("");
+      }
+
+      quizBox.addEventListener("click", (e) => {
+        const b = e.target.closest(".q-opt");
+        if (!b || b.disabled) return;
+        const qi = Number(b.dataset.q), oi = Number(b.dataset.o);
+        const item = QUIZ[qi];
+        const all = b.closest(".quiz-q").querySelectorAll(".q-opt");
+        const fb = document.getElementById("qfb-" + qi);
+        all.forEach((el) => (el.disabled = true));
+        qDone++;
+        document.getElementById("quizProg").style.width = Math.round((qDone / QUIZ.length) * 100) + "%";
+
+        if (oi === item.ans) {
+          b.classList.add("ok");
+          qScore++;
+          document.getElementById("quizScore").textContent = `Score: ${qScore} / ${QUIZ.length}`;
+          document.getElementById("topQuizBadge").textContent = `Quiz: ${qScore} / ${QUIZ.length}`;
+          fb.className = "q-fb show ok";
+          fb.textContent = "Correct! " + item.exp;
+        } else {
+          b.classList.add("no");
+          all[item.ans].classList.add("ok");
+          fb.className = "q-fb show no";
+          fb.textContent = "Not quite. " + item.exp;
+        }
+      });
+
+      document.getElementById("quizResetBtn").addEventListener("click", renderQuiz);
+      renderQuiz();
+
+      /* ----------------------------------------------------------------------
+         7. UNIFIED 60FPS ANIMATION LOOP (PAUSES INACTIVE TABS)
+         ---------------------------------------------------------------------- */
+      function loop() {
+        if (activeTab === 1) {
+          pdmTick++;
+          tickPdm();
+        } else if (activeTab === 2) {
+          tickControl();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        renderCase5();
+        drawAutoChart();
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
