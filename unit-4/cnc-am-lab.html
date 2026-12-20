@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 4 Lab 1: CNC Machining, G-Code Programming &amp; Additive Manufacturing (UE26ME141A/B — PES University)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET (Zero External JS Dependencies)
+       ========================================================================== */
+    :root {
+      --bg-deep: #0B1324;
+      --bg-card: #13203B;
+      --bg-glass: rgba(19, 32, 59, 0.85);
+      --bg-panel: rgba(10, 18, 34, 0.84);
+      --blue-dark: #1E3A8A;
+      --blue: #38BDF8;
+      --blue-mid: #2563EB;
+      --orange: #F97316;
+      --orange-lt: #FDBA74;
+      --green: #4ADE80;
+      --green-deep: #16A34A;
+      --red: #F87171;
+      --yellow: #FDE047;
+      --purple: #C084FC;
+      --white: #F8FAFC;
+      --text: #E2E8F0;
+      --muted: #94A3B8;
+      --border: rgba(255, 255, 255, 0.11);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.68);
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      font-family: var(--font-sans);
+      background: var(--bg-deep);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. APP SHELL, BLUEPRINT GRID & AMBIENT ORBS
+       ========================================================================== */
+    .lab-app {
+      position: relative;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #0B1324 0%, #070D19 100%);
+      padding-bottom: 56px;
+    }
+
+    .lab-grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(82px);
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 0;
+      animation: orbFloat 15s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 360px; height: 360px; background: var(--blue-mid); top: -90px; left: -70px; }
+    .orb-2 { width: 320px; height: 320px; background: var(--orange); bottom: -80px; right: -60px; animation-delay: -5s; }
+    .orb-3 { width: 240px; height: 240px; background: var(--green-deep); top: 45%; right: 14%; animation-delay: -9s; opacity: 0.14; }
+
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(26px, -22px) scale(1.1); }
+    }
+
+    /* ==========================================================================
+       3. STICKY HEADER & 5-TAB NAVIGATION
+       ========================================================================== */
+    .lab-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 19, 36, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+      padding: 12px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .lab-header-inner { max-width: 1280px; margin: 0 auto; }
+
+    .lab-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lab-brand { display: flex; align-items: center; gap: 12px; }
+
+    .lab-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--blue-mid), var(--orange));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.45);
+      flex-shrink: 0;
+    }
+
+    .lab-pills-top { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 3px; }
+    .lab-course-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--blue);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .lab-page-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--orange-lt);
+      background: rgba(249, 115, 22, 0.16);
+      border: 1px solid rgba(253, 186, 116, 0.35);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .lab-title {
+      font-family: var(--font-display);
+      font-size: clamp(0.98rem, 1.8vw, 1.24rem);
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.2;
+    }
+
+    .lab-faculty { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, 0.16);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      color: var(--green);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .lab-tabs-wrap {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .lab-tabs-wrap::-webkit-scrollbar { display: none; }
+
+    .lab-tabs { display: flex; gap: 8px; min-width: max-content; }
+
+    .lab-tab {
+      background: rgba(255, 255, 255, 0.06);
+      color: #CBD5E1;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+      white-space: nowrap;
+    }
+    .lab-tab:hover { background: rgba(255, 255, 255, 0.14); color: var(--white); }
+    .lab-tab.active {
+      background: linear-gradient(135deg, var(--blue-mid), var(--orange));
+      color: var(--white);
+      border-color: rgba(253, 186, 116, 0.45);
+      box-shadow: 0 6px 16px -4px rgba(56, 189, 248, 0.5);
+    }
+
+    /* ==========================================================================
+       4. WORKSPACE, CARDS, BADGES & CONTROLS
+       ========================================================================== */
+    .lab-main {
+      position: relative;
+      z-index: 1;
+      max-width: 1280px;
+      margin: 22px auto 0;
+      padding: 0 20px;
+    }
+
+    .lab-panel { display: none; animation: fadeSlide 0.32s var(--ease); }
+    .lab-panel.active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .card-dark {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-blue { background: rgba(56, 189, 248, 0.16); color: var(--blue); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-orange { background: rgba(249, 115, 22, 0.18); color: var(--orange-lt); border: 1px solid rgba(253, 186, 116, 0.35); }
+    .badge-green { background: rgba(74, 222, 128, 0.16); color: var(--green); border: 1px solid rgba(74, 222, 128, 0.35); }
+
+    h2.sec-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.28rem, 2.2vw, 1.72rem);
+      color: var(--white);
+      margin: 8px 0 8px;
+      line-height: 1.2;
+    }
+
+    .muted { color: var(--muted); font-size: 0.91rem; }
+
+    .split-2 { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 20px; align-items: start; }
+    .split-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+
+    .canvas-box {
+      width: 100%;
+      background: linear-gradient(180deg, #070E1C 0%, #0D182E 100%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: var(--radius-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .canvas-box canvas { display: block; width: 100%; height: 100%; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.16); transform: translateY(-1px); }
+    .btn-orange { background: linear-gradient(135deg, var(--orange), #EA580C); border-color: rgba(253, 186, 116, 0.45); }
+    .btn-blue { background: linear-gradient(135deg, var(--blue-mid), #1D4ED8); border-color: rgba(56, 189, 248, 0.45); }
+    .btn-green { background: linear-gradient(135deg, var(--green-deep), #15803D); border-color: rgba(74, 222, 128, 0.45); }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+    .pill-btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.80rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .pill-btn:hover { border-color: var(--blue); }
+    .pill-btn.active {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.34), rgba(249, 115, 22, 0.28));
+      border-color: var(--blue);
+      color: var(--white);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .slider-group { margin-bottom: 12px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+    .slider-val { font-family: var(--font-mono); color: var(--orange-lt); }
+    input[type="range"].range { width: 100%; accent-color: var(--blue); cursor: pointer; height: 6px; }
+
+    .readout-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+    .readout-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
+    .readout {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .readout-lbl { font-size: 0.67rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .readout-num { font-family: var(--font-mono); font-size: 1.08rem; font-weight: 800; color: var(--white); margin-top: 2px; }
+
+    .callout-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.1);
+      border-left: 3.5px solid var(--blue);
+      font-size: 0.84rem;
+      color: #E0F2FE;
+      margin-top: 12px;
+    }
+
+    /* ==========================================================================
+       5. MODULE 1: GRIDS & PRODUCT CYCLE FLOWCHART
+       ========================================================================== */
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .sel-card {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.22s var(--ease);
+      text-align: left;
+      color: var(--text);
+    }
+    .sel-card:hover { border-color: var(--blue); transform: translateY(-2px); }
+    .sel-card.active {
+      border-color: var(--green);
+      background: rgba(22, 163, 74, 0.15);
+      box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.2);
+    }
+    .sel-card h4 { color: var(--white); font-size: 0.92rem; margin: 6px 0 3px; }
+    .sel-card p { font-size: 0.77rem; color: var(--muted); }
+
+    .cycle-flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 14px 0;
+    }
+    .cycle-node {
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text);
+      font-size: 0.79rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .cycle-node:hover { border-color: var(--orange-lt); }
+    .cycle-node.active {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.3), rgba(56, 189, 248, 0.25));
+      border-color: var(--orange);
+      color: #FFF;
+      box-shadow: 0 0 14px rgba(249, 115, 22, 0.35);
+    }
+    .cycle-arr { color: var(--blue); font-weight: 800; font-size: 0.9rem; }
+
+    /* ==========================================================================
+       6. MODULE 2: G-CODE EDITOR & SEARCHABLE DECODER
+       ========================================================================== */
+    .gcode-list {
+      background: #060B16;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      max-height: 295px;
+      overflow-y: auto;
+    }
+    .gcode-line {
+      padding: 4px 8px;
+      border-radius: 6px;
+      color: #94A3B8;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background 0.15s;
+    }
+    .gcode-line.active-line {
+      background: rgba(249, 115, 22, 0.28);
+      color: #FFF;
+      font-weight: 700;
+      border-left: 3px solid var(--orange);
+    }
+    .gcode-line span.cmt { color: #64748B; font-size: 0.73rem; }
+    .gcode-line.active-line span.cmt { color: var(--orange-lt); }
+
+    .search-box {
+      width: 100%;
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #060B16;
+      color: var(--white);
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .search-box:focus { border-color: var(--blue); }
+
+    .code-chips {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+    .code-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+    }
+    .code-chip strong { font-family: var(--font-mono); color: var(--blue); margin-right: 6px; }
+    .code-chip.is-m strong { color: var(--orange-lt); }
+
+    /* ==========================================================================
+       7. MODULE 5: MASTERY QUIZ (8 QUESTIONS)
+       ========================================================================== */
+    .quiz-prog-bg { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.09); border-radius: 999px; overflow: hidden; margin: 12px 0 18px; }
+    .quiz-prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), var(--green)); transition: width 0.35s var(--ease); }
+    .quiz-q { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; margin-bottom: 14px; }
+    .quiz-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+    .q-opt {
+      text-align: left; background: rgba(255, 255, 255, 0.06); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 10px 13px; color: var(--text); font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .q-opt:hover:not(:disabled) { border-color: var(--blue); background: rgba(56, 189, 248, 0.14); }
+    .q-opt.ok { background: rgba(22, 163, 74, 0.24); border-color: var(--green); color: #FFF; }
+    .q-opt.no { background: rgba(248, 113, 113, 0.22); border-color: var(--red); color: #FFF; }
+    .q-fb { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: 0.84rem; }
+    .q-fb.show { display: block; }
+    .q-fb.ok { background: rgba(22, 163, 74, 0.16); border-left: 3px solid var(--green); color: #DCFCE7; }
+    .q-fb.no { background: rgba(248, 113, 113, 0.14); border-left: 3px solid var(--red); color: #FEE2E2; }
+
+    @media (max-width: 920px) {
+      .split-2, .split-eq { grid-template-columns: 1fr; }
+      .readout-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .lab-header { padding: 10px 12px; }
+      .lab-main { padding: 0 12px; }
+      .card { padding: 15px; }
+      .readout-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="lab-app">
+    <div class="lab-grid-bg" aria-hidden="true"></div>
+    <div class="orb orb-1" aria-hidden="true"></div>
+    <div class="orb orb-2" aria-hidden="true"></div>
+    <div class="orb orb-3" aria-hidden="true"></div>
+
+    <!-- ====================================================================
+         STICKY HEADER & 5-TAB NAVIGATION
+         ==================================================================== -->
+    <header class="lab-header">
+      <div class="lab-header-inner">
+        <div class="lab-top-row">
+          <div class="lab-brand">
+            <div class="lab-icon" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect>
+                <rect x="9" y="9" width="6" height="6"></rect>
+                <line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line>
+                <line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line>
+              </svg>
+            </div>
+            <div>
+              <div class="lab-pills-top">
+                <span class="lab-course-pill">PES University • UE26ME141A/B</span>
+                <span class="lab-page-pill">Unit 4 Lab 1 • CNC &amp; Additive Mfg</span>
+              </div>
+              <div class="lab-title">Unit 4 Lab 1: CNC Machining, G-Code Programming &amp; Additive Manufacturing</div>
+              <div class="lab-faculty">Prof. Ravishankar M K • Department of Mechanical Engineering</div>
+            </div>
+          </div>
+
+          <span class="live-badge" id="topQuizBadge">Quiz: 0 / 8</span>
+        </div>
+
+        <nav class="lab-tabs-wrap" aria-label="Lab Modules">
+          <div class="lab-tabs" id="mainTabs">
+            <button class="lab-tab active" data-tab="0">1. CNC Architecture &amp; CAD/CAM</button>
+            <button class="lab-tab" data-tab="1">2. Live CNC G-Code Simulator</button>
+            <button class="lab-tab" data-tab="2">3. 7 AM Processes &amp; FDM Printer</button>
+            <button class="lab-tab" data-tab="3">4. SLS Powder Bed Animator</button>
+            <button class="lab-tab" data-tab="4">5. Mastery Quiz (8 Qs)</button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="lab-main">
+
+      <!-- ==================================================================
+           MODULE 1: ADVANCED MANUFACTURING & CNC ARCHITECTURE
+           ================================================================== -->
+      <section class="lab-panel active" id="tab-0">
+        <!-- 4-Component Manufacturing System -->
+        <div class="card">
+          <span class="badge badge-blue">Manufacturing System Components</span>
+          <h2 class="sec-title">4-Component Advanced Manufacturing System</h2>
+          <div class="grid-cards" id="sysCompGrid"></div>
+          <div class="callout-box" id="sysCompDetail" style="margin-top:12px;"></div>
+        </div>
+
+        <!-- Animated NC vs CNC Simulator -->
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <span class="badge badge-orange">Interactive Comparison • Signal Flow</span>
+              <h2 class="sec-title" style="margin-bottom:2px;">Conventional NC vs. Computer Numerical Control (CNC)</h2>
+            </div>
+            <div class="pill-row" id="ncCncToggle" style="margin:0;">
+              <button class="pill-btn" data-nc="nc">Conventional NC (Punched Tape)</button>
+              <button class="pill-btn active" data-nc="cnc">Modern CNC (Computer Memory)</button>
+            </div>
+          </div>
+
+          <div class="canvas-box" id="ncWrap" style="height:210px; margin-top:14px;">
+            <canvas id="ncCanvas"></canvas>
+          </div>
+          <div class="callout-box" id="ncExplain" style="margin-top:12px;"></div>
+        </div>
+
+        <!-- Interactive CAD/CAM Product Cycle Flowchart -->
+        <div class="card">
+          <span class="badge badge-green">CAD / CAM Integration • Click Any Stage</span>
+          <h2 class="sec-title">The Product Cycle (Design &amp; Manufacturing)</h2>
+          <div class="cycle-flow" id="cycleFlow"></div>
+          <div class="card-dark" id="cycleDetail" style="border-left:4px solid var(--orange);"></div>
+        </div>
+
+        <!-- 8 Key CNC Features -->
+        <div class="card">
+          <span class="badge badge-blue">8 Core Capabilities &amp; Advantages</span>
+          <h2 class="sec-title">Key Features of CNC Systems</h2>
+          <div class="grid-cards" id="cncFeatGrid"></div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 2: LIVE CNC G-CODE & M-CODE SIMULATOR (ALL 4 PESU EXERCISES)
+           ================================================================== -->
+      <section class="lab-panel" id="tab-1">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <span class="badge badge-orange">Live HTML5 Canvas • All 4 PESU Syllabus Exercises</span>
+              <h2 class="sec-title" style="margin-bottom:2px;">Live CNC G-Code Simulator</h2>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-green" id="cncPlayBtn">Play</button>
+              <button class="btn btn-blue" id="cncStepBtn">Step Line</button>
+              <button class="btn" id="cncResetBtn">Reset</button>
+            </div>
+          </div>
+
+          <!-- 4 PESU Exercise Presets -->
+          <div class="pill-row" id="cncPresetBtns">
+            <button class="pill-btn active" data-ex="ex1">Ex 1 (O1001): G81 4-Hole Drilling</button>
+            <button class="pill-btn" data-ex="ex2">Ex 2 (O1002): Outer Rectangle Mill</button>
+            <button class="pill-btn" data-ex="ex4">Ex 4 (O1004): G03 Circular Arc</button>
+            <button class="pill-btn" data-ex="ex5">Ex 5 (O1005): Lathe Stepped Shaft</button>
+          </div>
+
+          <div class="split-2">
+            <!-- Left: Live Canvas + DRO -->
+            <div>
+              <div class="canvas-box" id="cncWrap" style="height:340px;">
+                <canvas id="cncCanvas"></canvas>
+              </div>
+              <div class="readout-4">
+                <div class="readout"><div class="readout-lbl" id="droXLbl">X (mm)</div><div class="readout-num" id="droX" style="color:var(--blue);">0.0</div></div>
+                <div class="readout"><div class="readout-lbl" id="droYLbl">Y (mm)</div><div class="readout-num" id="droY" style="color:var(--green);">0.0</div></div>
+                <div class="readout"><div class="readout-lbl">Z (mm)</div><div class="readout-num" id="droZ" style="color:var(--orange-lt);">50.0</div></div>
+                <div class="readout"><div class="readout-lbl">Spindle / Feed</div><div class="readout-num" id="droSF" style="font-size:0.88rem;">S1000 | F80</div></div>
+              </div>
+            </div>
+
+            <!-- Right: Active G-Code Program & Speed -->
+            <div class="card-dark">
+              <div class="slider-group">
+                <div class="slider-head"><span>Simulation Speed</span><span class="slider-val" id="oCncSpd">1.0x</span></div>
+                <input type="range" class="range" id="iCncSpd" min="0.5" max="3.0" step="0.25" value="1.0" />
+              </div>
+              <div class="gcode-list" id="gcodeList"></div>
+              <div class="callout-box" id="cncExNote" style="margin-top:10px; font-size:0.8rem;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Searchable G-Code & M-Code Reference Decoder -->
+        <div class="card">
+          <span class="badge badge-blue">Quick Reference Decoder</span>
+          <h2 class="sec-title">Searchable G-Code &amp; M-Code Dictionary</h2>
+          <input type="text" class="search-box" id="codeSearch" placeholder="Search G00, G03, G81, M03, M06, coolant, spindle, arc..." />
+          <div class="code-chips" id="codeChips"></div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 3: 7 ASTM AM PROCESSES & LIVE FDM 3D PRINTER SIMULATOR
+           ================================================================== -->
+      <section class="lab-panel" id="tab-2">
+        <!-- 7 ASTM Processes Explorer -->
+        <div class="card">
+          <span class="badge badge-green">7 ASTM Categories • 10 3D Printing Technologies</span>
+          <h2 class="sec-title">Additive Manufacturing (3D Printing) Explorer</h2>
+          <div class="grid-cards" id="amGrid"></div>
+          <div class="callout-box" id="amDetail" style="margin-top:12px; border-left-color:var(--green);"></div>
+        </div>
+
+        <!-- Live Animated FDM 3D Printer Canvas -->
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <span class="badge badge-orange">Material Extrusion • Dual-Nozzle Part + Support</span>
+              <h2 class="sec-title" style="margin-bottom:2px;">Live FDM 3D Printer Simulator</h2>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-orange" id="fdmPlayBtn">Pause Print</button>
+              <button class="btn" id="fdmResetBtn">Restart</button>
+            </div>
+          </div>
+
+          <div class="pill-row" id="fdmStageBtns">
+            <button class="pill-btn" data-fs="0">1. Part Prep &amp; Slicing</button>
+            <button class="pill-btn" data-fs="1">2. Machine Setup &amp; Heating</button>
+            <button class="pill-btn active" data-fs="2">3. 3-Axis Layer Printing</button>
+            <button class="pill-btn" data-fs="3">4. Part &amp; Support Removal</button>
+          </div>
+
+          <div class="split-2">
+            <div>
+              <div class="canvas-box" id="fdmWrap" style="height:310px;">
+                <canvas id="fdmCanvas"></canvas>
+              </div>
+              <div class="readout-3">
+                <div class="readout"><div class="readout-lbl">Current Layer</div><div class="readout-num" id="fdmLayer" style="color:var(--blue);">0 / 24</div></div>
+                <div class="readout"><div class="readout-lbl">Nozzle / Bed Temp</div><div class="readout-num" id="fdmTemp" style="color:var(--orange-lt);">205&deg;C / 60&deg;C</div></div>
+                <div class="readout"><div class="readout-lbl">Est. Print Time</div><div class="readout-num" id="fdmTime" style="color:var(--green);">42 min</div></div>
+              </div>
+            </div>
+
+            <div class="card-dark">
+              <div class="pill-row" id="fdmMatBtns" style="margin-top:0;">
+                <button class="pill-btn active" data-fm="PLA">PLA</button>
+                <button class="pill-btn" data-fm="ABS">ABS</button>
+                <button class="pill-btn" data-fm="PET">PET</button>
+                <button class="pill-btn" data-fm="TPU">TPU</button>
+              </div>
+              <div class="slider-group"><div class="slider-head"><span>Layer Height</span><span class="slider-val" id="oFdmLh">0.20 mm</span></div><input type="range" class="range" id="iFdmLh" min="0.10" max="0.40" step="0.05" value="0.20" /></div>
+              <div class="slider-group"><div class="slider-head"><span>Infill Percentage</span><span class="slider-val" id="oFdmInf">40%</span></div><input type="range" class="range" id="iFdmInf" min="10" max="100" step="10" value="40" /></div>
+              <div class="slider-group"><div class="slider-head"><span>Print Speed</span><span class="slider-val" id="oFdmSpd">1.0x</span></div><input type="range" class="range" id="iFdmSpd" min="0.5" max="2.5" step="0.25" value="1.0" /></div>
+              <div class="callout-box" id="fdmStageNote" style="margin-top:8px; font-size:0.81rem;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 4: SELECTIVE LASER SINTERING (SLS) LIVE ANIMATOR
+           ================================================================== -->
+      <section class="lab-panel" id="tab-3">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <span class="badge badge-blue">Powder Bed Fusion • No Separate Support Structures Needed</span>
+              <h2 class="sec-title" style="margin-bottom:2px;">Selective Laser Sintering (SLS) Live Animator</h2>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn" id="slsPrevBtn">&larr; Prev</button>
+              <button class="btn btn-green" id="slsAutoBtn">Pause Auto</button>
+              <button class="btn" id="slsNextBtn">Next &rarr;</button>
+            </div>
+          </div>
+
+          <div class="split-2" style="margin-top:14px;">
+            <div class="canvas-box" id="slsWrap" style="height:330px;">
+              <canvas id="slsCanvas"></canvas>
+            </div>
+            <div class="card-dark">
+              <span class="badge badge-orange" id="slsStepBadge">Step 4 of 9</span>
+              <h3 id="slsStepTitle" style="color:#FFF; font-size:1.15rem; margin:10px 0 6px;">Laser Scanning &amp; Sintering</h3>
+              <p id="slsStepDesc" class="muted" style="font-size:0.86rem; color:#CBD5E1;"></p>
+              <div class="callout-box" style="margin-top:14px; border-left-color:var(--green);">
+                <strong>Key SLS Advantage:</strong> Surrounding unfused powder naturally supports overhangs—eliminating separate support structures—and unused powder can be recovered and reused!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 SLS Application Domains -->
+        <div class="card">
+          <span class="badge badge-green">6 Industrial Application Domains</span>
+          <h2 class="sec-title">Applications of Selective Laser Sintering (SLS)</h2>
+          <div class="grid-cards" id="slsAppGrid"></div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 5: 8-QUESTION MASTERY QUIZ
+           ================================================================== -->
+      <section class="lab-panel" id="tab-4">
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+            <div>
+              <span class="badge badge-orange">Unit 4 Lab 1 Assessment</span>
+              <h2 class="sec-title" style="margin-bottom:0;">CNC &amp; Additive Manufacturing Mastery Quiz (8 Questions)</h2>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="badge badge-green" id="quizScore" style="font-size:0.86rem; padding:7px 14px;">Score: 0 / 8</span>
+              <button class="btn" id="quizResetBtn">Retry Quiz</button>
+            </div>
+          </div>
+          <div class="quiz-prog-bg"><div class="quiz-prog-fill" id="quizProg"></div></div>
+          <div id="quizBox"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. TAB NAVIGATION & HIGH-DPI CANVAS HELPER
+         ---------------------------------------------------------------------- */
+      let activeTab = 0;
+      function fitCanvas(canvas, wrapId) {
+        const wrap = document.getElementById(wrapId);
+        if (!wrap || wrap.clientWidth === 0) return false;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(wrap.clientWidth * dpr);
+        canvas.height = Math.round(wrap.clientHeight * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { w: wrap.clientWidth, h: wrap.clientHeight, ctx };
+      }
+
+      document.getElementById("mainTabs").addEventListener("click", (e) => {
+        const b = e.target.closest(".lab-tab");
+        if (!b) return;
+        activeTab = Number(b.dataset.tab);
+        document.querySelectorAll(".lab-tab").forEach((el) => el.classList.toggle("active", Number(el.dataset.tab) === activeTab));
+        document.querySelectorAll(".lab-panel").forEach((el) => el.classList.toggle("active", el.id === "tab-" + activeTab));
+      });
+
+      /* ----------------------------------------------------------------------
+         2. MODULE 1: CNC ARCHITECTURE & CAD/CAM PRODUCT CYCLE
+         ---------------------------------------------------------------------- */
+      const SYS_COMPS = [
+        { k: "1. Production Machines", d: "Machine tools, cutting tools, jigs, and fixtures that physically shape raw materials into finished parts." },
+        { k: "2. Material Handling", d: "Conveyors, AGVs, industrial robots, and automated storage moving workpieces between stations." },
+        { k: "3. Computer Systems", d: "CNC controllers, CAD/CAM workstations, and factory servers coordinating programs, schedules, and quality." },
+        { k: "4. Human Resources", d: "Engineers, CNC programmers, and technicians who design, supervise, and maintain the system." }
+      ];
+      document.getElementById("sysCompGrid").innerHTML = SYS_COMPS.map((c, i) =>
+        `<button class="sel-card${i === 0 ? " active" : ""}" data-sc="${i}"><h4>${c.k}</h4><p>Click to inspect</p></button>`
+      ).join("");
+      function showSysComp(i) {
+        document.querySelectorAll("#sysCompGrid .sel-card").forEach((c) => c.classList.toggle("active", Number(c.dataset.sc) === i));
+        document.getElementById("sysCompDetail").innerHTML = `<strong style="color:var(--blue);">${SYS_COMPS[i].k}:</strong> ${SYS_COMPS[i].d}`;
+      }
+      document.getElementById("sysCompGrid").addEventListener("click", (e) => { const c = e.target.closest(".sel-card"); if (c) showSysComp(Number(c.dataset.sc)); });
+      showSysComp(0);
+
+      // NC vs CNC Animated Comparison Canvas
+      let ncMode = "cnc", ncPulse = 0;
+      const ncCanvas = document.getElementById("ncCanvas");
+      function setNcMode(m) {
+        ncMode = m;
+        document.querySelectorAll("#ncCncToggle .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.nc === m));
+        document.getElementById("ncExplain").innerHTML = m === "nc"
+          ? "<strong style='color:var(--orange-lt);'>Conventional NC:</strong> Punched tape must be physically cycled through the tape reader for <em>every single part</em> in the batch—block by block—making edits slow and error-prone."
+          : "<strong style='color:var(--green);'>Modern CNC:</strong> Entire part program is entered <em>once</em> into computer memory. The microcomputer executes interpolation &amp; closed-loop servo control directly from RAM with instant on-site editing.";
+      }
+      document.getElementById("ncCncToggle").addEventListener("click", (e) => { const b = e.target.closest(".pill-btn"); if (b) setNcMode(b.dataset.nc); });
+      setNcMode("cnc");
+
+      function drawNcCnc() {
+        const res = fitCanvas(ncCanvas, "ncWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+
+        const blocks = ncMode === "nc"
+          ? ["Punched Tape\n(Re-read/Part)", "Tape Reader", "Hardwired MCU", "Machine Tool"]
+          : ["Program Entry\n(Once)", "CNC Memory\n(RAM Storage)", "Microcomputer\n(Software)", "Servo Interface\n& Feedback", "Machine Tool"];
+
+        const n = blocks.length;
+        const bw = Math.min(130, (w - 40) / n - 26);
+        const gap = (w - 40 - n * bw) / (n - 1);
+        const cy = h / 2;
+
+        blocks.forEach((lbl, i) => {
+          const x = 20 + i * (bw + gap);
+          ctx.fillStyle = ncMode === "cnc" ? "rgba(56,189,248,0.16)" : "rgba(249,115,22,0.16)";
+          ctx.strokeStyle = ncMode === "cnc" ? "#38BDF8" : "#F97316";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(x, cy - 38, bw, 76, 10); ctx.fill(); ctx.stroke();
+
+          ctx.fillStyle = "#F8FAFC"; ctx.font = "bold 11px 'Plus Jakarta Sans'"; ctx.textAlign = "center";
+          lbl.split("\n").forEach((line, li) => ctx.fillText(line, x + bw / 2, cy - 4 + li * 16));
+
+          if (i < n - 1) {
+            const sx = x + bw, ex = x + bw + gap;
+            ctx.strokeStyle = "#94A3B8"; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.moveTo(sx, cy); ctx.lineTo(ex, cy); ctx.stroke();
+            const px = sx + ((ncPulse + i * 0.25) % 1) * gap;
+            ctx.fillStyle = ncMode === "cnc" ? "#4ADE80" : "#FDE047";
+            ctx.beginPath(); ctx.arc(px, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+          }
+        });
+
+        // Closed-loop feedback arrow on CNC
+        if (ncMode === "cnc") {
+          const xStart = 20 + (n - 1) * (bw + gap) + bw / 2;
+          const xEnd = 20 + (n - 2) * (bw + gap) + bw / 2;
+          ctx.strokeStyle = "#4ADE80"; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.moveTo(xStart, cy + 38); ctx.lineTo(xStart, cy + 62); ctx.lineTo(xEnd, cy + 62); ctx.lineTo(xEnd, cy + 38); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#4ADE80"; ctx.font = "bold 10.5px 'JetBrains Mono'";
+          ctx.fillText("Closed-Loop Servo Feedback", (xStart + xEnd) / 2, cy + 78);
+        }
+      }
+
+      // CAD/CAM Product Cycle Flowchart
+      const CYCLE_NODES = [
+        { n: "1. Customers & Markets", d: "Drives product demand and defines functional requirements." },
+        { n: "2. Product Concept", d: "Initial creative idea for a new or improved engineering product." },
+        { n: "3. Design Engineering", d: "CAD modeling, engineering analysis, and refinement of the concept." },
+        { n: "4. Drafting", d: "Formal engineering drawings with tolerances and performance specifications." },
+        { n: "5. Process Planning", d: "Specifies exact sequence of machining/manufacturing operations (CAM)." },
+        { n: "6. Tooling & Scheduling", d: "Ordering new equipment/tooling and committing production quantities to dates." },
+        { n: "7. Production", d: "Automated CNC machining, forming, and assembly on the shop floor." },
+        { n: "8. Quality Control", d: "Inspection and testing with direct feedback loop back to Production before delivery." }
+      ];
+      document.getElementById("cycleFlow").innerHTML = CYCLE_NODES.map((c, i) =>
+        `<button class="cycle-node${i === 0 ? " active" : ""}" data-cy="${i}">${c.n}</button>` + (i < CYCLE_NODES.length - 1 ? `<span class="cycle-arr">&rarr;</span>` : "")
+      ).join("");
+      function showCycle(i) {
+        document.querySelectorAll(".cycle-node").forEach((n) => n.classList.toggle("active", Number(n.dataset.cy) === i));
+        document.getElementById("cycleDetail").innerHTML = `<strong style="color:var(--orange-lt);">${CYCLE_NODES[i].n}</strong><p class="muted" style="font-size:0.85rem; margin-top:4px; color:#CBD5E1;">${CYCLE_NODES[i].d}</p>`;
+      }
+      document.getElementById("cycleFlow").addEventListener("click", (e) => { const n = e.target.closest(".cycle-node"); if (n) showCycle(Number(n.dataset.cy)); });
+      showCycle(0);
+
+      // 8 Key CNC Features
+      const CNC_FEATS = [
+        ["Multi-Program Storage", "Stores multiple part programs simultaneously in internal memory."],
+        ["On-Site Program Editing", "Modify G-code directly at the machine console without re-punching tape."],
+        ["Fixed Cycles & Subroutines", "Built-in canned cycles (G81, G84) and reusable subprograms (M98/M99)."],
+        ["Interpolation", "Smooth linear (G01) and circular (G02/G03) multi-axis motion control."],
+        ["Positioning Setup", "Fast electronic datum setting (G54) and work coordinate offsets."],
+        ["Cutter Compensation", "Automatic tool radius (G41/G42) and tool length (G43/G44) offsets."],
+        ["Self-Diagnostics", "Real-time fault detection, alarms, and dry-run verification."],
+        ["Communication Interface", "Direct CAD/CAM DNC networking, USB, and IIoT integration."]
+      ];
+      document.getElementById("cncFeatGrid").innerHTML = CNC_FEATS.map(([t, d]) =>
+        `<div class="card-dark" style="padding:13px;"><h4 style="color:var(--blue); font-size:0.88rem; margin-bottom:4px;">${t}</h4><p class="muted" style="font-size:0.78rem;">${d}</p></div>`
+      ).join("");
+
+      /* ----------------------------------------------------------------------
+         3. MODULE 2: LIVE CNC G-CODE SIMULATOR (ALL 4 PESU EXERCISES)
+         ---------------------------------------------------------------------- */
+      const EXERCISES = {
+        ex1: {
+          mode: "mill", w: 80, h: 80, sf: "S1000 | F80",
+          note: "<strong>Exercise 1 (O1001):</strong> 80&times;80&times;10 mm mild-steel plate. Z-13 breaks through 10 mm plate + 3 mm tip clearance. G81 stays modal until G80.",
+          steps: [
+            { code: "N10 G21 G90 G54 G17", cmt: "Metric, Abs, Work Zero", x: 0, y: 0, z: 50, type: "init" },
+            { code: "N20 T01 M06", cmt: "Ø8 mm Drill", x: 0, y: 0, z: 50, type: "init" },
+            { code: "N30 S1000 M03", cmt: "Spindle 1000 rpm CW", x: 0, y: 0, z: 50, type: "init" },
+            { code: "N40 G00 X20 Y20 Z5", cmt: "Rapid above Hole 1", x: 20, y: 20, z: 5, type: "rapid" },
+            { code: "N50 G81 X20 Y20 Z-13 R2 F80", cmt: "Drill Hole 1", x: 20, y: 20, z: -13, type: "drill" },
+            { code: "N60 X60", cmt: "Rapid & Drill Hole 2", x: 60, y: 20, z: -13, type: "drill" },
+            { code: "N70 Y60", cmt: "Rapid & Drill Hole 3", x: 60, y: 60, z: -13, type: "drill" },
+            { code: "N80 X20", cmt: "Rapid & Drill Hole 4", x: 20, y: 60, z: -13, type: "drill" },
+            { code: "N90 G80", cmt: "Cancel Drilling Cycle", x: 20, y: 60, z: 5, type: "rapid" },
+            { code: "N100 G00 Z50 / M05 / M30", cmt: "Retract & End", x: 0, y: 0, z: 50, type: "rapid" }
+          ]
+        },
+        ex2: {
+          mode: "mill", w: 60, h: 40, sf: "S1200 | F200", toolR: 5,
+          note: "<strong>Exercise 2 (O1002):</strong> 60&times;40 mm rectangle milled 5 mm deep with Ø10 end mill (5 mm radius offset path: (-5,-5) &rarr; (65,-5) &rarr; (65,45) &rarr; (-5,45)).",
+          steps: [
+            { code: "N10 G21 G90 G54 G17", cmt: "Metric, Absolute", x: 0, y: 0, z: 50, type: "init" },
+            { code: "N20 T01 M06 / S1200 M03", cmt: "Ø10 End Mill, 1200 rpm", x: 0, y: 0, z: 50, type: "init" },
+            { code: "N40 G00 X-5 Y-5 Z5", cmt: "Rapid to Offset Start", x: -5, y: -5, z: 5, type: "rapid" },
+            { code: "N50 G01 Z-5 F100", cmt: "Plunge to Depth 5 mm", x: -5, y: -5, z: -5, type: "cut" },
+            { code: "N60 G01 X65 F200", cmt: "Cut Bottom Edge", x: 65, y: -5, z: -5, type: "cut" },
+            { code: "N70 Y45", cmt: "Cut Right Edge", x: 65, y: 45, z: -5, type: "cut" },
+            { code: "N80 X-5", cmt: "Cut Top Edge", x: -5, y: 45, z: -5, type: "cut" },
+            { code: "N90 Y-5", cmt: "Cut Left Edge (Close)", x: -5, y: -5, z: -5, type: "cut" },
+            { code: "N100 G00 Z50 / M05 / M30", cmt: "Retract & End", x: -5, y: -5, z: 50, type: "rapid" }
+          ]
+        },
+        ex4: {
+          mode: "mill", w: 60, h: 50, sf: "S1200 | F150",
+          note: "<strong>Exercise 4 (O1004):</strong> 60&times;50 mm plate with R20 CCW arc at lower-right corner. Start (40,0) &rarr; End (60,20), Center (40,20) &rArr; <strong>I = 0, J = 20</strong>.",
+          steps: [
+            { code: "N10 G21 G90 G54 G17 / M03", cmt: "Setup & Spindle ON", x: 0, y: 0, z: 50, type: "init" },
+            { code: "N40 G00 X0 Y0 Z5", cmt: "Rapid to Origin", x: 0, y: 0, z: 5, type: "rapid" },
+            { code: "N50 G01 Z-2 F80", cmt: "Plunge 2 mm Deep", x: 0, y: 0, z: -2, type: "cut" },
+            { code: "N60 G01 X40 F150", cmt: "Bottom Edge to (40,0)", x: 40, y: 0, z: -2, type: "cut" },
+            { code: "N70 G03 X60 Y20 I0 J20", cmt: "R20 CCW Circular Arc", x: 60, y: 20, z: -2, type: "arc", cx: 40, cy: 20, r: 20 },
+            { code: "N80 G01 Y50", cmt: "Right Edge", x: 60, y: 50, z: -2, type: "cut" },
+            { code: "N90 G01 X0", cmt: "Top Edge", x: 0, y: 50, z: -2, type: "cut" },
+            { code: "N100 G01 Y0", cmt: "Left Edge", x: 0, y: 0, z: -2, type: "cut" },
+            { code: "N110 G00 Z50 / M05 / M30", cmt: "Retract & End", x: 0, y: 0, z: 50, type: "rapid" }
+          ]
+        },
+        ex5: {
+          mode: "lathe", sf: "S800 | F0.2/0.1",
+          note: "<strong>Exercise 5 (O1005):</strong> Ø30 mm bar turned to Ø20 mm for 25 mm in 2 passes (Ø25 rough, Ø20 finish). On a lathe, <strong>X is Diameter</strong>!",
+          steps: [
+            { code: "N10 G21 G40 G97 G99", cmt: "mm, rpm, feed/rev", x: 32, y: 0, z: 2, type: "init" },
+            { code: "N30 T0101 / S800 M03", cmt: "Tool 1, 800 rpm CW", x: 32, y: 0, z: 2, type: "init" },
+            { code: "N40 G00 X32 Z2", cmt: "Approach Bar", x: 32, y: 0, z: 2, type: "rapid" },
+            { code: "N50 G00 X25", cmt: "Pass 1 Depth (Ø25)", x: 25, y: 0, z: 2, type: "rapid" },
+            { code: "N60 G01 Z-25 F0.2", cmt: "Rough Cut to Z-25", x: 25, y: 0, z: -25, type: "cut" },
+            { code: "N70 G00 X32 Z2", cmt: "Retract to Start", x: 32, y: 0, z: 2, type: "rapid" },
+            { code: "N80 G00 X20", cmt: "Pass 2 Depth (Ø20)", x: 20, y: 0, z: 2, type: "rapid" },
+            { code: "N90 G01 Z-25 F0.1", cmt: "Finish Cut to Z-25", x: 20, y: 0, z: -25, type: "cut" },
+            { code: "N100 G01 X32", cmt: "Face Shoulder & Clear", x: 32, y: 0, z: -25, type: "cut" },
+            { code: "N110 G00 X100 Z100 / M30", cmt: "Safe Home & End", x: 40, y: 0, z: 15, type: "rapid" }
+          ]
+        }
+      };
+
+      let curEx = "ex1", cncIdx = 0, cncT = 0, cncPlaying = false;
+      const cncCanvas = document.getElementById("cncCanvas");
+
+      function loadExercise(key) {
+        curEx = key; cncIdx = 0; cncT = 0; cncPlaying = true;
+        document.getElementById("cncPlayBtn").textContent = "Pause";
+        document.querySelectorAll("#cncPresetBtns .pill-btn").forEach((b) => b.classList.toggle("active", b.dataset.ex === key));
+        const ex = EXERCISES[key];
+        document.getElementById("droSF").textContent = ex.sf;
+        document.getElementById("droXLbl").textContent = ex.mode === "lathe" ? "X (Dia mm)" : "X (mm)";
+        document.getElementById("droYLbl").textContent = ex.mode === "lathe" ? "Y (N/A)" : "Y (mm)";
+        document.getElementById("cncExNote").innerHTML = ex.note;
+        renderGcodeList();
+      }
+
+      function renderGcodeList() {
+        const steps = EXERCISES[curEx].steps;
+        document.getElementById("gcodeList").innerHTML = steps.map((s, i) =>
+          `<div class="gcode-line${i === cncIdx ? " active-line" : ""}"><span>${s.code}</span><span class="cmt">; ${s.cmt}</span></div>`
+        ).join("");
+      }
+
+      document.getElementById("cncPresetBtns").addEventListener("click", (e) => { const b = e.target.closest(".pill-btn"); if (b) loadExercise(b.dataset.ex); });
+      document.getElementById("cncPlayBtn").addEventListener("click", () => {
+        if (cncIdx >= EXERCISES[curEx].steps.length - 1) { cncIdx = 0; cncT = 0; }
+        cncPlaying = !cncPlaying;
+        document.getElementById("cncPlayBtn").textContent = cncPlaying ? "Pause" : "Play";
+      });
+      document.getElementById("cncStepBtn").addEventListener("click", () => {
+        cncPlaying = false; document.getElementById("cncPlayBtn").textContent = "Play";
+        cncIdx = (cncIdx + 1) % EXERCISES[curEx].steps.length; cncT = 1;
+        renderGcodeList();
+      });
+      document.getElementById("cncResetBtn").addEventListener("click", () => { cncIdx = 0; cncT = 0; renderGcodeList(); });
+      document.getElementById("iCncSpd").addEventListener("input", (e) => { document.getElementById("oCncSpd").textContent = Number(e.target.value).toFixed(2) + "x"; });
+
+      function drawCNC() {
+        const res = fitCanvas(cncCanvas, "cncWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+
+        const ex = EXERCISES[curEx];
+        const steps = ex.steps;
+        const prev = steps[Math.max(0, cncIdx - 1)];
+        const cur = steps[cncIdx];
+
+        // Interpolated current tool position
+        let tx = prev.x + (cur.x - prev.x) * cncT;
+        let ty = prev.y + (cur.y - prev.y) * cncT;
+        let tz = prev.z + (cur.z - prev.z) * cncT;
+
+        if (cur.type === "arc") {
+          const ang = -Math.PI / 2 + (Math.PI / 2) * cncT;
+          tx = cur.cx + cur.r * Math.cos(ang);
+          ty = cur.cy + cur.r * Math.sin(ang);
+        }
+
+        document.getElementById("droX").textContent = tx.toFixed(1);
+        document.getElementById("droY").textContent = ty.toFixed(1);
+        document.getElementById("droZ").textContent = tz.toFixed(1);
+
+        if (ex.mode === "mill") {
+          const sc = Math.min((w - 110) / (ex.w + 20), (h - 70) / (ex.h + 20));
+          const ox = w / 2 - (ex.w * sc) / 2;
+          const oy = h / 2 + (ex.h * sc) / 2;
+          const mx = (x) => ox + x * sc;
+          const my = (y) => oy - y * sc;
+
+          // Workpiece Plate
+          ctx.fillStyle = "rgba(51, 65, 85, 0.55)";
+          ctx.strokeStyle = "#94A3B8"; ctx.lineWidth = 2;
+          ctx.fillRect(mx(0), my(ex.h), ex.w * sc, ex.h * sc);
+          ctx.strokeRect(mx(0), my(ex.h), ex.w * sc, ex.h * sc);
+
+          // Draw Completed Path Segments
+          for (let i = 1; i <= cncIdx; i++) {
+            const p0 = steps[i - 1], p1 = steps[i];
+            const frac = i === cncIdx ? cncT : 1;
+            if (p1.type === "rapid") {
+              ctx.strokeStyle = "rgba(249, 115, 22, 0.7)"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.8;
+              ctx.beginPath(); ctx.moveTo(mx(p0.x), my(p0.y)); ctx.lineTo(mx(p0.x + (p1.x - p0.x) * frac), my(p0.y + (p1.y - p0.y) * frac)); ctx.stroke();
+              ctx.setLineDash([]);
+            } else if (p1.type === "cut") {
+              ctx.strokeStyle = "#4ADE80"; ctx.lineWidth = 3;
+              ctx.beginPath(); ctx.moveTo(mx(p0.x), my(p0.y)); ctx.lineTo(mx(p0.x + (p1.x - p0.x) * frac), my(p0.y + (p1.y - p0.y) * frac)); ctx.stroke();
+            } else if (p1.type === "arc") {
+              ctx.strokeStyle = "#38BDF8"; ctx.lineWidth = 3.5;
+              ctx.beginPath();
+              ctx.arc(mx(p1.cx), my(p1.cy), p1.r * sc, Math.PI / 2, Math.PI / 2 - (Math.PI / 2) * frac, true);
+              ctx.stroke();
+              // Center vector
+              ctx.strokeStyle = "#FDE047"; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.2;
+              ctx.beginPath(); ctx.moveTo(mx(p1.cx), my(p1.cy)); ctx.lineTo(mx(tx), my(ty)); ctx.stroke(); ctx.setLineDash([]);
+            } else if (p1.type === "drill") {
+              // Rapid line + drilled hole
+              ctx.strokeStyle = "rgba(249,115,22,0.5)"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+              ctx.beginPath(); ctx.moveTo(mx(p0.x), my(p0.y)); ctx.lineTo(mx(p1.x), my(p1.y)); ctx.stroke(); ctx.setLineDash([]);
+              ctx.fillStyle = "#070E1C"; ctx.strokeStyle = "#4ADE80"; ctx.lineWidth = 2.5;
+              ctx.beginPath(); ctx.arc(mx(p1.x), my(p1.y), 4 * sc, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            }
+          }
+
+          // Active Tool Marker
+          ctx.fillStyle = "rgba(56, 189, 248, 0.35)"; ctx.strokeStyle = "#FFF"; ctx.lineWidth = 2;
+          const tr = (ex.toolR || 4) * sc;
+          ctx.beginPath(); ctx.arc(mx(tx), my(ty), tr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else {
+          // LATHE SIDE VIEW (Exercise 5: Ø30 bar -> Ø25 -> Ø20 for Z=-25)
+          const cy = h / 2, z0X = w * 0.72, sc = 5.5;
+          // Chuck
+          ctx.fillStyle = "#334155"; ctx.fillRect(w * 0.14, cy - 75, 45, 150);
+          // Uncut Ø30 bar (Z = -45 to 0)
+          const barL = 45 * sc, r30 = 15 * sc;
+          ctx.fillStyle = "#94A3B8"; ctx.fillRect(z0X - barL, cy - r30, barL, r30 * 2);
+
+          // Material removed in Pass 1 (Ø25) & Pass 2 (Ø20)
+          ctx.fillStyle = "#070E1C";
+          if (cncIdx >= 4) {
+            const cutLen1 = cncIdx === 4 ? Math.abs(Math.min(0, tz)) * sc : 25 * sc;
+            const d1 = 2.5 * sc;
+            ctx.fillRect(z0X - cutLen1, cy - r30, cutLen1, d1);
+            ctx.fillRect(z0X - cutLen1, cy + r30 - d1, cutLen1, d1);
+          }
+          if (cncIdx >= 7) {
+            const cutLen2 = cncIdx === 7 ? Math.abs(Math.min(0, tz)) * sc : 25 * sc;
+            const d2 = 5 * sc;
+            ctx.fillRect(z0X - cutLen2, cy - r30, cutLen2, d2);
+            ctx.fillRect(z0X - cutLen2, cy + r30 - d2, cutLen2, d2);
+          }
+
+          // Centerline
+          ctx.strokeStyle = "#FDE047"; ctx.setLineDash([8, 5]); ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(w * 0.12, cy); ctx.lineTo(w * 0.88, cy); ctx.stroke(); ctx.setLineDash([]);
+
+          // Cutting Tool
+          const toolX = z0X + tz * sc;
+          const toolY = cy + (tx / 2) * sc;
+          ctx.fillStyle = "#F97316";
+          ctx.beginPath(); ctx.moveTo(toolX, toolY); ctx.lineTo(toolX - 10, toolY + 42); ctx.lineTo(toolX + 12, toolY + 42); ctx.closePath(); ctx.fill();
+        }
+      }
+
+      // Searchable G-Code & M-Code Dictionary
+      const CODES = [
+        ["G00", "Rapid positioning", "g"], ["G01", "Linear interpolation", "g"], ["G02", "Circular interpolation CW", "g"],
+        ["G03", "Circular interpolation CCW", "g"], ["G20", "Inch input (in.)", "g"], ["G21", "Metric input (mm)", "g"],
+        ["G28", "Return to reference point", "g"], ["G32", "Thread cutting", "g"], ["G40", "Cutter comp. cancel", "g"],
+        ["G41", "Cutter comp. left", "g"], ["G42", "Cutter comp. right", "g"], ["G43", "Tool length comp. (+)", "g"],
+        ["G80", "Cancel canned cycle", "g"], ["G81", "Drilling canned cycle", "g"], ["G90", "Absolute programming", "g"],
+        ["G91", "Incremental programming", "g"], ["M00", "Program stop", "m"], ["M02", "End of program", "m"],
+        ["M03", "Spindle start CW", "m"], ["M04", "Spindle start CCW", "m"], ["M05", "Spindle stop", "m"],
+        ["M06", "Tool change", "m"], ["M08", "Coolant ON", "m"], ["M09", "Coolant OFF", "m"],
+        ["M10/11", "Chuck clamp / unclamp", "m"], ["M30", "End of program & rewind", "m"], ["M98/99", "Subprogram call / return", "m"]
+      ];
+      function renderCodes(q) {
+        const s = (q || "").toLowerCase();
+        document.getElementById("codeChips").innerHTML = CODES.filter(([c, d]) => c.toLowerCase().includes(s) || d.toLowerCase().includes(s))
+          .map(([c, d, t]) => `<div class="code-chip${t === "m" ? " is-m" : ""}"><strong>${c}</strong>${d}</div>`).join("");
+      }
+      document.getElementById("codeSearch").addEventListener("input", (e) => renderCodes(e.target.value));
+      renderCodes("");
+
+      /* ----------------------------------------------------------------------
+         4. MODULE 3: 7 ASTM AM PROCESSES & LIVE FDM 3D PRINTER
+         ---------------------------------------------------------------------- */
+      const AM_PROCS = [
+        { k: "1. Material Extrusion", tech: "FDM / FFF", d: "Melts thermoplastic filament (PLA, ABS, PET, TPU) through a heated nozzle onto a 3-axis build plate." },
+        { k: "2. Vat Polymerization", tech: "SLA, DLP", d: "UV laser or digital projector selectively cures liquid photopolymer resin layer-by-layer." },
+        { k: "3. Powder Bed Fusion", tech: "SLS, DMLS/SLM, EBM", d: "Laser or electron beam selectively sinters/melts polymer or metal powder in a powder bed." },
+        { k: "4. Material Jetting", tech: "MJ, DOD", d: "Inkjet-like printheads deposit tiny photopolymer or wax droplets cured immediately by UV light." },
+        { k: "5. Binder Jetting", tech: "Sand & Metal BJ", d: "Liquid binding agent is selectively jetted onto thin layers of sand or metal powder." },
+        { k: "6. Sheet Lamination", tech: "LOM / UAM", d: "Sheets of paper, polymer, or metal foil are bonded together and cut to shape layer-by-layer." },
+        { k: "7. Directed Energy Deposition", tech: "DED / LENS", d: "Focused laser/electron beam melts metal wire or powder as it is deposited—ideal for part repair." }
+      ];
+      document.getElementById("amGrid").innerHTML = AM_PROCS.map((a, i) =>
+        `<button class="sel-card${i === 0 ? " active" : ""}" data-am="${i}"><span class="badge badge-green">${a.tech}</span><h4>${a.k}</h4></button>`
+      ).join("");
+      function showAm(i) {
+        document.querySelectorAll("#amGrid .sel-card").forEach((c) => c.classList.toggle("active", Number(c.dataset.am) === i));
+        document.getElementById("amDetail").innerHTML = `<strong style="color:var(--green);">${AM_PROCS[i].k} (${AM_PROCS[i].tech}):</strong> ${AM_PROCS[i].d}`;
+      }
+      document.getElementById("amGrid").addEventListener("click", (e) => { const c = e.target.closest(".sel-card"); if (c) showAm(Number(c.dataset.am)); });
+      showAm(0);
+
+      // Live FDM 3D Printer Simulator
+      const FDM_MATS = { PLA: "205\u00B0C / 60\u00B0C", ABS: "240\u00B0C / 100\u00B0C", PET: "235\u00B0C / 80\u00B0C", TPU: "225\u00B0C / 50\u00B0C" };
+      const FDM_STAGES = [
+        "<strong>1. Part Preparation:</strong> Import 3D CAD/STL file, set layer height, orientation &amp; infill %, and slice into G-code toolpaths.",
+        "<strong>2. Machine Setup:</strong> Load model + support filament spools, preheat build platform &amp; nozzles to target temperature.",
+        "<strong>3. 3-Axis Layer Printing:</strong> Dual extrusion head deposits molten ribbon (~hair thickness) layer-by-layer with cooling fan. Dimensional accuracy: <strong>&plusmn;0.5% (&plusmn;0.5 mm)</strong>.",
+        "<strong>4. Part &amp; Support Removal:</strong> Detach finished part from build plate and remove sacrificial support lattice."
+      ];
+      let fdmMat = "PLA", fdmStage = 2, fdmPlaying = true, fdmLayer = 0, fdmX = 0;
+      const fdmCanvas = document.getElementById("fdmCanvas");
+
+      function updateFdmUI() {
+        const lh = Number(document.getElementById("iFdmLh").value);
+        const inf = Number(document.getElementById("iFdmInf").value);
+        const spd = Number(document.getElementById("iFdmSpd").value);
+        document.getElementById("oFdmLh").textContent = lh.toFixed(2) + " mm";
+        document.getElementById("oFdmInf").textContent = inf + "%";
+        document.getElementById("oFdmSpd").textContent = spd.toFixed(2) + "x";
+        document.getElementById("fdmTemp").textContent = FDM_MATS[fdmMat];
+        const estMin = Math.round(((0.20 / lh) * (0.6 + inf / 120) * 45) / spd);
+        document.getElementById("fdmTime").textContent = estMin + " min";
+        document.getElementById("fdmStageNote").innerHTML = FDM_STAGES[fdmStage];
+      }
+      document.getElementById("fdmMatBtns").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn"); if (!b) return;
+        fdmMat = b.dataset.fm;
+        document.querySelectorAll("#fdmMatBtns .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        updateFdmUI();
+      });
+      document.getElementById("fdmStageBtns").addEventListener("click", (e) => {
+        const b = e.target.closest(".pill-btn"); if (!b) return;
+        fdmStage = Number(b.dataset.fs);
+        document.querySelectorAll("#fdmStageBtns .pill-btn").forEach((el) => el.classList.toggle("active", el === b));
+        if (fdmStage === 3) fdmLayer = 24;
+        updateFdmUI();
+      });
+      document.getElementById("fdmPlayBtn").addEventListener("click", () => {
+        fdmPlaying = !fdmPlaying;
+        document.getElementById("fdmPlayBtn").textContent = fdmPlaying ? "Pause Print" : "Resume Print";
+      });
+      document.getElementById("fdmResetBtn").addEventListener("click", () => { fdmLayer = 0; fdmStage = 2; updateFdmUI(); });
+      ["iFdmLh", "iFdmInf", "iFdmSpd"].forEach((id) => document.getElementById(id).addEventListener("input", updateFdmUI));
+      updateFdmUI();
+
+      function drawFDM() {
+        const res = fitCanvas(fdmCanvas, "fdmWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+
+        const bedY = h - 34, cx = w / 2;
+        // Heated Build Platform
+        ctx.fillStyle = "#334155"; ctx.fillRect(w * 0.14, bedY, w * 0.72, 14);
+        ctx.strokeStyle = "#F97316"; ctx.lineWidth = 2; ctx.strokeRect(w * 0.14, bedY, w * 0.72, 14);
+
+        const totalL = 24, layerH = 5.5;
+        const curL = Math.floor(fdmLayer);
+        document.getElementById("fdmLayer").textContent = `${curL} / ${totalL}`;
+
+        // Printed Bridge Part + Support Lattice
+        for (let i = 0; i < curL; i++) {
+          const ly = bedY - (i + 1) * layerH;
+          if (i < 14) {
+            // Left & right pillars
+            ctx.fillStyle = "#38BDF8";
+            ctx.fillRect(cx - 85, ly, 40, layerH - 1);
+            ctx.fillRect(cx + 45, ly, 40, layerH - 1);
+            // Support lattice in middle (removed in stage 3!)
+            if (fdmStage !== 3) {
+              ctx.fillStyle = "rgba(253, 186, 116, 0.45)";
+              for (let sx = cx - 40; sx < cx + 40; sx += 12) ctx.fillRect(sx, ly, 4, layerH - 1);
+            }
+          } else {
+            // Top bridge span
+            ctx.fillStyle = "#38BDF8";
+            ctx.fillRect(cx - 85, ly, 170, layerH - 1);
+          }
+        }
+
+        // Gantry & Dual Extrusion Nozzle
+        const nozY = bedY - curL * layerH - 36;
+        const nozX = cx + Math.sin(fdmX) * 76;
+        ctx.fillStyle = "#475569"; ctx.fillRect(w * 0.10, nozY - 10, w * 0.80, 10);
+        ctx.fillStyle = "#F97316"; ctx.fillRect(nozX - 16, nozY, 32, 26);
+        ctx.fillStyle = "#CBD5E1";
+        ctx.beginPath(); ctx.moveTo(nozX - 6, nozY + 26); ctx.lineTo(nozX + 6, nozY + 26); ctx.lineTo(nozX, nozY + 36); ctx.closePath(); ctx.fill();
+      }
+
+      /* ----------------------------------------------------------------------
+         5. MODULE 4: SELECTIVE LASER SINTERING (SLS) LIVE ANIMATOR
+         ---------------------------------------------------------------------- */
+      const SLS_STEPS = [
+        ["Step 1: CAD Model Creation", "Design the 3D component in CAD software and export to STL format."],
+        ["Step 2: Slicing", "Slicing software divides the 3D model into thin horizontal cross-sectional layers."],
+        ["Step 3: Powder Deposition", "Recoater roller spreads a uniform thin layer of polymer/metal powder across the build bed."],
+        ["Step 4: Laser Scanning & Sintering", "Galvo mirrors direct the high-power laser to selectively fuse/sinter the powder cross-section."],
+        ["Step 5: Lowering Build Platform", "Build piston lowers by exactly one layer thickness while feed piston rises."],
+        ["Step 6: Recoating", "Roller sweeps a fresh layer of powder over the previously sintered cross-section."],
+        ["Step 7: Repetition", "Steps 4–6 repeat hundreds of times until the entire 3D part is built inside the powder cake."],
+        ["Step 8: Controlled Cooling", "Powder bed cools gradually to prevent thermal distortion and residual stresses."],
+        ["Step 9: Powder Removal & Reuse", "Part is extracted, brushed clean, and unfused supporting powder is recovered and reused."]
+      ];
+      let slsStep = 3, slsAuto = true, slsT = 0;
+      const slsCanvas = document.getElementById("slsCanvas");
+
+      function updateSlsUI() {
+        document.getElementById("slsStepBadge").textContent = `Step ${slsStep + 1} of 9`;
+        document.getElementById("slsStepTitle").textContent = SLS_STEPS[slsStep][0];
+        document.getElementById("slsStepDesc").textContent = SLS_STEPS[slsStep][1];
+      }
+      document.getElementById("slsPrevBtn").addEventListener("click", () => { slsStep = (slsStep + 8) % 9; updateSlsUI(); });
+      document.getElementById("slsNextBtn").addEventListener("click", () => { slsStep = (slsStep + 1) % 9; updateSlsUI(); });
+      document.getElementById("slsAutoBtn").addEventListener("click", () => {
+        slsAuto = !slsAuto;
+        document.getElementById("slsAutoBtn").textContent = slsAuto ? "Pause Auto" : "Auto-Play";
+      });
+      updateSlsUI();
+
+      function drawSLS() {
+        const res = fitCanvas(slsCanvas, "slsWrap");
+        if (!res) return;
+        const { w, h, ctx } = res;
+        ctx.clearRect(0, 0, w, h);
+
+        const bedTop = h * 0.48;
+        // Feed Chamber (Left) & Build Chamber (Right)
+        ctx.fillStyle = "#1E293B";
+        ctx.strokeStyle = "#64748B"; ctx.lineWidth = 2.5;
+        ctx.fillRect(w * 0.12, bedTop, w * 0.28, h * 0.42); ctx.strokeRect(w * 0.12, bedTop, w * 0.28, h * 0.42);
+        ctx.fillRect(w * 0.48, bedTop, w * 0.40, h * 0.42); ctx.strokeRect(w * 0.48, bedTop, w * 0.40, h * 0.42);
+
+        // Unfused Powder Fill
+        ctx.fillStyle = "rgba(253, 186, 116, 0.28)";
+        ctx.fillRect(w * 0.12 + 2, bedTop + 2, w * 0.28 - 4, h * 0.28);
+        ctx.fillRect(w * 0.48 + 2, bedTop + 2, w * 0.40 - 4, h * 0.34);
+
+        // Sintered Solid Part Growing Inside Build Bed
+        const partH = Math.min(78, 16 + slsStep * 8);
+        ctx.fillStyle = "#38BDF8";
+        ctx.fillRect(w * 0.58, bedTop + 8, w * 0.20, partH);
+
+        // Recoater Roller sweeping during steps 2 or 5
+        const rollX = (slsStep === 2 || slsStep === 5) ? (w * 0.14 + ((slsT * 120) % (w * 0.72))) : w * 0.44;
+        ctx.fillStyle = "#CBD5E1";
+        ctx.beginPath(); ctx.arc(rollX, bedTop - 10, 10, 0, Math.PI * 2); ctx.fill();
+
+        // Laser Source & Galvo Scanner Mirror
+        ctx.fillStyle = "#334155"; ctx.fillRect(w * 0.14, 24, 90, 28);
+        ctx.fillStyle = "#F87171"; ctx.font = "bold 10.5px 'Space Grotesk'"; ctx.textAlign = "center";
+        ctx.fillText("CO2 LASER", w * 0.14 + 45, 42);
+
+        // Scanning Mirror
+        ctx.strokeStyle = "#38BDF8"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(w * 0.65, 24); ctx.lineTo(w * 0.71, 48); ctx.stroke();
+
+        // Active Laser Beam (Steps 3, 6)
+        if (slsStep === 3 || slsStep === 6) {
+          const scanX = w * 0.68 + Math.sin(slsT * 8) * (w * 0.09);
+          ctx.strokeStyle = "#F97316"; ctx.lineWidth = 3; ctx.shadowColor = "#F97316"; ctx.shadowBlur = 12;
+          ctx.beginPath(); ctx.moveTo(w * 0.14 + 90, 38); ctx.lineTo(w * 0.68, 36); ctx.lineTo(scanX, bedTop + 8); ctx.stroke();
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "#FDE047"; ctx.beginPath(); ctx.arc(scanX, bedTop + 8, 5, 0, Math.PI * 2); ctx.fill();
+        }
+
+        ctx.fillStyle = "#94A3B8"; ctx.font = "bold 10.5px 'Space Grotesk'";
+        ctx.fillText("FEED PISTON", w * 0.26, h - 10);
+        ctx.fillText("BUILD PLATFORM (Sintered Part + Unfused Powder)", w * 0.68, h - 10);
+      }
+
+      // 6 SLS Application Domains
+      const SLS_APPS = [
+        ["Automotive", "Prototypes, air ducts, interior parts, lightweight brackets."],
+        ["Aerospace", "Complex lightweight structural components & air ducts."],
+        ["Medical", "Customized prosthetics, orthotics & surgical planning models."],
+        ["Consumer", "Customized housings, electronic enclosures & small parts."],
+        ["Tooling & Mfg", "Jigs, fixtures, manufacturing aids & low-volume tooling."],
+        ["Robotics", "Lightweight robot grippers, sensor housings & custom links."]
+      ];
+      document.getElementById("slsAppGrid").innerHTML = SLS_APPS.map(([t, d]) =>
+        `<div class="card-dark" style="padding:13px;"><h4 style="color:var(--green); font-size:0.9rem; margin-bottom:4px;">${t}</h4><p class="muted" style="font-size:0.79rem;">${d}</p></div>`
+      ).join("");
+
+      /* ----------------------------------------------------------------------
+         6. MODULE 5: 8-QUESTION MASTERY QUIZ
+         ---------------------------------------------------------------------- */
+      const QUIZ = [
+        { q: "1. What is the key operational difference between Conventional NC and CNC systems?", opts: ["CNC uses punched tape for every part", "CNC enters the program once into computer memory for execution & editing", "NC has faster interpolation", "CNC cannot use servo motors"], ans: 1, exp: "In CNC, the entire part program is stored once in computer memory, enabling on-site editing, canned cycles, and high repeatability." },
+        { q: "2. Which G-code commands Counter-Clockwise (CCW) Circular Interpolation?", opts: ["G00", "G01", "G02", "G03"], ans: 3, exp: "G00 = Rapid, G01 = Linear, G02 = Circular CW, G03 = Circular CCW." },
+        { q: "3. Which M-code is used for Automatic Tool Change, and which ends & rewinds the program?", opts: ["M03 and M05", "M06 and M30", "M08 and M09", "M10 and M11"], ans: 1, exp: "M06 performs a tool change; M30 ends the program and rewinds to the start." },
+        { q: "4. In PESU Exercise 1 (G81 drilling a 10 mm thick plate), why is the depth programmed as Z-13?", opts: ["Typo in the program", "10 mm plate thickness + 3 mm extra so the drill tip breaks through completely", "To retract 13 mm above the plate", "To set spindle speed"], ans: 1, exp: "Z-13 ensures the conical drill tip completely clears the bottom of the 10 mm thick plate." },
+        { q: "5. In PESU Exercise 2 (milling a 60×40 mm rectangle with a Ø10 mm end mill without G41/G42), the tool-centre path corners are:", opts: ["(0,0) to (60,40)", "(-5,-5) to (65,45) — offset by 5 mm tool radius", "(-10,-10) to (70,50)", "(5,5) to (55,35)"], ans: 1, exp: "Without cutter compensation, the tool centre must be offset outward by the 5 mm cutter radius." },
+        { q: "6. In PESU Exercise 5 (CNC Lathe stepped shaft), what does the coordinate 'X25' represent?", opts: ["25 mm radius", "Ø25 mm diameter cut (lathes use diameter programming)", "25 mm length along Z", "25 rpm spindle speed"], ans: 1, exp: "On a CNC lathe, X specifies the workpiece diameter, so X25 turns a Ø25 mm cylindrical step." },
+        { q: "7. Which ASTM Additive Manufacturing category does Fused Deposition Modeling (FDM) belong to?", opts: ["Vat Polymerization", "Material Extrusion", "Powder Bed Fusion", "Binder Jetting"], ans: 1, exp: "FDM/FFF is Material Extrusion, pushing molten thermoplastic filament (PLA, ABS, PET, TPU) through a heated nozzle." },
+        { q: "8. Why does Selective Laser Sintering (SLS) typically NOT require separate printed support structures?", opts: ["It prints in zero gravity", "The surrounding unfused powder bed naturally supports overhangs and can be reused", "The laser holds the part up", "SLS only prints flat sheets"], ans: 1, exp: "Unfused powder inside the build bed supports overhanging features and is brushed away and recovered after cooling." }
+      ];
+
+      let qScore = 0, qDone = 0;
+      const quizBox = document.getElementById("quizBox");
+
+      function renderQuiz() {
+        qScore = 0; qDone = 0;
+        document.getElementById("quizScore").textContent = "Score: 0 / 8";
+        document.getElementById("topQuizBadge").textContent = "Quiz: 0 / 8";
+        document.getElementById("quizProg").style.width = "0%";
+        quizBox.innerHTML = QUIZ.map((item, qi) =>
+          `<div class="quiz-q"><div style="font-weight:700; color:#FFF;">${item.q}</div>` +
+          `<div class="quiz-opts">${item.opts.map((o, oi) => `<button class="q-opt" data-q="${qi}" data-o="${oi}">${o}</button>`).join("")}</div>` +
+          `<div class="q-fb" id="qfb-${qi}"></div></div>`
+        ).join("");
+      }
+
+      quizBox.addEventListener("click", (e) => {
+        const b = e.target.closest(".q-opt");
+        if (!b || b.disabled) return;
+        const qi = Number(b.dataset.q), oi = Number(b.dataset.o);
+        const item = QUIZ[qi];
+        const all = b.closest(".quiz-q").querySelectorAll(".q-opt");
+        const fb = document.getElementById("qfb-" + qi);
+        all.forEach((el) => (el.disabled = true));
+        qDone++;
+        document.getElementById("quizProg").style.width = Math.round((qDone / QUIZ.length) * 100) + "%";
+
+        if (oi === item.ans) {
+          b.classList.add("ok");
+          qScore++;
+          document.getElementById("quizScore").textContent = `Score: ${qScore} / ${QUIZ.length}`;
+          document.getElementById("topQuizBadge").textContent = `Quiz: ${qScore} / ${QUIZ.length}`;
+          fb.className = "q-fb show ok";
+          fb.textContent = "Correct! " + item.exp;
+        } else {
+          b.classList.add("no");
+          all[item.ans].classList.add("ok");
+          fb.className = "q-fb show no";
+          fb.textContent = "Not quite. " + item.exp;
+        }
+      });
+
+      document.getElementById("quizResetBtn").addEventListener("click", renderQuiz);
+      renderQuiz();
+
+      /* ----------------------------------------------------------------------
+         7. UNIFIED ANIMATION LOOP (PAUSES INACTIVE TABS)
+         ---------------------------------------------------------------------- */
+      let slsTimer = 0;
+      function loop() {
+        if (activeTab === 0) {
+          ncPulse = (ncPulse + 0.015) % 1;
+          drawNcCnc();
+        } else if (activeTab === 1) {
+          if (cncPlaying) {
+            const spd = Number(document.getElementById("iCncSpd").value);
+            cncT += 0.014 * spd;
+            if (cncT >= 1) {
+              cncT = 0;
+              if (cncIdx < EXERCISES[curEx].steps.length - 1) {
+                cncIdx++;
+                renderGcodeList();
+              } else {
+                cncT = 1;
+                cncPlaying = false;
+                document.getElementById("cncPlayBtn").textContent = "Replay";
+              }
+            }
+          }
+          drawCNC();
+        } else if (activeTab === 2) {
+          if (fdmPlaying && fdmStage === 2) {
+            const spd = Number(document.getElementById("iFdmSpd").value);
+            fdmX += 0.08 * spd;
+            fdmLayer = Math.min(24, fdmLayer + 0.025 * spd);
+            if (fdmLayer >= 24) fdmLayer = 0;
+          }
+          drawFDM();
+        } else if (activeTab === 3) {
+          slsT += 0.025;
+          if (slsAuto) {
+            slsTimer++;
+            if (slsTimer > 150) {
+              slsTimer = 0;
+              slsStep = (slsStep + 1) % 9;
+              updateSlsUI();
+            }
+          }
+          drawSLS();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        loadExercise("ex1");
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
